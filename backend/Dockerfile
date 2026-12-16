@@ -1,11 +1,12 @@
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /workspace
 COPY pom.xml .
-COPY src ./src
-RUN mvn -B -DskipTests package
+COPY engine ./engine
+COPY backend ./backend
+RUN mvn -B -pl backend -am -DskipTests package
 
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=build /workspace/target/dbbridge-api-0.0.1-SNAPSHOT.jar app.jar
+COPY --from=build /workspace/backend/target/dbbridge-api-0.0.1-SNAPSHOT.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "/app/app.jar"]
