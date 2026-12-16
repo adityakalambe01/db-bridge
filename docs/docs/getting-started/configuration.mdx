@@ -5,7 +5,7 @@ title: Configuration
 
 # Configuration
 
-Copy the root environment template:
+The root `.env.example` is for the local Docker Compose stack only. It configures DB Bridge's own PostgreSQL metadata database and the host ports for the API and frontend. It is not where you configure customer source or target database connections.
 
 ```bash
 cp .env.example .env
@@ -17,9 +17,13 @@ The Compose file recognizes:
 |---|---|---|
 | `POSTGRES_DB` | `dbbridge` | Internal PostgreSQL database |
 | `POSTGRES_USER` | `dbbridge` | Internal PostgreSQL user |
-| `POSTGRES_PASSWORD` | `change-me` | Internal PostgreSQL password |
+| `POSTGRES_PASSWORD` | `change-me` | Internal metadata PostgreSQL password |
 | `API_PORT` | `8080` | Host port for backend |
 | `FRONTEND_PORT` | `3000` | Host port for frontend |
-| `DBBRIDGE_CREDENTIAL_KEY` | placeholder string | Intended credential-key setting; encryption is not implemented |
+| `DBBRIDGE_CREDENTIAL_KEY` | placeholder string | Intended key for encrypting saved customer connection credentials; encryption is not implemented |
 
 The backend can consume `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` directly. Compose supplies them.
+
+When connection management is implemented, add source and target profiles through the web or desktop application. Each profile will accept a connection string or structured settings such as database type, host, port, database/catalog, username, password, provider-specific SSL/TLS mode, authentication options, and supported session/SQL mode. Source and target must be tested separately. Credentials must be encrypted at rest and must never be copied into `.env.example`.
+
+> **Current limitation:** The connection forms and migration workflows are not implemented yet.

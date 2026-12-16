@@ -34,15 +34,19 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 
 **Implementation**
 
-- Add workflow jobs for root Maven reactor, frontend lint/typecheck/build, desktop lint/typecheck/build, and Docusaurus build.
+- Add GitHub Actions workflows under `.github/workflows/` for root Maven reactor, frontend lint/build, docs build, Docker Compose validation, integration tests as connectors are added, and signed release jobs in the release phase.
 - Use pinned action versions and dependency caches; avoid passing secrets to pull-request builds.
 - Add the 250-line checker from Feature 01 and dependency-boundary check for engine.
 
 **Subtasks**
 
-- [ ] Add separate jobs so failures identify the responsible application.
-- [ ] Add dependency lockfile checks and clean-install validation.
-- [ ] Add integration-test profile for database containers; keep it separate from fast unit checks.
+- [x] Add baseline CI jobs for Maven, frontend lint/build, Docusaurus build, and Docker Compose validation in `.github/workflows/ci.yml`.
+- [x] Add pull-request and push triggers with read-only repository permission and concurrency cancellation.
+- [ ] Add separate desktop and integration-test jobs as their packages/profiles are implemented.
+- [ ] Add the 250-line source-file check and engine dependency-boundary check.
+- [ ] Add CodeQL/dependency review after verifying repository permissions; avoid secrets in forked PR workflows.
+
+**Current implementation:** the baseline GitHub Actions workflow is present. Desktop, database integration, source-size and security-analysis jobs remain planned.
 
 **Test**
 

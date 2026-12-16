@@ -39,6 +39,7 @@ flowchart LR
 |---|---|
 | Canonical relational schema and dialect/type conversion | [01-schema-and-conversion.md](01-schema-and-conversion.md) |
 | Streaming executor, pair migrations, dry run and validation | [02-executor-and-sql-pairs.md](02-executor-and-sql-pairs.md) |
+| Metadata persistence, migration history, duration and progress estimates | [03-metadata-history-and-estimates.md](03-metadata-history-and-estimates.md) |
 
 Each feature file contains tasks and subtasks; do not close this phase based only on compiling DDL code.
 

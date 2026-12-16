@@ -39,6 +39,7 @@ flowchart LR
 |---|---|
 | Maven modules, shared contracts, architecture rules | [01-modules-and-contracts.md](01-modules-and-contracts.md) |
 | Electron security shell, CI, code-size guard | [02-desktop-security-and-ci.md](02-desktop-security-and-ci.md) |
+| Initial administrator login and account settings | [03-admin-bootstrap-and-settings.md](03-admin-bootstrap-and-settings.md) |
 
 Use the hierarchy in each feature file: **Feature → Task → Subtask checklist**. The feature file's status is authoritative; update this phase status and [master tracker](../README.md) only after every phase exit criterion is met.
 
@@ -54,11 +55,11 @@ Use Compose for local web/API development. Electron is a development build only 
 
 | Folder | Phase 01 responsibility |
 |---|---|
-| `backend/` | Establish API boundary and secure bootstrap configuration. |
+| `backend/` | Establish API boundary, secure bootstrap configuration, and first-run admin setup. |
 | `cli/` | Create the Picocli module skeleton and test harness. |
 | `docs/` | Document boundaries, setup, threat assumptions and architecture decisions. |
 | `engine/` | Create framework-independent engine module and test structure. |
-| `frontend/` | Preserve shell and define typed API-client boundary. |
+| `frontend/` | Preserve shell, define typed API-client boundary, and plan settings/password rotation. |
 | `desktop/` | Add secure Electron main/preload/renderer skeleton. |
 | `todos/` | Maintain master, phase, feature and subtask statuses. |
 

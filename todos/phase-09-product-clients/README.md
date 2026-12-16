@@ -38,9 +38,9 @@ flowchart LR
 
 | Feature | Detailed TODOs |
 |---|---|
-| Browser dashboard and migration workflow | [01-web-application.md](01-web-application.md) |
+| Browser dashboard, source/target setup, history and migration workflow | [01-web-application.md](01-web-application.md) |
 | CLI commands and secure configuration | [02-cli-client.md](02-cli-client.md) |
-| Electron desktop, IPC and packaging | [03-electron-desktop.md](03-electron-desktop.md) |
+| Electron desktop, source/target setup, history, IPC and packaging | [03-electron-desktop.md](03-electron-desktop.md) |
 
 ## 07. Testing
 

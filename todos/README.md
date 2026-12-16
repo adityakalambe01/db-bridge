@@ -17,7 +17,10 @@ This is the single progress index for the full DB Bridge project. Each phase fol
 - `[x]` Next.js frontend scaffold and initial lint/build.
 - `[x]` Docker Compose with backend, frontend, PostgreSQL metadata service.
 - `[x]` Docusaurus docs application and initial technical documentation.
+- `[x]` Baseline GitHub Actions CI for Maven, frontend, docs, and Compose validation.
 - `[ ]` Migration engine, working connectors, CLI, Electron desktop client, secure user bootstrap, and migration workflows are not implemented.
+
+The root `.env.example` is exclusively for the Docker Compose deployment (internal metadata PostgreSQL, service ports, and the planned encryption key). Customer source/target connection strings and credentials are entered through the web/desktop application after connection management is implemented.
 
 ## Phases
 

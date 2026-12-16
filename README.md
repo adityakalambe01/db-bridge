@@ -81,6 +81,8 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
+The root `.env.example` configures only the Docker Compose stack and DB Bridge's internal metadata PostgreSQL. Customer source and target database connections will be created separately in the web/desktop application; do not put those credentials in `.env`.
+
 Open:
 
 - Frontend: `http://localhost:3000`
@@ -89,6 +91,8 @@ Open:
 - Status: `http://localhost:8080/api/v1/status`
 
 Change the default passwords before using the stack outside a trusted local environment.
+
+GitHub Actions runs the Maven, frontend, documentation, and Compose-configuration checks on pushes and pull requests.
 
 ## Local development
 

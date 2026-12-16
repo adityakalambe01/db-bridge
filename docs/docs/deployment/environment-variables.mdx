@@ -4,6 +4,8 @@ title: Environment variables
 ---
 # Environment variables
 
+The root `.env.example` is for Docker Compose only. It configures the internal DB Bridge metadata database, host service ports, and application encryption-key placeholder. It is not a source/target database connection file.
+
 | Variable | Scope | Default |
 |---|---|---|
 | `POSTGRES_DB` | Compose | `dbbridge` |
@@ -15,3 +17,5 @@ title: Environment variables
 | `SPRING_DATASOURCE_URL` | Backend | local PostgreSQL URL |
 | `SPRING_DATASOURCE_USERNAME` | Backend | `dbbridge` |
 | `SPRING_DATASOURCE_PASSWORD` | Backend | `change-me` |
+
+Customer source and target database profiles are separate records created by users in the web or desktop client. Their values may be entered as a connection string or structured host/port/database/user/password/auth/TLS/provider-mode fields. Once implemented, credentials must be encrypted or referenced through a secret provider; never put them in the project `.env`.
