@@ -30,6 +30,8 @@ class PostgresBootstrapIntegrationTest {
 
     @DynamicPropertySource
     static void postgresProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.driver-class-name",
+            () -> "org.postgresql.Driver");
         registry.add("spring.datasource.url",
             () -> System.getenv("DBBRIDGE_TEST_POSTGRES_URL"));
         registry.add("spring.datasource.username",
