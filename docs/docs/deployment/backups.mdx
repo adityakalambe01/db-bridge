@@ -1,0 +1,13 @@
+---
+id: backups
+title: Backups
+---
+# Backups
+
+No automated backup service exists. At minimum, design a verified PostgreSQL backup before using the system for metadata and migration state.
+
+An example Docker-based dump can be run, but it requires PostgreSQL credentials and should be tested against the deployed environment:
+
+```bash
+docker compose exec -T postgres pg_dump -U dbbridge dbbridge
+```

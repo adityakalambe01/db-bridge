@@ -1,0 +1,142 @@
+# InnoDareDevil DB Bridge
+
+**Connect. Transform. Migrate. Validate.**
+
+InnoDareDevil DB Bridge is an open-source, self-hostable database migration platform under Apache License 2.0. The repository is being built as a monorepo for SQL and NoSQL migration workflows, but migration connectors and migration execution are not implemented yet.
+
+## Project status
+
+Foundation implemented:
+
+- Next.js dashboard shell
+- Spring Boot 4 API
+- Spring Security filter chain
+- PostgreSQL metadata configuration
+- Docker Compose deployment
+- Health and system-status endpoints
+- Docusaurus documentation application
+
+Not implemented:
+
+- Database connectors
+- Migration engine
+- Schema discovery
+- Migration configuration or execution
+- Validation and reports
+- Picocli CLI
+- Credential encryption
+- Migration metrics
+
+## Repository
+
+```text
+backend/    Spring Boot API
+frontend/   Next.js dashboard
+engine/     Reserved for the migration engine
+cli/        Reserved for Picocli
+docs/       Docusaurus documentation
+```
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Browser[Browser] --> Frontend[Next.js]
+    Frontend --> API[Spring Boot]
+    API --> Postgres[(Internal PostgreSQL)]
+    API -. future .-> Engine[Migration Engine]
+    Engine -. future .-> Connectors[Database Connectors]
+```
+
+## Supported databases
+
+No migration connector is currently implemented.
+
+| Database | Current status |
+|---|---|
+| PostgreSQL | Used for internal metadata; migration source/target connector not implemented |
+| MySQL | Planned |
+| SQLite | Planned |
+| MongoDB | Planned |
+| MariaDB | Planned |
+| SQL Server | Planned |
+| Redis | Planned |
+| Oracle | Planned |
+| Cassandra | Planned |
+| CouchDB | Planned |
+
+## Quick installation
+
+Requirements:
+
+- Docker with Docker Compose v2
+- Ports 3000, 8080, and 5432 available
+
+```bash
+git clone https://github.com/InnoDareDevil/db-bridge.git
+cd db-bridge
+cp .env.example .env
+docker compose up --build -d
+```
+
+Open:
+
+- Frontend: `http://localhost:3000`
+- API: `http://localhost:8080`
+- Health: `http://localhost:8080/actuator/health`
+- Status: `http://localhost:8080/api/v1/status`
+
+Change the default passwords before using the stack outside a trusted local environment.
+
+## Local development
+
+Backend:
+
+```bash
+cd backend
+mvn test
+mvn spring-boot:run
+```
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+npm run lint
+npm run build
+npm run dev
+```
+
+Documentation:
+
+```bash
+cd docs
+npm install
+npm start
+```
+
+Production documentation build:
+
+```bash
+cd docs
+npm run build
+```
+
+## Security status
+
+The API uses Spring Security HTTP Basic. Public routes are `/actuator/health`, `/actuator/info`, and `/api/v1/status`. Credential encryption, role provisioning, RBAC, rate limiting, audit logging, SSRF protection, and secret redaction are not implemented.
+
+## Documentation
+
+The documentation source is maintained in [`docs/`](docs/). A public documentation URL is not yet configured.
+
+The detailed guides cover the current architecture and clearly label unimplemented functionality as planned or unsupported.
+
+## Contributing
+
+See [DEVELOPMENT.md](DEVELOPMENT.md). Verify the repository before claiming a connector or migration feature is complete, and add focused tests for changes.
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

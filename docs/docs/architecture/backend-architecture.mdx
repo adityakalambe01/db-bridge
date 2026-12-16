@@ -1,0 +1,16 @@
+---
+id: backend-architecture
+title: Backend architecture
+---
+
+# Backend architecture
+
+The backend is Spring Boot 4 on Java 21. It uses Spring Web MVC, Security, Validation, JDBC, Data JDBC, Actuator, and Flyway dependencies.
+
+The only controller currently provides `GET /api/v1/status`. Spring Security permits:
+
+- `/actuator/health`
+- `/actuator/info`
+- `/api/v1/status`
+
+All other requests require authentication through HTTP Basic. No application users or user store are configured, and no credential key implementation exists.

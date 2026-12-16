@@ -1,0 +1,39 @@
+---
+id: overview
+title: API overview
+---
+# API overview
+
+The API runs on port 8080. All routes use Spring MVC. Public routes are `/actuator/health`, `/actuator/info`, and `/api/v1/status`. Every other route requires Spring Security authentication.
+
+## System status
+
+`GET /api/v1/status`
+
+No authentication is required.
+
+Response:
+
+```json
+{
+  "name": "InnoDareDevil DB Bridge",
+  "status": "operational",
+  "startedAt": "2026-12-16T12:00:00Z"
+}
+```
+
+`startedAt` is the time returned when the request is handled, not a persisted process start timestamp.
+
+```bash
+curl http://localhost:8080/api/v1/status
+```
+
+## Actuator health
+
+`GET /actuator/health`
+
+No authentication is required. Response shape is provided by Spring Boot Actuator.
+
+```bash
+curl http://localhost:8080/actuator/health
+```

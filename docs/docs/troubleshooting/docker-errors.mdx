@@ -1,0 +1,18 @@
+---
+id: docker-errors
+title: Docker errors
+---
+# Docker errors
+
+```bash
+docker compose ps
+docker compose logs
+docker compose config
+```
+
+For a clean local rebuild, preserve or intentionally remove volumes:
+
+```bash
+docker compose down
+docker compose up --build -d
+```

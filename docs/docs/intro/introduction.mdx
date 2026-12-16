@@ -1,0 +1,26 @@
+---
+id: introduction
+title: Introduction
+sidebar_position: 1
+---
+
+# InnoDareDevil DB Bridge
+
+DB Bridge is an open-source database migration platform for SQL and NoSQL systems. It aims to provide connection management, schema discovery, visual mapping, transformations, migration execution, validation, reporting, and a self-hosted workflow.
+
+## Project goals
+
+- Work for relational and document/key-value database models
+- Keep migration orchestration separate from HTTP controllers
+- Support streaming, bounded batches, and resumable work
+- Preserve source metadata and report unsupported transformations
+- Run with Docker Compose without mandatory cloud services
+- Publish source under Apache License 2.0
+
+## Current status
+
+The repository currently contains the foundation: Next.js dashboard, Spring Boot API, PostgreSQL configuration, Docker Compose, health checks, and a public status endpoint. Migration connectors and migration execution are not implemented.
+
+:::warning
+Do not use the current build for production database migration. It cannot yet connect to or transfer customer databases.
+:::

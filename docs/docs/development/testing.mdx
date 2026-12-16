@@ -1,0 +1,22 @@
+---
+id: testing
+title: Testing
+---
+# Testing
+
+## Backend
+
+```bash
+cd backend
+mvn test
+```
+
+The context test uses H2. Testcontainers is not yet configured.
+
+## Frontend
+
+```bash
+cd frontend
+npm run lint
+npm run build
+```

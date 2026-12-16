@@ -1,0 +1,27 @@
+---
+id: local-development
+title: Local development
+---
+
+# Local development
+
+## Backend
+
+```bash
+cd backend
+mvn spring-boot:run
+```
+
+The backend default URL is `http://localhost:8080`.
+
+## Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The frontend default URL is `http://localhost:3000`.
+
+The frontend does not currently call the backend; it is a static application shell.

@@ -1,0 +1,9 @@
+---
+id: volumes-and-storage
+title: Volumes and storage
+---
+# Volumes and storage
+
+`postgres-data` persists PostgreSQL data at `/var/lib/postgresql/data`.
+
+The frontend and backend have no separate persistent volumes. Flyway is enabled in the backend but no migrations exist.

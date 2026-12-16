@@ -1,0 +1,12 @@
+---
+id: connection-errors
+title: Connection errors
+---
+# Connection errors
+
+Database connection testing is not implemented. Internal PostgreSQL connection failures should be checked with:
+
+```bash
+docker compose logs postgres
+docker compose exec postgres pg_isready -U dbbridge -d dbbridge
+```

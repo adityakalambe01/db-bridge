@@ -1,0 +1,15 @@
+---
+id: docker-compose
+title: Docker Compose
+---
+# Docker Compose
+
+The stack contains `postgres`, `backend`, and `frontend`.
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+docker compose ps
+```
+
+The Compose service waits for PostgreSQL health before starting the backend, and waits for backend health before declaring the frontend dependency ready.

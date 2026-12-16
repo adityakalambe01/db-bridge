@@ -1,0 +1,22 @@
+---
+id: postgresql
+title: PostgreSQL
+---
+
+# PostgreSQL
+
+**Status:** Internal database only.
+
+The Compose stack runs PostgreSQL 17 Alpine. The backend connects through Spring datasource properties:
+
+- `SPRING_DATASOURCE_URL`
+- `SPRING_DATASOURCE_USERNAME`
+- `SPRING_DATASOURCE_PASSWORD`
+
+Default Compose URL:
+
+```text
+jdbc:postgresql://postgres:5432/dbbridge
+```
+
+PostgreSQL is not currently exposed by a migration connector. Driver availability in the backend does not provide schema discovery or migration behavior.

@@ -1,0 +1,19 @@
+---
+id: system-architecture
+title: System architecture
+---
+
+# System architecture
+
+```mermaid
+flowchart TD
+    Browser[Browser] --> Next[Next.js frontend]
+    Next -->|HTTP planned| API[Spring Boot API]
+    API --> Security[Spring Security filter chain]
+    API --> JDBC[Spring JDBC / metadata database]
+    API --> Engine[Migration engine planned]
+    Engine --> Registry[Connector registry planned]
+    Registry --> Connector[Database connector planned]
+```
+
+Implemented components are Next.js, Spring Boot, Spring Security, Spring JDBC, PostgreSQL configuration, and Actuator. The engine and connector registry do not yet exist.

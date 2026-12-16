@@ -1,0 +1,25 @@
+---
+id: configuration
+title: Configuration
+---
+
+# Configuration
+
+Copy the root environment template:
+
+```bash
+cp .env.example .env
+```
+
+The Compose file recognizes:
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `POSTGRES_DB` | `dbbridge` | Internal PostgreSQL database |
+| `POSTGRES_USER` | `dbbridge` | Internal PostgreSQL user |
+| `POSTGRES_PASSWORD` | `change-me` | Internal PostgreSQL password |
+| `API_PORT` | `8080` | Host port for backend |
+| `FRONTEND_PORT` | `3000` | Host port for frontend |
+| `DBBRIDGE_CREDENTIAL_KEY` | placeholder string | Intended credential-key setting; encryption is not implemented |
+
+The backend can consume `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, and `SPRING_DATASOURCE_PASSWORD` directly. Compose supplies them.

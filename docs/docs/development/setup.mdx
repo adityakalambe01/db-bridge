@@ -1,0 +1,12 @@
+---
+id: setup
+title: Development setup
+---
+# Development setup
+
+```bash
+cd backend && mvn test
+cd frontend && npm install && npm run lint && npm run build
+```
+
+For backend test isolation, H2 is used from test dependencies and Flyway is disabled.

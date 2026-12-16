@@ -1,0 +1,22 @@
+---
+id: connector-architecture
+title: Connector architecture
+---
+
+# Connector architecture
+
+Database connectors should implement a shared contract that remains independent of Spring Web. A future registry should discover connectors automatically.
+
+```mermaid
+flowchart LR
+    Registry[Connector Registry] --> PG[PostgreSQL connector planned]
+    Registry --> MY[MySQL connector planned]
+    Registry --> SQ[SQLite connector planned]
+    Registry --> MO[MongoDB connector planned]
+    PG --> Contract[DatabaseConnector contract planned]
+    MY --> Contract
+    SQ --> Contract
+    MO --> Contract
+```
+
+No connector interface or implementation is present in the repository.

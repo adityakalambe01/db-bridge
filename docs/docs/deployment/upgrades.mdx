@@ -1,0 +1,14 @@
+---
+id: upgrades
+title: Upgrades
+---
+# Upgrades
+
+Before upgrading, back up the PostgreSQL volume, review dependency changes, rebuild images, and run the backend and frontend validation commands.
+
+```bash
+docker compose down
+docker compose up --build -d
+```
+
+`down` preserves named volumes.

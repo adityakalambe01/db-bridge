@@ -1,0 +1,21 @@
+---
+id: installation
+title: Installation
+---
+
+# Installation
+
+## Source checkout
+
+```bash
+git clone https://github.com/InnoDareDevil/db-bridge.git
+cd db-bridge
+cp .env.example .env
+docker compose up --build
+```
+
+The Compose stack starts PostgreSQL, the backend, and the frontend.
+
+:::caution
+Replace `change-me` and `replace-with-a-strong-random-key` before exposing the deployment beyond a trusted local network.
+:::

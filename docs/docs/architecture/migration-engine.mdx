@@ -1,0 +1,24 @@
+---
+id: migration-engine
+title: Migration engine
+---
+
+# Migration engine
+
+## Planned lifecycle
+
+```mermaid
+flowchart TD
+    A[Migration configuration] --> B[Source schema discovery]
+    B --> C[Canonical schema]
+    C --> D[Schema mapping]
+    D --> E[Preview / dry run]
+    E --> F[Batch extraction]
+    F --> G[Transformation]
+    G --> H[Batch loading]
+    H --> I[Checkpoint]
+    I --> J[Validation]
+    J --> K[Report]
+```
+
+This architecture is documented as a design target. The `engine/` directory is currently only a placeholder and has no Java module or classes.

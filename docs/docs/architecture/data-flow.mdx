@@ -1,0 +1,24 @@
+---
+id: data-flow
+title: Data flow
+---
+
+# Data flow
+
+```mermaid
+sequenceDiagram
+    participant UI as Dashboard
+    participant API as Spring API
+    participant Engine as Migration Engine
+    participant Source as Source DB
+    participant Target as Target DB
+    UI->>API: Future migration request
+    API->>Engine: Future orchestration call
+    Engine->>Source: Future bounded read
+    Engine->>Engine: Future transformation
+    Engine->>Target: Future bounded write
+    Engine->>API: Future progress
+    API-->>UI: Future SSE updates
+```
+
+There is currently no frontend API call and no server-sent-events endpoint.
