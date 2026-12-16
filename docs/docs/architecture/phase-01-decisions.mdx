@@ -1,0 +1,40 @@
+---
+title: Phase 01 Architecture Decisions
+---
+
+# Phase 01 architecture decisions
+
+## Module boundaries
+
+The engine is a plain Java library. Spring, HTTP, persistence, database drivers,
+and Electron are clients or adapters and do not belong in engine packages.
+The backend owns authentication, metadata persistence, orchestration adapters,
+and transport. The CLI and web/Electron clients use documented application use
+cases rather than migration implementation details.
+
+## Configuration conventions
+
+Migration configuration uses an integer major `configurationVersion`, UUID
+identity, UTC timestamps, and named secret references. It never stores plaintext
+passwords or tokens. Unsupported major versions fail explicitly. Unknown fields
+must be rejected or migrated by a reviewed adapter; silent defaults are forbidden.
+
+## API errors
+
+API responses use a typed error envelope with a stable code, safe message,
+UTC timestamp, and request path. Internal exceptions and secret values are not
+returned in diagnostics.
+
+## Electron threat assumptions
+
+Electron is a local desktop shell, not a credential store or migration engine.
+Renderer processes have no Node.js integration, Node APIs, database drivers, or
+credential persistence. IPC is allowlisted and sender frames are validated.
+Navigation and webviews are denied by default.
+
+## Current unsupported gaps
+
+Production desktop signing, source/target connection storage, migration jobs,
+and persistent web sessions are not implemented in Phase 01. HTTP Basic is the
+initial account mechanism; sessions do not constitute a production credential
+revocation system.

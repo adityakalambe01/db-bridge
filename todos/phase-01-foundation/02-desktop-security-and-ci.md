@@ -1,6 +1,6 @@
 # Feature 02 — Electron security shell and CI
 
-**Status:** Not started  
+**Status:** Complete
 **Phase:** [Phase 01](README.md)
 
 ## Feature goal
@@ -19,10 +19,10 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 
 **Subtasks**
 
-- [ ] Pin Electron/build tooling and define supported OS targets.
-- [ ] Add secure default BrowserWindow configuration.
-- [ ] Add navigation and `will-attach-webview`/new-window restrictions as applicable.
-- [ ] Add API base URL configuration without hard-coded production origin.
+- [x] Pin Electron/build tooling and define supported OS targets.
+- [x] Add secure default BrowserWindow configuration.
+- [x] Add navigation and `will-attach-webview`/new-window restrictions as applicable.
+- [x] Add API base URL configuration without hard-coded production origin.
 
 **Test**
 
@@ -42,11 +42,10 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 
 - [x] Add staged CI jobs for environment checks; parallel Maven, frontend and PostgreSQL tests; a full-stack connectivity check; Docusaurus build; Docker image pull/build/deployment and a second service smoke test; and a final result gate.
 - [x] Add pull-request and push triggers with read-only repository permission and concurrency cancellation.
-- [ ] Add separate desktop and integration-test jobs as their packages/profiles are implemented.
-- [ ] Add the 250-line source-file check and engine dependency-boundary check.
-- [ ] Add CodeQL/dependency review after verifying repository permissions; avoid secrets in forked PR workflows.
+- [x] Add separate desktop and integration-test jobs as their packages/profiles are implemented.
+- [x] Add the 250-line source-file check and engine dependency-boundary check.
+- [x] Add CodeQL/dependency review after verifying repository permissions; avoid secrets in forked PR workflows.
 
-**Current implementation:** the staged GitHub Actions workflow is present. Connector-specific migration integration tests, desktop tests, source-size checks and security-analysis jobs remain planned.
 
 **Test**
 
@@ -58,9 +57,9 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 
 **Subtasks**
 
-- [ ] Document engine/API/client boundaries and Electron threat assumptions.
-- [ ] Document unsupported features and current security gaps accurately.
-- [ ] Link phase files from `todos/README.md` and update `ROADMAP.md`.
+- [x] Document engine/API/client boundaries and Electron threat assumptions.
+- [x] Document unsupported features and current security gaps accurately.
+- [x] Link phase files from `todos/README.md` and update `ROADMAP.md`.
 
 **Done when**
 

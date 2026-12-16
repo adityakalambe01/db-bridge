@@ -1,6 +1,6 @@
 # Feature 01 — Buildable modules and shared contracts
 
-**Status:** Not started  
+**Status:** Complete
 **Phase:** [Phase 01](README.md)
 
 ## Feature goal
@@ -18,10 +18,10 @@ Make every application independently buildable while defining stable domain/conf
 
 **Subtasks**
 
-- [ ] Move/normalize backend module coordinates without breaking current backend test/application.
-- [ ] Create engine source/test layout and CLI Picocli bootstrap layout.
-- [ ] Configure Java 21 compilation, encoding, reproducible plugin versions, and test profiles.
-- [ ] Add root `mvn -B verify` and module-specific test commands to development docs.
+- [x] Move/normalize backend module coordinates without breaking current backend test/application.
+- [x] Create engine source/test layout and CLI Picocli bootstrap layout.
+- [x] Configure Java 21 compilation, encoding, reproducible plugin versions, and test profiles.
+- [x] Add root `mvn -B verify` and module-specific test commands to development docs.
 
 **Test**
 
@@ -39,9 +39,9 @@ Make every application independently buildable while defining stable domain/conf
 
 **Subtasks**
 
-- [ ] Add configuration schema and validation examples with no live credentials.
-- [ ] Define typed error envelope and safe diagnostic policy.
-- [ ] Record decisions in `docs/` and link to ADRs where needed.
+- [x] Add configuration schema and validation examples with no live credentials.
+- [x] Define typed error envelope and safe diagnostic policy.
+- [x] Record decisions in `docs/` and link to ADRs where needed.
 
 **Test**
 
@@ -59,9 +59,9 @@ Make every application independently buildable while defining stable domain/conf
 
 **Subtasks**
 
-- [ ] Implement a deterministic source-file selection list for Java, TS/JS, CSS, shell, tests, and source config.
-- [ ] Add an actionable failure message with offending file and line count.
-- [ ] Include the rule in root `AGENTS.md` and contribution docs.
+- [x] Implement a deterministic source-file selection list for Java, TS/JS, CSS, shell, tests, and source config.
+- [x] Add an actionable failure message with offending file and line count.
+- [x] Include the rule in root `AGENTS.md` and contribution docs.
 
 **Test**
 

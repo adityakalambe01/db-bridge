@@ -1,0 +1,39 @@
+---
+title: Phase 01 Foundation
+---
+
+# Phase 01 foundation
+
+DB Bridge uses a Maven reactor with an independent Java engine, a Spring Boot API,
+and a Picocli CLI. Shared contracts must live in public engine/API packages; Spring,
+database drivers, and migration providers must not leak into the engine.
+
+## Desktop boundary
+
+Electron uses `contextIsolation`, disables `nodeIntegration`, enables the sandbox,
+and exposes only a typed preload allowlist. The renderer receives no database
+drivers or credentials and may communicate with the API only through that boundary.
+
+## Local administrator
+
+For a fresh local metadata database, the first account is `admin` / `admin`.
+The account is marked for forced password rotation and is never recreated after
+an account exists. Production requires a strong bootstrap password through
+`dbbridge.bootstrap.password`; the known default is rejected.
+
+Application login credentials are separate from `POSTGRES_USER` and
+`POSTGRES_PASSWORD`, and password values are never logged or serialized.
+
+## Account settings and recovery
+
+Administrators sign in with HTTP Basic authentication and may change their
+username or password through `PUT /api/v1/account`. Password rotation requires
+the current password and a confirmation; a valid password uses at least 12
+characters and three character classes. Password changes are audited without
+storing the password value.
+
+For local recovery, restart the application while preserving the PostgreSQL
+metadata volume. Do not delete migration metadata or recreate the account
+automatically. An operator with direct database access may set a BCrypt password
+hash and set `password_change_required = TRUE` using a separately reviewed
+recovery procedure.
