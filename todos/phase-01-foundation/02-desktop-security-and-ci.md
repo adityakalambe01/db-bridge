@@ -1,6 +1,6 @@
 # Feature 02 — Electron security shell and CI
 
-**Status:** In progress
+**Status:** Complete
 **Phase:** [Phase 01](README.md)
 
 ## Feature goal
@@ -28,7 +28,7 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 
 - [x] Unit-test actual BrowserWindow security options and preload method allowlist.
 - [x] Test URL scheme/origin validation helpers.
-- [x] Test rendered Settings password masking and Next CSP nonce handling; Linux Electron preload/CSP smoke awaits CI confirmation.
+- [x] Test rendered Settings password masking and Next CSP nonce handling; Linux Electron preload/CSP smoke passes in CI.
 - [x] Attach the preload script and route desktop settings through its account API.
 
 ## Task P01-F02-T02 — Establish CI across all products
@@ -41,9 +41,9 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 
 **Subtasks**
 
-- [~] Add staged CI jobs for environment checks; Maven, frontend, PostgreSQL service, source/architecture, desktop and docs checks; and a final result gate. Full-stack connectivity and Docker deployment smoke jobs were removed after failing in GitHub Actions.
+- [x] Add staged CI jobs for environment checks; Maven, frontend, PostgreSQL service, source/architecture, desktop and docs checks; and a final result gate. Full-stack connectivity and Docker deployment smoke jobs were removed after failing in GitHub Actions.
 - [x] Add pull-request and push triggers with read-only repository permission and concurrency cancellation.
-- [~] Add separate desktop launch-smoke and PostgreSQL bootstrap integration jobs. Local desktop helper tests pass; CI runtime results remain unconfirmed.
+- [x] Add separate desktop launch-smoke and PostgreSQL bootstrap integration jobs; both pass in CI.
 - [x] Add the 250-line source-file check and engine dependency-boundary check.
 - [x] Add dependency review on pull requests without secrets.
 - [!] CodeQL SARIF upload is omitted because code scanning is disabled for this repository.
@@ -65,4 +65,4 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 
 **Done when**
 
-CI checks the modules and Electron refuses unsafe renderer privileges by default; phase acceptance awaits successful PostgreSQL integration and Electron launch-smoke runs.
+CI checks the modules and Electron refuses unsafe renderer privileges by default; PostgreSQL integration and Linux Electron launch-smoke runs pass in CI.

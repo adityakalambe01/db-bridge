@@ -1,6 +1,6 @@
 # Feature 03 — First-run administrator and settings
 
-**Status:** In progress
+**Status:** Complete
 **Phase:** [Phase 01](README.md)
 
 ## Feature goal
@@ -21,7 +21,7 @@ Provide the requested local first-login experience while preventing the default 
 
 - [x] Add Flyway schema for account, password hash, roles, password-change-required flag, and one-time bootstrap state.
 - [x] Hash passwords with a current adaptive password hash (for example BCrypt with a reviewed work factor); never encrypt/store plaintext.
-- [~] Implement first-run creation with duplicate-admin reconciliation. H2 concurrency coverage passes; PostgreSQL race test awaits CI confirmation.
+- [x] Implement first-run creation with duplicate-admin reconciliation. H2 and PostgreSQL concurrency tests pass.
 - [x] Document local login and one-time production bootstrap validation; tests cover missing-secret failure on first boot, startup after completion, password hashing, and audit-event redaction.
 
 **Test**
@@ -29,7 +29,7 @@ Provide the requested local first-login experience while preventing the default 
 - [x] Fresh metadata DB creates exactly one `admin` account; second startup does not reset changed password.
 - [x] First login must rotate password; old password fails after change.
 - [x] Production startup rejects default/weak bootstrap passwords and a missing bootstrap password.
-- [~] Verify password hashes/audit records do not persist plaintext credentials and exercise bootstrap concurrency against PostgreSQL; PostgreSQL run awaits CI confirmation.
+- [x] Verify password hashes/audit records do not persist plaintext credentials and exercise bootstrap concurrency against PostgreSQL.
 
 ## Task P01-F03-T02 — Add account settings
 
@@ -49,7 +49,7 @@ Add a protected Settings page and API for changing username/password, ending ses
 
 - [x] Test current-password verification, password policy, unauthorized access, password rotation, old-password rejection, and audit-event redaction.
 - [x] Verify masked settings inputs and CSP nonces in rendered Next.js output.
-- [~] Verify Electron preload exposure and empty renderer storage; Linux runtime smoke awaits CI confirmation.
+- [x] Verify Electron preload exposure and empty renderer storage; Linux runtime smoke passes in CI.
 
 ## Task P01-F03-T03 — Document login and recovery
 

@@ -1,6 +1,6 @@
 # Feature 01 — Buildable modules and shared contracts
 
-**Status:** In progress
+**Status:** Complete
 **Phase:** [Phase 01](README.md)
 
 ## Feature goal
@@ -25,9 +25,9 @@ Make every application independently buildable while defining stable domain/conf
 
 **Test**
 
-- Run root `mvn -B verify` from a clean checkout.
-- Inspect engine dependency tree and fail if Spring Web or connector provider implementations appear in it.
-- Run backend context test, engine unit tests, and CLI command smoke test separately.
+- [x] Run root `mvn -B verify` from a clean checkout.
+- [x] Inspect engine dependency tree and fail if Spring Web or connector provider implementations appear in it.
+- [x] Run backend context test, engine unit tests, and CLI command smoke test separately.
 
 ## Task P01-F01-T02 — Define versioned configuration and API conventions
 
@@ -65,6 +65,6 @@ Make every application independently buildable while defining stable domain/conf
 
 **Test**
 
-- Fixture test for 250 accepted lines and 251 rejected lines.
-- Verify generated folders and lockfiles are excluded.
-- Run the check in CI and locally.
+- [x] Fixture test for 250 accepted lines and 251 rejected lines.
+- [x] Verify generated folders and lockfiles are excluded.
+- [x] Run the check in CI and locally.

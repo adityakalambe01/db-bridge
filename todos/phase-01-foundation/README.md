@@ -1,6 +1,6 @@
 # Phase 01 — Platform foundation and secure architecture
 
-**Status:** In progress. Reactor modules, CI checks, source-size gates, account APIs, and Electron preload/settings integration are implemented. Local acceptance tests pass; PostgreSQL integration and Linux Electron launch smoke still need CI confirmation.
+**Status:** Complete. Reactor modules, CI checks, source-size gates, account APIs, and Electron preload/settings integration are implemented and acceptance-tested.
 
 ## 01. What we will do
 
@@ -45,7 +45,7 @@ Use the hierarchy in each feature file: **Feature → Task → Subtask checklist
 
 ## 07. Testing
 
-CI runs root `mvn verify`, frontend lint/build, PostgreSQL bootstrap integration, desktop security and Electron launch-smoke tests, docs build, engine dependency-boundary checks, and the 250-line source-file check. The PostgreSQL and Linux Electron runtime tests still need a successful CI result.
+CI passes root `mvn verify`, frontend lint/build and settings tests, PostgreSQL bootstrap integration, desktop security and Linux Electron launch-smoke tests, docs build, engine dependency-boundary checks, and the 250-line source-file check.
 
 ## 08. Deployment
 
@@ -65,4 +65,4 @@ Use Compose for local web/API development. Electron is a development build only 
 
 ## Exit criteria
 
-The Maven modules build in CI, the source-size checker passes, and no unimplemented migration feature is shown as working. The phase is not complete until the PostgreSQL bootstrap integration and Linux Electron launch smoke pass in CI, alongside the local Maven, frontend, desktop, documentation, and architecture checks.
+The Maven modules build in CI, the source-size checker passes, and no unimplemented migration feature is shown as working. PostgreSQL bootstrap integration, Linux Electron launch smoke, and all local Maven, frontend, desktop, documentation, and architecture checks pass.
