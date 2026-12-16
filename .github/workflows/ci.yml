@@ -55,7 +55,7 @@ jobs:
 
   frontend-tests:
     name: Frontend tests
-    needs: backend-tests
+    needs: environment-check
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -75,7 +75,7 @@ jobs:
 
   database-tests:
     name: Database tests
-    needs: backend-tests
+    needs: environment-check
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -104,7 +104,7 @@ jobs:
 
   documentation:
     name: Documentation build
-    needs: backend-tests
+    needs: connectivity-check
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -120,26 +120,57 @@ jobs:
       - name: Build documentation
         run: npm run build
 
-  docker-deployment:
-    name: Docker build and smoke deployment
+  connectivity-check:
+    name: Backend, frontend, and database connectivity
     needs:
       - backend-tests
       - frontend-tests
       - database-tests
-      - documentation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Build and start Compose stack
+      - name: Start application stack
         run: docker compose up --build --detach --wait --wait-timeout 240
-      - name: Smoke-test deployed services
+      - name: Check database, backend, and frontend connectivity
         run: |
+          docker compose exec -T postgres \
+            psql -U dbbridge -d dbbridge -v ON_ERROR_STOP=1 -c 'SELECT 1;'
           curl --fail --show-error --silent \
             --retry 10 --retry-connrefused --retry-delay 3 --retry-max-time 60 \
             http://localhost:8080/actuator/health
           curl --fail --show-error --silent \
             --retry 10 --retry-connrefused --retry-delay 3 --retry-max-time 60 \
             http://localhost:3000/ >/dev/null
+          docker compose exec -T frontend node -e \
+            "fetch('http://backend:8080/actuator/health').then(response => { if (!response.ok) process.exit(1); return response.text(); }).then(console.log).catch(error => { console.error(error); process.exit(1); })"
+      - name: Stop connectivity-check stack
+        if: ${{ always() }}
+        run: docker compose down --volumes --remove-orphans
+
+  docker-deployment:
+    name: Docker image pull, deploy, and test
+    needs: documentation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull required Compose images
+        run: docker compose pull --ignore-buildable
+      - name: Build application images and pull base images
+        run: docker compose build --pull
+      - name: Deploy Compose stack
+        run: docker compose up --detach --wait --wait-timeout 240
+      - name: Test deployed frontend, backend, and database
+        run: |
+          docker compose exec -T postgres \
+            psql -U dbbridge -d dbbridge -v ON_ERROR_STOP=1 -c 'SELECT 1;'
+          curl --fail --show-error --silent \
+            --retry 10 --retry-connrefused --retry-delay 3 --retry-max-time 60 \
+            http://localhost:8080/actuator/health
+          curl --fail --show-error --silent \
+            --retry 10 --retry-connrefused --retry-delay 3 --retry-max-time 60 \
+            http://localhost:3000/ >/dev/null
+          docker compose exec -T frontend node -e \
+            "fetch('http://backend:8080/actuator/health').then(response => { if (!response.ok) process.exit(1); return response.text(); }).then(console.log).catch(error => { console.error(error); process.exit(1); })"
       - name: Stop Compose stack
         if: ${{ always() }}
         run: docker compose down --volumes --remove-orphans

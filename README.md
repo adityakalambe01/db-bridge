@@ -92,7 +92,7 @@ Open:
 
 Change the default passwords before using the stack outside a trusted local environment.
 
-GitHub Actions runs a staged pipeline on pushes and pull requests: environment checks, backend tests, parallel frontend/database/docs checks, then a Docker Compose build and smoke deployment with a final CI result gate.
+GitHub Actions runs a staged pipeline on pushes and pull requests: environment checks, parallel backend/frontend/database tests, full-stack connectivity checks, documentation build, then Docker image pulls/build/deployment and a second frontend/backend/database smoke test before the final CI result gate.
 
 ## Local development
 

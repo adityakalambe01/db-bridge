@@ -40,13 +40,13 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 
 **Subtasks**
 
-- [x] Add staged CI jobs for environment checks, Maven, frontend lint/build, PostgreSQL service smoke tests, Docusaurus build, and Docker Compose build/smoke deployment with a final result gate.
+- [x] Add staged CI jobs for environment checks; parallel Maven, frontend and PostgreSQL tests; a full-stack connectivity check; Docusaurus build; Docker image pull/build/deployment and a second service smoke test; and a final result gate.
 - [x] Add pull-request and push triggers with read-only repository permission and concurrency cancellation.
 - [ ] Add separate desktop and integration-test jobs as their packages/profiles are implemented.
 - [ ] Add the 250-line source-file check and engine dependency-boundary check.
 - [ ] Add CodeQL/dependency review after verifying repository permissions; avoid secrets in forked PR workflows.
 
-**Current implementation:** the staged GitHub Actions workflow is present. Connector-specific database integration tests, desktop tests, source-size checks and security-analysis jobs remain planned.
+**Current implementation:** the staged GitHub Actions workflow is present. Connector-specific migration integration tests, desktop tests, source-size checks and security-analysis jobs remain planned.
 
 **Test**
 
