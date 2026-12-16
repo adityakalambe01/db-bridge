@@ -1,171 +1,235 @@
-# SQL and NoSQL connector coverage catalog
+# Database connector coverage roadmap
 
-This is the maintained planning catalog for connector development. It is intentionally broad and **not a claim that the current product supports these systems**. All entries begin as planned; move a product to supported only after its connector and relevant migration pairs pass integration tests.
+This is the planning source of truth for the recommended SQL and NoSQL connector coverage. **Every listed provider is planned/candidate, not currently supported.** Promote a provider or source-target pair to supported only after its connector, capability profile, documentation, and integration tests pass.
 
-## Connector tiers
+## How to read the phases
 
-- **Core:** initial migration MVP, highest priority.
-- **Extended:** broad production coverage after core migration directions work.
-- **Community/enterprise-specific:** implement through the connector SDK where licensing, access to test environments, protocols, or customer demand justify it.
+- SQL and NoSQL tracks proceed in parallel; “Phase 1” in each track means the core connector set, not a blocking dependency between SQL and NoSQL work.
+- Project Phase 02 (connector platform) starts both MVP tracks. Project Phases 07 and 08 expand the SQL and NoSQL tracks.
+- A database repeated across lists is one canonical provider with multiple capability profiles, not duplicate implementations. Examples: MongoDB is listed as both a NoSQL MVP and as a future NoSQL target in the SQL roadmap; ArangoDB is document and graph; ScyllaDB is a document/key-value track candidate and a wide-column database; ClickHouse, Druid, Pinot, InfluxDB and QuestDB have SQL and specialized data-model interfaces.
+- Connector phases prioritize work. They do not mean every pairwise combination is supported or that each candidate can be tested using the same container.
+- To handle products not yet listed, implement the public connector SDK and apply the [new-database intake process](#adding-a-database-not-listed).
 
-Connector capability is per product and operation: discovery, read, write, schema DDL, indexes/constraints, transactions, safe retry/resume, and validation are independently verified.
+## SQL connector track
 
-## SQL systems
+### SQL Phase 1 — Core database support (MVP)
 
-### Core relational
+- PostgreSQL
+- MySQL
+- Microsoft SQL Server
+- MariaDB
+- SQLite
 
-- PostgreSQL — Core
-- MySQL — Core
-- SQLite — Core
-- MariaDB — Extended
-- Microsoft SQL Server — Extended
-- Oracle Database — Extended
+### SQL Phase 2 — Enterprise and distributed SQL
 
-### Open-source, embedded, and compatible relational systems
-
-- CockroachDB
-- YugabyteDB
-- TiDB
-- Citus
-- Greenplum
-- Percona Server for MySQL
+- Oracle Database
+- IBM Db2
+- SAP HANA
+- SAP ASE
 - Firebird
-- H2
+- CockroachDB
+- TiDB
+- YugabyteDB
+- OceanBase
+
+### SQL Phase 3 — Embedded, analytical, and cloud databases
+
+- H2 Database
 - HSQLDB
 - Apache Derby
 - DuckDB
-- MonetDB
-- VoltDB
-- SingleStore
-
-### Commercial relational and enterprise systems
-
-- IBM Db2
-- SAP HANA
-- SAP ASE / Sybase ASE
-- Teradata
-- Vertica
-- Informix
-- Actian Ingres
-- OpenEdge
-
-### Analytical SQL, data warehouse, and query engines
-
+- ClickHouse
 - Snowflake
 - Google BigQuery
 - Amazon Redshift
-- Databricks SQL
 - Azure Synapse Analytics
-- ClickHouse
-- Trino
-- Presto
-- Apache Hive / HiveServer2
-- Apache Impala
-- Apache Druid SQL
+- Vertica
+- Greenplum
 - Apache Doris
 - StarRocks
+- SingleStore
+
+### SQL Phase 4 — Advanced and specialized databases
+
+- Informix
+- Teradata
+- NuoDB
+- VoltDB
+- Google Spanner
+- Vitess
+- Apache Pinot
+- Apache Druid
+- MonetDB
+- Exasol
+- TimescaleDB
+- QuestDB
+- InfluxDB
+- Apache IoTDB
+- TDengine
+
+### SQL Phase 5 — Legacy and specialized database support
+
+- OpenTSDB
+- Ingres
+- SAP MaxDB
+- Actian Vector
+- Raima Database Manager
+- Actian Zen
+- InterBase
+- Mimer SQL
+- Virtuoso
+- Apache Ignite
+- FoundationDB
+
+### Additional SQL candidates retained from earlier planning
+
+- Citus
+- Apache Hive / HiveServer2
+- Apache Impala
+- Trino
+- Presto
 - Firebolt
 - MotherDuck
-- QuestDB
+- OpenEdge
+- Percona Server for MySQL
 
-### Generic SQL access
+## NoSQL connector track
 
-- A generic JDBC connector is a separate task, not a promise that all JDBC databases behave alike. It may provide explicitly limited metadata and row read/write using configured SQL only; DDL, type mapping, transactions, and resume require a dialect/capability profile.
-- A future connector SDK may allow third-party JDBC/ODBC connectors. ODBC support requires native-driver packaging and platform-specific testing.
+### NoSQL Phase 1 — Core NoSQL database support (MVP)
 
-## NoSQL and non-relational systems
-
-### Document and multi-model databases
-
-- MongoDB — Core
-- CouchDB — Extended
-- Couchbase
-- Amazon DocumentDB (compatibility must be tested separately)
-- Azure Cosmos DB (each API is a distinct connector)
-- RavenDB
-- ArangoDB (document/graph model)
-- OrientDB (document/graph model)
-- MarkLogic
-- Firestore
-- Google Cloud Datastore / Datastore mode
-
-### Key-value and in-memory stores
-
-- Redis — Extended
-- Valkey
+- MongoDB
+- Redis
+- Apache Cassandra
+- Apache CouchDB
 - Amazon DynamoDB
+- Couchbase
+
+### NoSQL Phase 2 — Document and key-value databases
+
+- ArangoDB (document profile; graph profile is also tracked in Phase 3)
+- RavenDB
+- Amazon DocumentDB (test compatibility independently from MongoDB)
+- Azure Cosmos DB (treat each API as a separate provider/profile)
+- Google Firestore
+- Google Cloud Datastore
+- ScyllaDB (record document/key-value APIs separately from its wide-column profile)
 - Aerospike
 - Riak KV
-- etcd
-- FoundationDB (record layer/API choice must be specified)
-- Hazelcast
-- Apache Ignite
-- Memcached (migration semantics are limited and ephemeral)
+- LevelDB
+- RocksDB
+- Berkeley DB
 
-### Wide-column and column-family stores
+### NoSQL Phase 3 — Graph databases
 
-- Apache Cassandra — Extended
-- ScyllaDB
+- Neo4j
+- Amazon Neptune (Gremlin/OpenCypher surfaces are distinct profiles)
+- ArangoDB
+- JanusGraph
+- OrientDB
+- Dgraph
+- TigerGraph
+- Memgraph
+- NebulaGraph
+- HugeGraph
+- SurrealDB
+
+### NoSQL Phase 4 — Wide-column and distributed databases
+
 - Apache HBase
-- Google Cloud Bigtable
+- Google Bigtable
 - Apache Accumulo
-- Azure Cosmos DB Cassandra API
+- ScyllaDB
+- Apache Kudu
+- Apache Ozone (evaluate its storage/object semantics before treating it as a database connector)
 
-### Search and indexing stores
+### NoSQL Phase 5 — Search and analytics databases
 
 - Elasticsearch
 - OpenSearch
 - Apache Solr
+- Vespa
+- Meilisearch
+- Typesense
+- Manticore Search
+- Apache Druid
+- Apache Pinot
+- ClickHouse
 
-Search indexes are often derived data rather than authoritative records; migration must define whether documents, mappings, analyzers, and index settings are in scope.
+Search indexes may be derived data. Define whether documents, mappings, analyzers, aliases, index settings, and reindexing behavior are in scope.
 
-### Graph databases
+### NoSQL Phase 6 — Time-series and specialized databases
 
-- Neo4j
-- Memgraph
-- JanusGraph
-- Amazon Neptune (Gremlin/OpenCypher are distinct query surfaces)
-- Dgraph
-- TigerGraph
-- NebulaGraph
-- HugeGraph
-
-Graph migrations must preserve vertex/edge identity, labels/types, properties, and direction. Relational edge-table conversion is a separate mapping policy.
-
-### Time-series and telemetry databases
-
-- InfluxDB (version/API variants require distinct verification)
-- VictoriaMetrics
+- InfluxDB
 - QuestDB
-- OpenTSDB
+- TDengine
 - Apache IoTDB
-- Mimir/Cortex-compatible remote-write systems (write-only or protocol-limited behavior must be explicit)
+- VictoriaMetrics
+- Prometheus (evaluate supported export/remote-write scope; it is not a general CRUD database)
+- M3DB
+- OpenTSDB
+- DolphinDB
+- GreptimeDB
 
-TimescaleDB is PostgreSQL-based and should be tested as a PostgreSQL extension profile, not assumed identical for hypertables, compression, and retention policies.
+### NoSQL Phase 7 — Multi-model and emerging databases
 
-### Vector databases
+- SurrealDB
+- Fauna
+- FerretDB
+- OrientDB
+- ArangoDB
+- FoundationDB (select a defined API/record layer)
+- Apache Ignite
+- CrateDB
+- XTDB
+- TerminusDB
+
+### Vector database candidates retained from earlier planning
 
 - Milvus
 - Qdrant
 - Weaviate
 - Chroma
 - Pinecone
-- Vespa
 - LanceDB
 
-Vector migrations must define vector dimensions, distance metric, metadata, sparse/dense representation, namespaces/collections, and embedding ownership. The platform must not regenerate embeddings or send records to an external embedding service unless a separate explicit feature is approved.
+Vector migrations must define dimensions, distance metric, metadata, sparse/dense representation, namespace, and embedding ownership. Never regenerate embeddings or send records to an external embedding service implicitly.
 
-## How to add any database not listed
+### Additional NoSQL candidates retained from earlier planning
 
-1. Open a connector-intake task in the appropriate coverage phase; record vendor, deployment variants, protocol/driver, license, version targets, and test environment.
-2. Classify data model and semantics (relational, document, key-value, wide-column, graph, search, time-series, vector, or hybrid).
-3. Implement an engine connector provider and capability declaration; do not add vendor branching to migration orchestration.
-4. Add connection, discovery, bounded read/write, error, resource cleanup, and contract tests.
-5. Add Testcontainers or a documented reproducible vendor test suite. Where a legal/private image cannot be automated, label checks manual and do not claim those versions CI-tested.
-6. Define mappings for all four migration directions that are semantically meaningful; explicitly reject unsupported pair directions/features.
-7. Add pair integration tests, security review (network destinations, auth, TLS, query safety), docs, and UI/CLI registry entries.
-8. Promote to supported only after tests pass against a published connector capability profile.
+- Valkey
+- etcd
+- Hazelcast
+- Apache Ignite (also in Phase 7)
+- Memcached (ephemeral data; migration semantics are limited)
+- MarkLogic
+- Mimir/Cortex-compatible remote-write systems (potentially write-only)
+
+## Connector capability requirements
+
+For each provider, track these independently and truthfully:
+
+- Connection test, authentication, TLS and destination validation.
+- Database/namespace/schema/table/collection discovery.
+- Field/column/type/constraint/index/relationship discovery where applicable.
+- Bounded streaming/cursor reads and batch writes.
+- DDL and type conversion capabilities.
+- Transactions, conflict/idempotency behavior, checkpoints and safe resume.
+- Validation and report support.
+- Tested server/API/driver versions and known limitations.
+
+Stable JDBC or native-driver connectivity is a starting point, not proof of migration support. Implement database-specific schema discovery, type conversion, migration, and validation; document unsupported features.
+
+## Adding a database not listed
+
+1. Add an intake item under the matching SQL/NoSQL phase; record vendor, deployment/API variants, data model, driver/license, version targets, test environment, and user demand.
+2. Select the correct model family (relational, document, key-value, wide-column, graph, search, time-series, vector, or hybrid).
+3. Implement an independent provider through the connector SDK; do not add a vendor branch to central orchestration.
+4. Add connection, schema/profile discovery, bounded read/write, resource cleanup, safe errors, and provider contract tests.
+5. Add a reproducible Testcontainers/vendor test environment. Label non-automated commercial tests as manual; do not report them as CI-verified.
+6. Define which of SQL-to-SQL, SQL-to-NoSQL, NoSQL-to-SQL, and NoSQL-to-NoSQL are semantically valid. Explicitly reject unsupported directions.
+7. Add one task and test suite per source-target pair, plus docs and UI/CLI registry entries.
+8. Promote to supported only when capability claims and relevant pair tests pass.
 
 ## Pair coverage policy
 
-Do not promise a full Cartesian product of connectors. For every registered source-target pair, evaluate model/capability compatibility. The system should list either supported with a tested profile, supported with restrictions and explicit warnings, or unsupported with a useful reason. Never enable a pair just because both connectors can connect.
+Do not promise a full Cartesian product. Calculate source-target compatibility from declared capabilities and model-specific mapping policies. Label each pair **supported**, **supported with restrictions**, **requires user decisions**, or **unsupported**, with reasons. A successful connection alone never enables a pair.

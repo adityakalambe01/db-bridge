@@ -4,11 +4,11 @@
 
 ## 01. What we will do
 
-Add document, key-value, wide-column, search, graph, time-series, and vector connectors beyond MongoDB.
+Implement the supplied NoSQL Phase 2–7 lists after the NoSQL MVP providers in Phase 02. Vector database candidates retained from earlier planning are tracked separately and are not represented as one of the supplied phases.
 
 ## 02. How to implement it
 
-Use family-specific interfaces where semantics are shared, provider-specific behavior for APIs/version variants, and compatibility planning for source/target pairs. Treat cloud API variants as separate connector profiles if their behavior differs.
+Use family-specific interfaces where semantics are shared, provider-specific behavior for APIs/version variants, and compatibility planning for source/target pairs. Treat cloud API variants and multi-model products as separate connector profiles where behavior differs.
 
 ## 03. Why this is needed
 
@@ -45,9 +45,9 @@ flowchart TD
 
 | Feature | Detailed TODOs |
 |---|---|
-| Document, multi-model and key-value databases | [01-document-and-key-value.md](01-document-and-key-value.md) |
-| Wide-column, search and graph databases | [02-wide-search-graph.md](02-wide-search-graph.md) |
-| Time-series and vector databases | [03-time-series-and-vector.md](03-time-series-and-vector.md) |
+| NoSQL Phase 2: document and key-value databases | [01-document-and-key-value.md](01-document-and-key-value.md) |
+| NoSQL Phases 3–5: graph, wide-column, search and analytics | [02-wide-search-graph.md](02-wide-search-graph.md) |
+| NoSQL Phases 6–7: time-series and multi-model; retained vector backlog | [03-time-series-and-vector.md](03-time-series-and-vector.md) |
 
 The [connector catalog](../CONNECTOR-CATALOG.md) contains candidate products and intake policy.
 

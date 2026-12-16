@@ -1,50 +1,43 @@
-# Feature 01 — Document, multi-model and key-value providers
+# Feature 01 — NoSQL Phase 2 document and key-value databases
 
 **Status:** Not started  
 **Phase:** [Phase 08](README.md)  
-**Candidate source:** [Connector catalog](../CONNECTOR-CATALOG.md)
+**Catalog:** [NoSQL Phase 2](../CONNECTOR-CATALOG.md#nosql-phase-2--document-and-key-value-databases)
 
-## Task P08-F01-T01 — Document and multi-model intake
+## Task P08-F01-T01 — Document and multi-model providers
 
-**Subtasks**
+Implement each provider as an independent task/profile; API compatibility is not proof of semantic equivalence.
 
-- [ ] Evaluate CouchDB, Couchbase, Amazon DocumentDB, Azure Cosmos DB APIs, RavenDB, ArangoDB, OrientDB, MarkLogic, Firestore and Datastore.
-- [ ] Split API/compatibility variants into separate profiles where behavior differs.
-- [ ] Review SDK licensing, version, auth, TLS, local/CI test service and migration semantics.
+- [ ] ArangoDB document profile; coordinate graph profile separately.
+- [ ] RavenDB.
+- [ ] Amazon DocumentDB; test independently from MongoDB.
+- [ ] Azure Cosmos DB; make each API a separate profile.
+- [ ] Google Firestore.
+- [ ] Google Cloud Datastore.
+- [ ] Orient each provider's IDs, nested fields, revisions, attachments, indexes, validators, consistency and bulk error semantics to its native model.
 
-## Task P08-F01-T02 — Implement document providers
+**Test:** provider-specific versioned tests for ID/version conflicts, paging, nested/heterogeneous documents, attachment policy, auth/TLS, partial writes and resume.
 
-**Implementation**
+## Task P08-F01-T02 — Key-value and additional model providers
 
-Model collection/document IDs, nested fields, revisions, attachments, indexes, validators, consistency and bulk error semantics. Do not assume a MongoDB-compatible API has identical features.
+- [ ] ScyllaDB document/key-value API profile, distinct from wide-column support.
+- [ ] Aerospike.
+- [ ] Riak KV.
+- [ ] LevelDB.
+- [ ] RocksDB.
+- [ ] Berkeley DB.
+- [ ] Define keys, namespaces, data encoding/type, expiry/TTL, consistency and persistence behavior per provider.
+- [ ] Use cursor/range scans and never default to unbounded enumeration.
+- [ ] Define key collision, binary payload, serialization and partial-write policies.
 
-**Subtasks**
+**Test:** key/value types, TTL/expiry, binary values, repeated/concurrent scans, API errors, cancellation and restart.
 
-- [ ] Implement bounded cursor/page reader and batch writer.
-- [ ] Preserve native values and expose unsupported features.
-- [ ] Add sampling/full-scan profile rules where schemas are dynamic.
+## Task P08-F01-T03 — Publish independent support profiles
 
-**Test**
+- [ ] Record SDK/driver license, supported version, connection settings and reproducible test environment.
+- [ ] Expose provider-specific limitations and capabilities in docs, UI and CLI.
+- [ ] Add source/target pair support only after model-specific integration tests.
 
-Provider-specific tests for ID/version conflicts, paging, nested/heterogeneous docs, attachments policy, auth/TLS, partial writes and resume.
+**Done when**
 
-## Task P08-F01-T03 — Implement key-value providers
-
-**Implementation**
-
-Evaluate Redis, Valkey, DynamoDB, Aerospike, Riak KV, etcd, FoundationDB, Hazelcast, Ignite and Memcached. Model keys, data type, expiry/TTL, encoding, consistency, and whether values are ephemeral. Use cursor-based scans; never default to unbounded key enumeration.
-
-**Subtasks**
-
-- [ ] Define key namespace/prefix and collision strategy.
-- [ ] Define per-data-type serialization or reject unsupported types.
-- [ ] Decide TTL preservation and report expiry changes.
-- [ ] Add rate, scan, and request quotas for hosted services.
-
-**Test**
-
-Test all supported key/value types, TTL/expiry, binary payloads, duplicate scans, concurrent mutation, API throttling, cancellation and restart.
-
-## Done when
-
-Each provider has family-specific schema/data semantics and pair support tests; no generic document/key-value abstraction hides data loss.
+Every Phase 2 provider has an independent status and no generic document/key-value layer hides data loss.

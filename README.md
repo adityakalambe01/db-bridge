@@ -52,7 +52,7 @@ flowchart LR
 
 ## Supported databases
 
-No migration connector is currently implemented. The broader candidate list—including relational, warehouse, document, key-value, wide-column, graph, search, time-series, and vector systems—is in the [connector coverage catalog](todos/CONNECTOR-CATALOG.md). Candidates are not supported until implementation and pair tests pass.
+No migration connector is currently implemented. The [phased connector roadmap](docs/docs/databases/connector-roadmap.mdx) and [connector coverage catalog](todos/CONNECTOR-CATALOG.md) list planned relational, warehouse, document, key-value, wide-column, graph, search, time-series, and vector systems. Candidates are not supported until implementation and pair tests pass.
 
 | Database | Current status |
 |---|---|

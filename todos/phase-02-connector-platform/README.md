@@ -4,11 +4,11 @@
 
 ## 01. What we will do
 
-Create the connector SDK, registry, connection/schema APIs, and tested baseline providers for PostgreSQL, MySQL, SQLite, and MongoDB.
+Create the connector SDK, registry, connection/schema APIs, and tested MVP providers from both tracks: SQL PostgreSQL, MySQL, SQL Server, MariaDB and SQLite; NoSQL MongoDB, Redis, Cassandra, CouchDB, DynamoDB and Couchbase.
 
 ## 02. How to implement it
 
-Define separate SQL and document operations over common lifecycle and capability models. Implement JDBC providers and MongoDB driver provider behind the registry. Never treat a successful connection as full migration support.
+Define model-specific operations over common lifecycle/capability types. Implement SQL JDBC/native providers and distinct document, key-value and wide-column providers behind the registry. Never treat a successful connection as full migration support.
 
 ## 03. Why this is needed
 
@@ -29,7 +29,7 @@ flowchart LR
 ## 05. Plan to build
 
 1. Implement and contract-test connector SPI and capability registry.
-2. Deliver core SQL providers and MongoDB provider.
+2. Deliver the SQL and NoSQL MVP connector sets in independent provider tasks.
 3. Expose secure connection test and schema discovery use cases.
 4. Test containers, document limitations, and add real client flows.
 
@@ -40,6 +40,8 @@ flowchart LR
 | Connector contracts, registry, truthful capability model | [01-connector-sdk.md](01-connector-sdk.md) |
 | PostgreSQL, MySQL, SQLite and MongoDB providers | [02-core-connectors.md](02-core-connectors.md) |
 | Connection/schema API, integration test and security | [03-connection-discovery-and-tests.md](03-connection-discovery-and-tests.md) |
+| SQL MVP additions: Microsoft SQL Server and MariaDB | [04-mvp-sql-additions.md](04-mvp-sql-additions.md) |
+| NoSQL MVP: Redis, Cassandra, CouchDB, DynamoDB and Couchbase | [05-mvp-nosql-connectors.md](05-mvp-nosql-connectors.md) |
 
 Each file breaks **Feature → Task → Subtask checklist**. Sync completed feature statuses here and in the [master tracker](../README.md).
 
@@ -65,4 +67,4 @@ Keep connector test images in an integration-test Compose profile, not default r
 
 ## Exit criteria
 
-All core providers pass connection, discovery, bounded read/write and security tests; no migration pair is called supported until later migration tests pass.
+All SQL and NoSQL MVP providers pass connection, discovery, bounded read/write and security tests; no migration pair is called supported until migration-direction and pair tests pass.

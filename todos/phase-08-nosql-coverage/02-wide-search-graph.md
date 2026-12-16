@@ -1,56 +1,64 @@
-# Feature 02 — Wide-column, search and graph providers
+# Feature 02 — NoSQL Phases 3–5 graph, wide-column, search and analytics
 
 **Status:** Not started  
-**Phase:** [Phase 08](README.md)
+**Phase:** [Phase 08](README.md)  
+**Catalog:** [NoSQL connector track](../CONNECTOR-CATALOG.md#nosql-connector-track)
 
-## Task P08-F02-T01 — Wide-column providers
+## Task P08-F02-T01 — Phase 3 graph databases
 
-Evaluate Cassandra, ScyllaDB, HBase, Google Bigtable, Accumulo and Cosmos Cassandra API separately.
+- [ ] Neo4j.
+- [ ] Amazon Neptune; treat Gremlin and OpenCypher surfaces as separate profiles.
+- [ ] ArangoDB graph profile; coordinate its document profile independently.
+- [ ] JanusGraph.
+- [ ] OrientDB.
+- [ ] Dgraph.
+- [ ] TigerGraph.
+- [ ] Memgraph.
+- [ ] NebulaGraph.
+- [ ] HugeGraph.
+- [ ] SurrealDB graph profile; keep multi-model profile distinct.
 
-**Subtasks**
+Model vertex/edge IDs, labels/types, direction, properties, multi-edge behavior and dangling references. Define parameterized traversal/export limits and graph-to-graph/relational mapping policies.
 
-- [ ] Model keyspaces/tables, partition keys, clustering keys, TTL, consistency, and paging.
-- [ ] Require partition-aware query policy; do not allow unrestricted full scan by default.
-- [ ] Implement bounded token/range scans with workload limits where supported.
-- [ ] Add container/provider integration fixtures and error tests.
+**Test:** duplicate IDs, edge direction, multi-label/property values, dangling references, paging, partial writes and validation.
 
-**Test**
+## Task P08-F02-T02 — Phase 4 wide-column and distributed databases
 
-Verify partition/clustering identity, paging state, TTL, consistency failures, permission errors, interruption and retry behavior.
+- [ ] Apache HBase.
+- [ ] Google Bigtable.
+- [ ] Apache Accumulo.
+- [ ] ScyllaDB wide-column profile; separate from its document/key-value profile.
+- [ ] Apache Kudu.
+- [ ] Apache Ozone; assess whether a database connector is technically applicable before implementation.
 
-## Task P08-F02-T02 — Search providers
+Model partition/clustering keys, cell versions, TTL, consistency, paging and provider limits. Require partition-aware query policies; do not allow unrestricted full scans by default.
 
-Evaluate Elasticsearch, OpenSearch and Solr.
+**Test:** identity, paging state, TTL, consistency/permission failures, interruption, retries and scan limits.
 
-**Implementation**
+## Task P08-F02-T03 — Phase 5 search and analytics databases
 
-Distinguish source documents from derived index state. Make mappings, analyzers, aliases, index settings, reindex strategy and version compatibility explicit. Never claim copying indexed documents preserves equivalent search behavior by default.
+- [ ] Elasticsearch.
+- [ ] OpenSearch.
+- [ ] Apache Solr.
+- [ ] Vespa.
+- [ ] Meilisearch.
+- [ ] Typesense.
+- [ ] Manticore Search.
+- [ ] Apache Druid search/analytics profile; coordinate its SQL profile separately.
+- [ ] Apache Pinot search/analytics profile; coordinate its SQL profile separately.
+- [ ] ClickHouse search/analytics profile; coordinate its SQL profile separately.
 
-**Subtasks**
+Distinguish source documents from derived index state. Make mappings, analyzers, aliases, index settings, ingestion and reindexing explicit; copying documents does not prove equivalent search behavior.
 
-- [ ] Implement document/bulk API with partial failure parsing.
-- [ ] Add mapping/settings export and explicit import policy.
-- [ ] Add destructive-index replacement guard and alias cutover plan.
+**Test:** mapping/analyzer compatibility, bulk failures, reindex, alias safety, pagination, auth, rate limiting and rollback/cutover.
 
-**Test**
+## Task P08-F02-T04 — Publish model-specific profiles and pairs
 
-Test analyzer/mapping compatibility, bulk failures, reindex, alias safety, pagination, authentication, rate limiting and rollback/cutover.
-
-## Task P08-F02-T03 — Graph providers
-
-Evaluate Neo4j, Memgraph, JanusGraph, Neptune query surfaces, Dgraph, TigerGraph, NebulaGraph, HugeGraph and graph modes in multi-model databases.
-
-**Subtasks**
-
-- [ ] Model vertex/edge IDs, labels/types, direction, properties and multi-edge behavior.
-- [ ] Define traversal/export and parameterized query limits per provider.
-- [ ] Preserve graph identity and detect dangling edges.
-- [ ] Add supported graph-to-graph and graph-to-relational mapping policies.
-
-**Test**
-
-Test duplicate IDs, edge direction, multi-label/property values, dangling references, pagination, partial writes and validation.
+- [ ] Record provider/API version, license, limits and tested environment.
+- [ ] Add individual capability profiles; do not infer support from protocol compatibility.
+- [ ] Enable only semantically compatible directed pairs with integration evidence.
+- [ ] Document data loss and derived-index behavior.
 
 **Done when**
 
-Each family preserves its identity/relationship model or explicitly reports what cannot be represented.
+Each Phase 3–5 provider has explicit support evidence and model identity is preserved or reported as unsupported.

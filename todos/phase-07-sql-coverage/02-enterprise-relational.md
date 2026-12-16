@@ -1,50 +1,60 @@
-# Feature 02 — Commercial and enterprise relational systems
+# Feature 02 — SQL Phase 2 enterprise systems
 
 **Status:** Not started  
 **Phase:** [Phase 07](README.md)
 
-## Task P07-F02-T01 — Vendor, license and test access review
+## Task P07-F02-T01 — Oracle Database
 
 **Implementation**
 
-Evaluate Microsoft SQL Server, Oracle, IBM Db2, SAP HANA, SAP ASE/Sybase ASE, Teradata, Vertica, Informix, Actian Ingres and OpenEdge. For each, record driver license, supported JDK, authentication/TLS options, supported versions and whether CI can legally/reliably run the server.
+Select Oracle JDBC version and verify license/distribution, JDK/server compatibility, auth/TLS and legal/reproducible test access.
 
 **Subtasks**
 
-- [ ] Confirm driver redistribution and container/image terms.
-- [ ] Identify available CI integration environment or mark test as manual.
-- [ ] Define source/target operation subset and version support.
+- [ ] Discover schemas, objects, sequences/identity, constraints, indexes and LOB metadata.
+- [ ] Stream LOBs and map NUMBER/DATE/TIMESTAMP/vendor types with explicit precision/timezone policy.
+- [ ] Declare transaction, paging, DDL and checkpoint capabilities.
 
 **Test**
 
-Have legal/maintainer review for redistribution-sensitive dependencies. CI must label manual checks as unverified, not green.
+Test supported Oracle environment for auth/TLS, metadata, type precision, LOB reads/writes, transactions and permission failures.
 
-## Task P07-F02-T02 — Implement approved provider profiles
+## Task P07-F02-T02 — IBM Db2
 
 **Implementation**
 
-Build provider-specific SQL metadata/type/DDL profiles and parameterized read/write. Handle identity/sequences, catalog/schema distinctions, LOB streaming, decimal/time types, quoted identifiers, transaction, paging, and least-privilege errors.
+Implement Db2 provider profile, catalog distinctions, supported editions/deployment modes, identity/sequences, LOB streaming, decimal/time types, quoted identifiers, transactions and pagination.
 
 **Subtasks**
 
-- [ ] Add connector/provider module and config validator.
-- [ ] Implement discovery and capability declarations.
-- [ ] Add credentials/TLS handling without secret logging.
-- [ ] Add schema conversion warnings for vendor-only types/constraints.
+- [ ] Record driver/license and exact tested edition/version.
+- [ ] Implement bounded discovery/read/write and typed failures.
+- [ ] Define native type/DDL capability coverage.
 
 **Test**
 
-Run vendor-backed tests where available for catalog metadata, type round trips, bulk read/write, auth/TLS, permissions, transaction rollback, large LOB, retry and cancellation.
+Test provider-backed metadata, type round trips, bulk read/write, TLS/auth, permission errors, transaction rollback and large LOB handling.
 
-## Task P07-F02-T03 — Publish supported profiles
+## Task P07-F02-T03 — SAP HANA and SAP ASE
 
 **Subtasks**
 
-- [ ] Add exact verified driver/server versions and limitations to catalog.
-- [ ] Add migration pair tests for each approved target/source combination.
-- [ ] Mark unsupported features and manual tests plainly.
-- [ ] Add config examples with placeholders only.
+- [ ] Implement SAP HANA provider configuration, JDBC/native driver, catalog discovery, supported SQL types and capability profile.
+- [ ] Implement SAP ASE provider configuration, metadata discovery, transaction/paging and supported type profile.
+- [ ] Review redistribution restrictions and test-image/vendor access independently.
+- [ ] Add auth/TLS redaction and least-privilege guidance.
+
+**Test**
+
+Run provider-backed schema/type/read/write/transaction/security tests; mark manual-only checks explicitly.
+
+## Task P07-F02-T04 — Publish enterprise provider status
+
+- [ ] Record exact tested Oracle, Db2, HANA and ASE versions/drivers.
+- [ ] Add provider-specific unsupported-type and DDL warnings.
+- [ ] Add pair integration tests before enabling any migration direction.
+- [ ] Document vendor access/licensing and test reproducibility.
 
 **Done when**
 
-The connector advertises each capability only when corresponding provider tests and a reproducible installation path exist.
+Each enterprise provider has a capability-specific support profile, not a generic “JDBC supported” label.

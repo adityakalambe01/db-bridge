@@ -1,52 +1,57 @@
-# Feature 01 — Open-source and compatible relational systems
+# Feature 01 — SQL Phase 2 open and distributed systems
 
 **Status:** Not started  
 **Phase:** [Phase 07](README.md)  
 **Candidate source:** [Connector catalog](../CONNECTOR-CATALOG.md)
 
-## Task P07-F01-T01 — Intake and provider prioritization
+## Task P07-F01-T01 — CockroachDB provider
 
 **Implementation**
 
-Score each candidate by user demand, stable maintained driver, license, CI/test-image availability, protocol compatibility, SQL dialect difference, and operational risk. Record selected server/client versions and release tier.
+Implement CockroachDB through the connector SDK with a Cockroach-specific capability profile; PostgreSQL wire compatibility alone is not evidence that DDL, retries or transactions match PostgreSQL.
 
 **Subtasks**
 
-- [ ] Evaluate CockroachDB, YugabyteDB, TiDB, Citus, Greenplum, Percona Server.
-- [ ] Evaluate Firebird, H2, HSQLDB, Apache Derby, DuckDB, MonetDB, VoltDB and SingleStore.
-- [ ] Track each candidate as supported, in progress, blocked, candidate, or out of scope with reason.
+- [ ] Discover databases/schemas/tables and Cockroach-specific types/constraints.
+- [ ] Define transaction retry/serialization failure and paging behavior.
+- [ ] Declare DDL, bulk load, checkpoint and validation capabilities.
 
 **Test**
 
-Review decision records and driver/licenses; no provider enters supported status without a runnable provider test plan.
+Use CockroachDB test cluster for discovery, types, transaction retry, permissions, read/write and interrupted migration.
 
-## Task P07-F01-T02 — Implement each approved provider
+## Task P07-F01-T02 — TiDB and YugabyteDB providers
 
 **Implementation**
 
-- Reuse generic JDBC connection/read lifecycle only where tested; implement provider-specific metadata, type catalog, paging, transaction and DDL profile.
-- Do not assume PostgreSQL wire/API compatibility proves PostgreSQL semantics.
-- Isolate optional driver dependencies where possible and declare true capability subsets.
+- Implement independent provider IDs and dialect profiles, reusing JDBC lifecycle only where compatible.
+- TiDB: test MySQL-protocol/type/DDL/transaction and TiFlash or distributed behavior only if relevant.
+- YugabyteDB: distinguish YSQL and YCQL as separate APIs/profiles; do not treat them as one SQL connector.
 
 **Subtasks**
 
-- [ ] Implement config, connection test, discovery, bounded reader/writer, and resource close.
-- [ ] Add dialect tests for identifiers, types, generated keys, constraints and defaults.
-- [ ] Add CI integration image or document manual vendor verification.
+- [ ] Add TiDB connection/discovery/read/write and capability task.
+- [ ] Add Yugabyte YSQL task; decide whether YCQL belongs in NoSQL/wide-column track.
+- [ ] Add provider-specific paging, transactions, error classification and safe retries.
 
 **Test**
 
-Provider contract suite plus actual server tests for version, auth/TLS, metadata, read/write, pagination, transaction behavior, errors and cancellation.
+Test separate server profiles, type mapping, generated columns, keys, transaction behavior, paging, authentication/TLS, errors and cancellation.
 
-## Task P07-F01-T03 — Add SQL migration pairs
+## Task P07-F01-T03 — OceanBase and Firebird providers
+
+**Implementation**
+
+- OceanBase has deployment/mode differences; expose an explicit mode and verified dialect profile.
+- Firebird is a distinct SQL engine; implement provider-specific metadata and types.
 
 **Subtasks**
 
-- [ ] Add directed pairs only when source/target capabilities intersect safely.
-- [ ] Add type conversion and data fixtures for every advertised pair.
-- [ ] Test restart, validation, unsupported DDL and lossy value behavior.
-- [ ] Update pair matrix and user documentation.
+- [ ] Add server version/config, discovery, bounded reader/writer and failure behavior for each provider.
+- [ ] Test Firebird generator/identity, domain, array/blob and transaction semantics where supported.
+- [ ] Test OceanBase modes separately; do not infer support from MySQL compatibility mode.
+- [ ] Add each applicable directed pair as its own test-backed task.
 
 **Done when**
 
-Every provider is independently evidenced; compatibility families are not marked supported by inheritance.
+CockroachDB, TiDB, YugabyteDB, OceanBase and Firebird each have explicit status, independently tested capability profiles, and no inherited support claim.

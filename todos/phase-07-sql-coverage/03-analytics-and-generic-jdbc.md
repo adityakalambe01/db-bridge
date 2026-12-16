@@ -1,49 +1,43 @@
-# Feature 03 — Analytics, warehouses and generic JDBC
+# Feature 03 — SQL Phase 3 embedded, analytical and cloud databases
 
 **Status:** Not started  
-**Phase:** [Phase 07](README.md)
+**Phase:** [Phase 07](README.md)  
+**Catalog:** [SQL Phase 3](../CONNECTOR-CATALOG.md#sql-phase-3--embedded-analytical-and-cloud-databases)
 
-## Task P07-F03-T01 — Evaluate analytical and warehouse candidates
+## Task P07-F03-T01 — Embedded database providers
 
-**Subtasks**
-
-- [ ] Evaluate Snowflake, BigQuery, Redshift, Databricks SQL, Azure Synapse.
-- [ ] Evaluate ClickHouse, Trino, Presto, HiveServer2, Impala, Druid SQL, Doris, StarRocks, Firebolt, MotherDuck and QuestDB.
-- [ ] Record costs, cloud region/network, service accounts, staging/bulk-load and native driver requirements.
-
-## Task P07-F03-T02 — Implement read/write capability profiles
-
-**Implementation**
-
-Do not treat query engines and warehouses as ordinary OLTP databases. Declare read-only where appropriate; separate SQL query access, bulk load, DDL, transactions, update/delete, and resumability. Use parameterized query execution and provider-owned identifier quoting.
+Implement H2 Database, HSQLDB, Apache Derby, and DuckDB as separate providers. Model database-file lifecycle and embedded transaction semantics distinctly; do not assume server host/port configuration.
 
 **Subtasks**
 
-- [ ] Implement only verified provider operations.
-- [ ] Define staged ingestion where target mandates object storage; require operator-configured storage and never assume external cloud.
-- [ ] Enforce job cost/scan/time limits and cancellation.
+- [ ] H2: path/in-memory mode, metadata, bounded reads/writes and capability profile.
+- [ ] HSQLDB: file/server/in-memory modes and independently tested profile.
+- [ ] Apache Derby: embedded/network modes and independently tested profile.
+- [ ] DuckDB: file/in-memory mode, analytical types and read/write profile.
+- [ ] Restrict accessible local file paths according to deployment policy.
 
-**Test**
+**Test:** temporary-file and in-memory setup, lock errors, type metadata, permissions, concurrent access and safe resource closure.
 
-Test query pagination, null/types, auth/TLS, load staging, partial failure, query cost guards, cancellation and report accuracy on provider environment.
+## Task P07-F03-T02 — Analytical and cloud warehouse providers
 
-## Task P07-F03-T03 — Generic JDBC fallback
-
-**Implementation**
-
-Allow explicit JDBC URL/driver only for trusted self-host deployments. Provide limited connection and user-configured read/write query support. Do not generate DDL, infer dialect behavior, or promise safe resume for unknown vendors.
+Implement ClickHouse, Snowflake, Google BigQuery, Amazon Redshift, Azure Synapse Analytics, Vertica, Greenplum, Apache Doris, StarRocks, and SingleStore as independent provider tasks.
 
 **Subtasks**
 
-- [ ] Apply allowlist policy for driver class/JDBC URL and prevent unsafe driver loading.
-- [ ] Limit credentials, query time, result size, memory, and privileges.
-- [ ] Require named compatibility profile to enable DDL/type conversion or resume.
-- [ ] Return unsupported capability explanations in UI/CLI/API.
+- [ ] Record driver, auth/TLS, region/network and licensing requirements per provider.
+- [ ] Declare read-only, query, bulk-load, DDL, transaction and resume capabilities separately.
+- [ ] Use operator-configured staging only when required; never assume external cloud storage.
+- [ ] Apply provider-specific scan/cost limits, cancellation and large-result paging.
+- [ ] Document analytical type, partitioning and loading limitations.
 
-**Test**
+**Test:** versioned provider environment for schema/types, paging, load, cost/throttle limits, failures, cancellation and validation.
 
-Use an unknown JDBC driver fixture to verify no implied DDL/pair support; test malicious URL/driver restrictions and query timeout.
+## Task P07-F03-T03 — Publish phase and provider status
+
+- [ ] Record provider version and evidence in the connector catalog.
+- [ ] Add compatible directed-pair tests for every provider claiming read/write.
+- [ ] Document cost, region, staging and deployment limitations.
 
 **Done when**
 
-Every analytical provider's capabilities and costs are visible, and generic JDBC never implies universal SQL compatibility.
+All SQL Phase 3 candidates have a status and only verified operations are advertised.

@@ -7,15 +7,15 @@ title: Supported databases
 
 | Database | Status | Evidence |
 |---|---|---|
-| PostgreSQL | Internal database configured; source/target connector not implemented | Docker Compose and PostgreSQL JDBC dependency |
+| PostgreSQL | Internal database configured; source/target connector not implemented | Docker Compose metadata service; no migration provider |
 | MySQL | Planned | No implementation |
+| Microsoft SQL Server | Planned | No implementation |
+| MariaDB | Planned | No implementation |
 | SQLite | Planned | No implementation |
 | MongoDB | Planned | No implementation |
-| MariaDB | Planned | No implementation |
-| SQL Server | Planned | No implementation |
 | Redis | Planned | No implementation |
-| Oracle | Planned | No implementation |
 | Cassandra | Planned | No implementation |
 | CouchDB | Planned | No implementation |
+| Other roadmap databases | Planned/candidate | See the [phased connector roadmap](../databases/connector-roadmap) |
 
 The PostgreSQL service is the internal metadata database. It must not be confused with a PostgreSQL migration connector.

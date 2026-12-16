@@ -4,7 +4,7 @@
 
 ## 01. What we will do
 
-Expand SQL coverage across relational derivatives, embedded systems, enterprise products, analytical databases, warehouses, and query engines.
+Follow the supplied SQL connector sequence: enterprise/distributed systems, embedded/analytical/cloud systems, advanced/specialized systems, and legacy/specialized systems.
 
 ## 02. How to implement it
 
@@ -29,17 +29,19 @@ flowchart TD
 ## 05. Plan to build
 
 1. Evaluate driver/license/testability for each candidate.
-2. Deliver prioritized relational providers, then embedded/analytical/warehouse profiles.
-3. Add pair compatibility and end-to-end migration tests.
-4. Publish version/capability status with unsupported behaviors.
+2. Implement each provider task independently after the connector SPI is stable.
+3. Add compatible pair integration tests and publish exact capability status.
 
 ## 06. Feature files and task hierarchy
 
 | Feature | Detailed TODOs |
 |---|---|
-| Open-source and compatible relational systems | [01-open-relational.md](01-open-relational.md) |
-| Commercial/enterprise relational systems | [02-enterprise-relational.md](02-enterprise-relational.md) |
-| Analytical, warehouse, query engines and generic JDBC | [03-analytics-and-generic-jdbc.md](03-analytics-and-generic-jdbc.md) |
+| SQL Phase 2: open/distributed systems | [01-open-relational.md](01-open-relational.md) |
+| SQL Phase 2: enterprise systems | [02-enterprise-relational.md](02-enterprise-relational.md) |
+| SQL Phase 3: embedded, analytical and cloud | [03-analytics-and-generic-jdbc.md](03-analytics-and-generic-jdbc.md) |
+| SQL Phase 4: advanced/specialized systems | [04-advanced-specialized.md](04-advanced-specialized.md) |
+| SQL Phase 5: legacy/specialized systems | [05-legacy-specialized.md](05-legacy-specialized.md) |
+| Generic JDBC and pair-specific support matrix | [06-generic-jdbc-and-pairs.md](06-generic-jdbc-and-pairs.md) |
 
 The complete candidate list is in [connector catalog](../CONNECTOR-CATALOG.md).
 

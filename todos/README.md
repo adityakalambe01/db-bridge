@@ -4,6 +4,8 @@ This is the single progress index for the full DB Bridge project. Each phase fol
 
 > **Scope note:** “All SQL and NoSQL databases” is an extensible coverage goal, not a finite promise. The catalog tracks major database products and families; new products can be added through the connector SDK. A connector or migration pair is supported only after its own capabilities and end-to-end tests pass.
 
+For multi-contributor sequencing and parallel work, see [dependent_features.md](dependent_features.md). The complete prioritized SQL/NoSQL lists are in [CONNECTOR-CATALOG.md](CONNECTOR-CATALOG.md).
+
 ## Status key
 
 - `[ ]` Not started
@@ -27,13 +29,13 @@ The root `.env.example` is exclusively for the Docker Compose deployment (intern
 | Status | Phase | Focus |
 |---|---|---|
 | [ ] | [Phase 01 — Platform foundation and secure architecture](phase-01-foundation/README.md) | Buildable modules, boundaries, short-file rule, security baseline, Electron scaffold |
-| [ ] | [Phase 02 — Connector SDK and core database connectivity](phase-02-connector-platform/README.md) | Connector registry, metadata/config model, PostgreSQL/MySQL/SQLite/MongoDB |
+| [ ] | [Phase 02 — Connector SDK and core database connectivity](phase-02-connector-platform/README.md) | Connector registry and SQL/NoSQL MVP provider sets |
 | [ ] | [Phase 03 — Canonical engine and SQL-to-SQL](phase-03-sql-to-sql/README.md) | Relational schema conversion, bounded reads/writes, SQL pair migration |
 | [ ] | [Phase 04 — SQL-to-NoSQL](phase-04-sql-to-nosql/README.md) | Table-to-document/key mapping, relationship and embedding policies |
 | [ ] | [Phase 05 — NoSQL-to-SQL](phase-05-nosql-to-sql/README.md) | Heterogeneous discovery, inference, normalization, loss-aware loading |
 | [ ] | [Phase 06 — NoSQL-to-NoSQL](phase-06-nosql-to-nosql/README.md) | Document/key-value migration and NoSQL model preservation |
-| [ ] | [Phase 07 — SQL connector coverage expansion](phase-07-sql-coverage/README.md) | Broader relational, analytical, warehouse, embedded, and JDBC systems |
-| [ ] | [Phase 08 — NoSQL connector coverage expansion](phase-08-nosql-coverage/README.md) | Document, key-value, wide-column, graph, search, time-series, and vector systems |
+| [ ] | [Phase 07 — SQL connector coverage expansion](phase-07-sql-coverage/README.md) | Supplied SQL Phases 2–5, plus separately tracked prior candidates |
+| [ ] | [Phase 08 — NoSQL connector coverage expansion](phase-08-nosql-coverage/README.md) | Supplied NoSQL Phases 2–7, plus separately tracked vector candidates |
 | [ ] | [Phase 09 — Web, CLI, and Electron product clients](phase-09-product-clients/README.md) | Functional web workflow, CLI commands, secure Electron desktop client |
 | [ ] | [Phase 10 — Production hardening and releases](phase-10-production/README.md) | Security, performance, deployability, backup/restore, compatibility and release gates |
 

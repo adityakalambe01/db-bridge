@@ -38,4 +38,6 @@ These rules apply to all new and modified code in this repository. More-specific
 - Every phase parent must include: what, how, why, architecture, build plan, feature links, testing, deployment, and work across all project folders.
 - Every phase must account for work in `backend/`, `cli/`, `docs/`, `engine/`, `frontend/`, `desktop/`, and `todos/`.
 - Keep `todos/README.md` as the master progress tracker and `ROADMAP.md` synchronized with phase ordering.
+- Record hard feature prerequisites and parallel-safe work in `todos/dependent_features.md`; update it whenever a new hard dependency is introduced.
+- Keep source-to-target pair dependencies visible in the dependency map and in the relevant feature task before parallel contributors start.
 - Treat connector lists as a maintained coverage catalog, not a claim that the finite list exhausts every database ever made. Provide a documented extension path and compatibility rules for new systems.
