@@ -111,6 +111,8 @@ jobs:
       - run: npm test
       - name: Install Linux virtual display
         run: sudo apt-get update && sudo apt-get install --yes xvfb
+      - name: Download Electron binary
+        run: node -e "require('electron')"
       - name: Configure Electron sandbox helper
         run: |
           test -f node_modules/electron/dist/chrome-sandbox
