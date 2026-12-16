@@ -1,55 +1,16 @@
 # Roadmap
 
-## Phase 1 - Foundation
+The phase folder README files are the detailed execution plans. The master checklist is in [`todos/README.md`](todos/README.md).
 
-- Monorepo structure
-- Spring Boot API
-- Next.js dashboard shell
-- Internal PostgreSQL configuration
-- Docker Compose
-- Connector and engine interfaces
+1. [Platform foundation and secure architecture](todos/phase-01-foundation/README.md)
+2. [Connector SDK and core database connectivity](todos/phase-02-connector-platform/README.md)
+3. [Canonical engine and SQL-to-SQL](todos/phase-03-sql-to-sql/README.md)
+4. [SQL-to-NoSQL](todos/phase-04-sql-to-nosql/README.md)
+5. [NoSQL-to-SQL](todos/phase-05-nosql-to-sql/README.md)
+6. [NoSQL-to-NoSQL](todos/phase-06-nosql-to-nosql/README.md)
+7. [SQL connector coverage expansion](todos/phase-07-sql-coverage/README.md)
+8. [NoSQL connector coverage expansion](todos/phase-08-nosql-coverage/README.md)
+9. [Web, CLI, and Electron product clients](todos/phase-09-product-clients/README.md)
+10. [Production hardening and releases](todos/phase-10-production/README.md)
 
-## Phase 2 - Initial connectors
-
-- PostgreSQL
-- MySQL
-- SQLite
-- MongoDB
-- Connection management
-- Schema discovery
-
-## Phase 3 - Migration engine
-
-- Canonical schema
-- SQL/NoSQL type mapping
-- Batch extraction and loading
-- Relationship and nested-data transformations
-- Dry-run preview
-
-## Phase 4 - Dashboard
-
-- Dashboard metrics from API
-- Migration wizard
-- React Flow schema mapping
-- Execution monitoring and SSE
-
-## Phase 5 - Validation and recovery
-
-- Count, key, consistency, and integrity validation
-- JSON/CSV reports
-- Persistent checkpoints and safe retry
-
-## Phase 6 - CLI and expansion
-
-- Picocli commands
-- MariaDB, SQL Server, Redis, Oracle, Cassandra, and CouchDB
-- Scheduled migrations
-- CDC planning and optional transformation runtime
-
-## Phase 7 - Production readiness
-
-- Testcontainers coverage
-- Security review
-- Performance testing
-- Docker optimization
-- CI/CD and releases
+The connector catalog is intentionally extensible. It records major products and families but cannot promise every proprietary, hosted, niche, or future database; new connectors require the same capability and integration-test evidence.

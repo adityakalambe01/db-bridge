@@ -26,6 +26,10 @@ The Next.js application provides connection management, migration configuration,
 
 The CLI uses the same engine directly and can operate against engine configuration files without Spring.
 
+### Desktop
+
+The planned Electron desktop client is a client of the backend API, not a second migration engine. Its renderer must use a narrow preload bridge with context isolation, sandboxing, and Node integration disabled. Database credentials must not be exposed to renderer JavaScript or stored in renderer storage.
+
 ## Connector contract
 
 Connectors declare capabilities explicitly and implement:
@@ -37,6 +41,8 @@ Connectors declare capabilities explicitly and implement:
 - database-specific metadata conversion
 
 Connector implementations must not require changes to central orchestration code.
+
+The connector catalog is maintained in `todos/CONNECTOR-CATALOG.md`. It is a non-exhaustive candidate list; third-party and future database systems enter through the connector SDK, capability profile, and integration-test process.
 
 ## Data model
 

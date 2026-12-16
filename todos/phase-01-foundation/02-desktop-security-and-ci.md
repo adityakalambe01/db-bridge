@@ -1,0 +1,63 @@
+# Feature 02 — Electron security shell and CI
+
+**Status:** Not started  
+**Phase:** [Phase 01](README.md)
+
+## Feature goal
+
+Add a secure Electron foundation and automated quality checks for backend, engine, CLI, web, desktop, and docs.
+
+## Task P01-F02-T01 — Scaffold Electron main, preload, and renderer
+
+**Implementation**
+
+- Create `desktop/` with separate main-process, preload, and renderer entry points using TypeScript.
+- Set `contextIsolation: true`, `nodeIntegration: false`, `sandbox: true`, and a restrictive Content Security Policy.
+- Expose a minimal, typed preload API; validate all IPC payloads and sender frame/origin in main.
+- Prevent untrusted navigation, new windows, remote module loading, and shell execution from renderer.
+- Let renderer call the backend API only through the approved client boundary. Do not embed DB drivers or migration logic in Electron.
+
+**Subtasks**
+
+- [ ] Pin Electron/build tooling and define supported OS targets.
+- [ ] Add secure default BrowserWindow configuration.
+- [ ] Add navigation and `will-attach-webview`/new-window restrictions as applicable.
+- [ ] Add API base URL configuration without hard-coded production origin.
+
+**Test**
+
+- Unit-test BrowserWindow security options and preload method allowlist.
+- Test external links are opened only after URL scheme/host validation.
+- Run desktop dev launch and packaged smoke test without database secrets in renderer storage.
+
+## Task P01-F02-T02 — Establish CI across all products
+
+**Implementation**
+
+- Add workflow jobs for root Maven reactor, frontend lint/typecheck/build, desktop lint/typecheck/build, and Docusaurus build.
+- Use pinned action versions and dependency caches; avoid passing secrets to pull-request builds.
+- Add the 250-line checker from Feature 01 and dependency-boundary check for engine.
+
+**Subtasks**
+
+- [ ] Add separate jobs so failures identify the responsible application.
+- [ ] Add dependency lockfile checks and clean-install validation.
+- [ ] Add integration-test profile for database containers; keep it separate from fast unit checks.
+
+**Test**
+
+- Trigger workflow on a branch/PR and verify every job executes from clean checkout.
+- Intentionally introduce a fixture failure in a local test copy to confirm CI fails nonzero.
+- Confirm no secret is required for public build/test workflows.
+
+## Task P01-F02-T03 — Record architectural/security decisions
+
+**Subtasks**
+
+- [ ] Document engine/API/client boundaries and Electron threat assumptions.
+- [ ] Document unsupported features and current security gaps accurately.
+- [ ] Link phase files from `todos/README.md` and update `ROADMAP.md`.
+
+**Done when**
+
+CI checks all modules and Electron refuses unsafe renderer privileges by default.

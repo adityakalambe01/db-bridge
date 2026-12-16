@@ -34,7 +34,9 @@ backend/    Spring Boot API
 frontend/   Next.js dashboard
 engine/     Reserved for the migration engine
 cli/        Reserved for Picocli
+desktop/    Planned Electron desktop client
 docs/       Docusaurus documentation
+todos/      Master tracker and phased implementation plans
 ```
 
 ## Architecture
@@ -50,7 +52,7 @@ flowchart LR
 
 ## Supported databases
 
-No migration connector is currently implemented.
+No migration connector is currently implemented. The broader candidate list—including relational, warehouse, document, key-value, wide-column, graph, search, time-series, and vector systems—is in the [connector coverage catalog](todos/CONNECTOR-CATALOG.md). Candidates are not supported until implementation and pair tests pass.
 
 | Database | Current status |
 |---|---|
@@ -132,6 +134,14 @@ The API uses Spring Security HTTP Basic. Public routes are `/actuator/health`, `
 The documentation source is maintained in [`docs/`](docs/). A public documentation URL is not yet configured.
 
 The detailed guides cover the current architecture and clearly label unimplemented functionality as planned or unsupported.
+
+## Phased implementation plan
+
+See [`todos/README.md`](todos/README.md) for the master tracker, ten project phases, broad SQL/NoSQL connector catalog, Electron desktop-client plan, testing and deployment tasks. See [`AGENTS.md`](AGENTS.md) for repository contribution and code-size rules.
+
+## Implementation tracker
+
+See [`todos/README.md`](todos/README.md) for the master implementation checklist and detailed plans for the migration engine, connectors, SQL/NoSQL migration directions, database-pair test matrix, platform security, and delivery.
 
 ## Contributing
 

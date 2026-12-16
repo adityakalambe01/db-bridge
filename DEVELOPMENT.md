@@ -6,6 +6,7 @@
 - Maven 3.9+
 - Node.js 20+
 - Docker with Compose
+- Electron desktop tooling will be specified in `desktop/` when its package is created
 
 ## Backend
 
@@ -41,3 +42,5 @@ Run focused checks before completing each development phase:
 cd backend && mvn test
 cd frontend && npm run lint && npm run build
 ```
+
+Follow the phased master tracker in [`todos/README.md`](todos/README.md) and repository-wide rules in [`AGENTS.md`](AGENTS.md). Hand-written code and test files must not exceed 250 lines.
