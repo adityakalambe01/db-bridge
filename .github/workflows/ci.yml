@@ -67,3 +67,28 @@ jobs:
       - uses: actions/checkout@v4
       - name: Validate Compose configuration
         run: docker compose config --quiet
+
+  ci-result:
+    name: CI result
+    if: ${{ always() }}
+    needs:
+      - backend
+      - frontend
+      - documentation
+      - compose
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require every check to pass
+        env:
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+          DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
+          COMPOSE_RESULT: ${{ needs.compose.result }}
+        run: |
+          if [ "$BACKEND_RESULT" != "success" ] ||
+             [ "$FRONTEND_RESULT" != "success" ] ||
+             [ "$DOCUMENTATION_RESULT" != "success" ] ||
+             [ "$COMPOSE_RESULT" != "success" ]; then
+            echo "One or more required CI checks did not pass." >&2
+            exit 1
+          fi

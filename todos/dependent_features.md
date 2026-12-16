@@ -13,36 +13,80 @@ Before starting work, announce ownership of task IDs in the issue/PR and avoid s
 ## Master dependency graph
 
 ```mermaid
-flowchart TD
-    P01A[P01-F01 modules/contracts] --> P02A[P02-F01 connector SDK]
-    P01A --> P03A[P03-F01 canonical schema]
-    P01B[P01-F02 Electron/CI/security boundaries] --> P09E[P09-F03 Electron client]
-    P01C[P01-F03 admin/bootstrap/settings] --> P02C[P02-F03 persistent connection profiles]
-    P02A --> P02B[P02-F02 providers]
-    P02A --> P07[P07 SQL expansion providers]
-    P02A --> P08[P08 NoSQL expansion providers]
-    P02A --> P03B[P03-F02 streaming executor]
-    P03A --> P03B
-    P02B --> P03B
-    P03B --> SQLSQL[SQL-to-SQL pairs]
-    P03B --> SQLNOSQL[SQL-to-NoSQL pairs]
-    P03B --> NOSQLSQL[NoSQL-to-SQL pairs]
-    P03B --> NOSQLNOSQL[NoSQL-to-NoSQL pairs]
-    P03H[P03-F03 metadata/history] --> P09H[P09 history UI/charts]
-    P02C --> P09W[P09 web connection UI]
-    P02C --> P09E
-    API[Versioned API/auth contracts] --> P09W
-    API --> P09E
-    P03B --> P09C[P09 client migration workflows]
-    SQLSQL --> P10[P10 production release gates]
-    SQLNOSQL --> P10
-    NOSQLSQL --> P10
-    NOSQLNOSQL --> P10
-    P07 --> P10
-    P08 --> P10
+flowchart LR
+    subgraph Foundation["1. Foundation"]
+        Modules["Platform modules and contracts"]
+        Security["Security, CI and Electron boundary"]
+        Identity["Admin bootstrap and settings"]
+    end
+
+    subgraph Core["2. Connector and engine contracts"]
+        SPI["Connector SDK and registry"]
+        Providers["Core SQL and NoSQL providers"]
+        SQLMore["SQL expansion providers"]
+        NoSQLMore["NoSQL expansion providers"]
+        Schema["Canonical schema and type model"]
+        Executor["Bounded migration executor"]
+    end
+
+    subgraph Workflows["3. Migration workflows"]
+        SQLSQL["SQL → SQL"]
+        SQLNoSQL["SQL → NoSQL"]
+        NoSQLSQL["NoSQL → SQL"]
+        NoSQLNoSQL["NoSQL → NoSQL"]
+    end
+
+    subgraph Clients["4. Product clients"]
+        API["Versioned API and auth contract"]
+        Profiles["Persistent connection profiles"]
+        Web["Web client"]
+        CLI["CLI client"]
+        Electron["Electron desktop client"]
+        History["Migration history API and UI"]
+    end
+
+    Release["Production release gates"]
+
+    Modules --> SPI
+    Modules --> Schema
+    SPI --> Providers
+    SPI --> SQLMore
+    SPI --> NoSQLMore
+    Schema --> Executor
+    Providers --> Executor
+    Executor --> SQLSQL
+    Executor --> SQLNoSQL
+    Executor --> NoSQLSQL
+    Executor --> NoSQLNoSQL
+
+    Identity --> Profiles
+    SPI --> Profiles
+    Identity --> API
+    Profiles --> Web
+    Profiles --> Electron
+    API --> Web
+    API --> CLI
+    API --> Electron
+    Security --> Electron
+    Executor --> Web
+    Executor --> CLI
+    Executor --> Electron
+    Executor --> History
+    History --> Web
+    History --> Electron
+
+    SQLSQL --> Release
+    SQLNoSQL --> Release
+    NoSQLSQL --> Release
+    NoSQLNoSQL --> Release
+    SQLMore --> Release
+    NoSQLMore --> Release
+    Web --> Release
+    Electron --> Release
+    History --> Release
 ```
 
-`P01-F01` etc. refer to feature IDs in the phase feature files. Pair work has additional provider dependencies described below.
+Read left to right: foundational contracts unlock independent connector and engine work; connector providers plus the schema/executor contracts unlock migration directions; tested workflows and clients feed release acceptance. Arrows mean a hard or contract dependency, not that every lane must be implemented serially. Exact phase feature IDs and provider/pair prerequisites are listed below.
 
 ## Dependency table
 
