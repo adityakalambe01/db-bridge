@@ -29,7 +29,7 @@ export default function Home(): ReactNode {
         <div className="row margin-top--lg">
           <div className="col col--4"><h3>Architecture</h3><p>Spring Boot, Next.js, PostgreSQL, Maven, and Docker.</p></div>
           <div className="col col--4"><h3>Database coverage</h3><p>No connector is implemented yet. PostgreSQL, MySQL, SQLite, and MongoDB are planned priorities.</p></div>
-          <div className="col col--4"><h3>Contribute</h3><p><a href="https://github.com/InnoDareDevil/db-bridge">View the repository</a> or read the <Link to="/docs/development/contributing">contributor guide</Link>.</p></div>
+          <div className="col col--4"><h3>Contribute</h3><p><a href="https://github.com/adityakalambe01/db-bridge">View the repository</a> or read the <Link to="/docs/development/contributing">contributor guide</Link>.</p></div>
         </div>
         <section className="margin-top--lg">
           <h2>Quick start</h2>

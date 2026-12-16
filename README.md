@@ -75,7 +75,7 @@ Requirements:
 - Ports 3000, 8080, and 5432 available
 
 ```bash
-git clone https://github.com/InnoDareDevil/db-bridge.git
+git clone https://github.com/adityakalambe01/db-bridge.git
 cd db-bridge
 cp .env.example .env
 docker compose up --build -d
