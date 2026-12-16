@@ -131,7 +131,7 @@ jobs:
         env:
           POSTGRES_DB: dbbridge_ci
           POSTGRES_USER: dbbridge_ci
-          POSTGRES_PASSWORD: dbbridge_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}
         ports:
           - 5432:5432
         options: >-
@@ -150,7 +150,7 @@ jobs:
         env:
           DBBRIDGE_TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/dbbridge_ci
           DBBRIDGE_TEST_POSTGRES_USERNAME: dbbridge_ci
-          DBBRIDGE_TEST_POSTGRES_PASSWORD: dbbridge_ci
+          DBBRIDGE_TEST_POSTGRES_PASSWORD: ${{ github.run_id }}
         run: mvn --batch-mode -pl backend -am test
 
   documentation:
@@ -174,17 +174,6 @@ jobs:
       - name: Build documentation
         run: npm run build
 
-  dependency-review:
-    name: Dependency review
-    if: ${{ github.event_name == 'pull_request' }}
-    needs: environment-check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
-
   ci-result:
     name: CI result
     if: ${{ always() }}
@@ -195,7 +184,6 @@ jobs:
       - documentation
       - source-and-architecture
       - desktop-tests
-      - dependency-review
     runs-on: ubuntu-latest
     steps:
       - name: Require all CI stages to pass
@@ -206,16 +194,13 @@ jobs:
           DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
           SOURCE_RESULT: ${{ needs.source-and-architecture.result }}
           DESKTOP_RESULT: ${{ needs.desktop-tests.result }}
-          DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
         run: |
           if [ "$BACKEND_RESULT" != "success" ] ||
              [ "$FRONTEND_RESULT" != "success" ] ||
              [ "$DATABASE_RESULT" != "success" ] ||
              [ "$DOCUMENTATION_RESULT" != "success" ] ||
              [ "$SOURCE_RESULT" != "success" ] ||
-             [ "$DESKTOP_RESULT" != "success" ] ||
-             { [ "$DEPENDENCY_REVIEW_RESULT" != "success" ] &&
-               [ "$DEPENDENCY_REVIEW_RESULT" != "skipped" ]; }; then
+             [ "$DESKTOP_RESULT" != "success" ]; then
             echo "CI did not pass every stage." >&2
             exit 1
           fi

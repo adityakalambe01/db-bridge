@@ -45,7 +45,7 @@ Add a secure Electron foundation and automated quality checks for backend, engin
 - [x] Add pull-request and push triggers with read-only repository permission and concurrency cancellation.
 - [x] Add separate desktop launch-smoke and PostgreSQL bootstrap integration jobs; both pass in CI.
 - [x] Add the 250-line source-file check and engine dependency-boundary check.
-- [x] Add dependency review on pull requests without secrets.
+- [!] Dependency review is omitted because GitHub dependency review is unavailable until dependency graph support is enabled for this repository.
 - [!] CodeQL SARIF upload is omitted because code scanning is disabled for this repository.
 
 
