@@ -36,6 +36,14 @@ docker compose up --build
 
 ## Validation
 
+Run the full root reactor:
+
+```bash
+mvn --batch-mode verify
+python3 scripts/check_source_size.py
+scripts/check_engine_dependencies.sh
+```
+
 Run focused checks before completing each development phase:
 
 ```bash

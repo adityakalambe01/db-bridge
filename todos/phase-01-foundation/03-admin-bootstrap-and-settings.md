@@ -1,6 +1,6 @@
 # Feature 03 — First-run administrator and settings
 
-**Status:** Not started  
+**Status:** Complete
 **Phase:** [Phase 01](README.md)
 
 ## Feature goal
@@ -19,10 +19,10 @@ Provide the requested local first-login experience while preventing the default 
 
 **Subtasks**
 
-- [ ] Add Flyway schema for account, password hash, roles, bootstrap state and password-change-required flag.
-- [ ] Hash passwords with a current adaptive password hash (for example Argon2id or BCrypt with reviewed work factor); never encrypt/store plaintext.
-- [ ] Implement atomic first-run creation to avoid duplicate bootstrap accounts on concurrent starts.
-- [ ] Add documented local login notice and production startup validation.
+- [x] Add Flyway schema for account, password hash, roles, bootstrap state and password-change-required flag.
+- [x] Hash passwords with a current adaptive password hash (for example BCrypt with a reviewed work factor); never encrypt/store plaintext.
+- [x] Implement atomic first-run creation to avoid duplicate bootstrap accounts on concurrent starts.
+- [x] Add documented local login notice and production startup validation.
 
 **Test**
 
@@ -39,10 +39,11 @@ Add a protected Settings page and API for changing username/password, ending ses
 
 **Subtasks**
 
-- [ ] Add account settings DTO/service/controller with authorization.
-- [ ] Add frontend form with masked password fields, strength/confirmation validation and clear success/error state.
-- [ ] Add equivalent desktop settings through the same API.
-- [ ] Audit password changes without recording the password value.
+- [x] Add account settings DTO/service/controller with authorization.
+- [x] Add frontend form with masked password fields, strength/confirmation validation and clear success/error state.
+- [x] Add equivalent desktop settings through the same API.
+- [x] Audit password changes without recording the password value.
+- [x] Clarify that HTTP Basic authentication is stateless and local clearing does not revoke server credentials.
 
 **Test**
 
@@ -51,9 +52,9 @@ Add a protected Settings page and API for changing username/password, ending ses
 
 ## Task P01-F03-T03 — Document login and recovery
 
-- [ ] Document local first login as `admin` / `admin`, forced change, and why this must never remain in production.
-- [ ] Document safe administrative recovery without deleting migration metadata.
-- [ ] Document that metadata Postgres login credentials are not application login credentials.
+- [x] Document local first login as `admin` / `admin`, forced change, and why this must never remain in production.
+- [x] Document safe administrative recovery without deleting migration metadata.
+- [x] Document that metadata Postgres login credentials are not application login credentials.
 
 **Done when**
 

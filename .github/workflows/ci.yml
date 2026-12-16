@@ -73,6 +73,41 @@ jobs:
       - name: Build frontend
         run: npm run build
 
+  source-and-architecture:
+    name: Source size and architecture
+    needs: environment-check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Check source file size
+        run: python3 scripts/check_source_size.py
+      - name: Test source size fixture
+        run: PYTHONPATH=scripts python3 scripts/test_check_source_size.py
+      - name: Check engine dependency boundary
+        run: sh scripts/check_engine_dependencies.sh
+
+  desktop-tests:
+    name: Desktop security tests
+    needs: environment-check
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npm test
+
   database-tests:
     name: Database tests
     needs: environment-check
@@ -130,6 +165,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Start application stack
+        env:
+          DBBRIDGE_BOOTSTRAP_MODE: local
+          DBBRIDGE_BOOTSTRAP_PASSWORD: ""
+          DBBRIDGE_REQUIRE_HTTPS: false
         run: docker compose up --build --detach --wait --wait-timeout 240
       - name: Check database, backend, and frontend connectivity
         run: |
@@ -158,6 +197,10 @@ jobs:
       - name: Build application images and pull base images
         run: docker compose build --pull
       - name: Deploy Compose stack
+        env:
+          DBBRIDGE_BOOTSTRAP_MODE: local
+          DBBRIDGE_BOOTSTRAP_PASSWORD: ""
+          DBBRIDGE_REQUIRE_HTTPS: false
         run: docker compose up --detach --wait --wait-timeout 240
       - name: Test deployed frontend, backend, and database
         run: |
@@ -178,14 +221,21 @@ jobs:
   ci-result:
     name: CI result
     if: ${{ always() }}
-    needs: docker-deployment
+    needs:
+      - docker-deployment
+      - source-and-architecture
+      - desktop-tests
     runs-on: ubuntu-latest
     steps:
-      - name: Require Docker deployment stage to pass
+      - name: Require all CI stages to pass
         env:
           DEPLOYMENT_RESULT: ${{ needs.docker-deployment.result }}
+          SOURCE_RESULT: ${{ needs.source-and-architecture.result }}
+          DESKTOP_RESULT: ${{ needs.desktop-tests.result }}
         run: |
-          if [ "$DEPLOYMENT_RESULT" != "success" ]; then
-            echo "CI did not pass all checks and the Docker smoke deployment." >&2
+          if [ "$DEPLOYMENT_RESULT" != "success" ] ||
+             [ "$SOURCE_RESULT" != "success" ] ||
+             [ "$DESKTOP_RESULT" != "success" ]; then
+            echo "CI did not pass every stage." >&2
             exit 1
           fi

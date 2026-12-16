@@ -1,6 +1,6 @@
 # Phase 01 — Platform foundation and secure architecture
 
-**Status:** Not started. This file is the phase parent/index; feature tasks and subtasks live in the linked files below.
+**Status:** Complete. Foundation modules, source gates, desktop security, account bootstrap, settings, and CI are implemented.
 
 ## 01. What we will do
 
