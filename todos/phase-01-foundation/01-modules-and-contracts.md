@@ -25,9 +25,9 @@ Make every application independently buildable while defining stable domain/conf
 
 **Test**
 
-- Run root `mvn -B verify` from a clean checkout.
-- Inspect engine dependency tree and fail if Spring Web or connector provider implementations appear in it.
-- Run backend context test, engine unit tests, and CLI command smoke test separately.
+- [x] Run root `mvn -B verify` from a clean checkout.
+- [x] Inspect engine dependency tree and fail if Spring Web or connector provider implementations appear in it.
+- [x] Run backend context test, engine unit tests, and CLI command smoke test separately.
 
 ## Task P01-F01-T02 — Define versioned configuration and API conventions
 
@@ -39,15 +39,15 @@ Make every application independently buildable while defining stable domain/conf
 
 **Subtasks**
 
-- [x] Add configuration schema and validation examples with no live credentials.
+- [x] Add versioned configuration model and secret-reference examples with no live credentials.
 - [x] Define typed error envelope and safe diagnostic policy.
 - [x] Record decisions in `docs/` and link to ADRs where needed.
 
 **Test**
 
-- Add serialization compatibility tests for supported config versions.
-- Verify unknown major versions and invalid fields fail with actionable errors.
-- Assert password/token fields are excluded from DTO serialization.
+- [x] Add serialization round-trip and version-compatibility tests for the supported config version.
+- [x] Verify unknown major versions and invalid required fields/secret references fail.
+- [x] Assert serialized configuration contains secret references but no password material.
 
 ## Task P01-F01-T03 — Enforce maintainable source-file size
 
@@ -65,6 +65,6 @@ Make every application independently buildable while defining stable domain/conf
 
 **Test**
 
-- Fixture test for 250 accepted lines and 251 rejected lines.
-- Verify generated folders and lockfiles are excluded.
-- Run the check in CI and locally.
+- [x] Fixture test for 250 accepted lines and 251 rejected lines.
+- [x] Verify generated folders and lockfiles are excluded.
+- [x] Run the check in CI and locally.

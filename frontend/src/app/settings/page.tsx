@@ -2,9 +2,12 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-
-const apiBaseUrl =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8080";
+import {
+  changeAccount,
+  clearLocalCredentials,
+  getAccountStatus,
+  passwordValidationError
+} from "./account-client";
 
 export default function SettingsPage() {
   const [username, setUsername] = useState("admin");
@@ -16,62 +19,54 @@ export default function SettingsPage() {
   const [status, setStatus] = useState("");
 
   async function loadStatus() {
-    const authorization = `Basic ${btoa(`${username}:${password}`)}`;
-    const response = await fetch(`${apiBaseUrl}/api/v1/account`, {
-      headers: { Authorization: authorization }
-    });
-    if (!response.ok) {
-      setStatus(`Status unavailable (${response.status})`);
-      return;
+    try {
+      const value = await getAccountStatus(username, password);
+      setStatus(`Signed in as ${value.username}; forced password rotation: ${value.passwordChangeRequired}`);
+    } catch (error) {
+      setStatus(errorMessage(error));
     }
-    const value = await response.json();
-    setStatus(`Signed in as ${value.username}; forced password rotation: ${value.passwordChangeRequired}`);
   }
 
   async function endSessions() {
-    const authorization = `Basic ${btoa(`${username}:${password}`)}`;
-    const response = await fetch(`${apiBaseUrl}/api/v1/account/sessions`, {
-      method: "DELETE",
-      headers: { Authorization: authorization }
-    });
-    if (response.ok) {
+    try {
+      await clearLocalCredentials(username, password);
       setPassword("");
       setNextPassword("");
       setConfirmation("");
       setStatus("");
       setMessage("Local credentials cleared. Basic authentication is stateless; server credentials were not revoked.");
-    } else {
-      setMessage(`Session end failed (${response.status})`);
+    } catch (error) {
+      setMessage(errorMessage(error));
     }
   }
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setMessage("");
-    const authorization = `Basic ${btoa(`${username}:${password}`)}`;
-    const response = await fetch(`${apiBaseUrl}/api/v1/account`, {
-      method: "PUT",
-      headers: {
-        Authorization: authorization,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        currentPassword: password,
+    if (nextPassword) {
+      const validationError = passwordValidationError(nextPassword, confirmation);
+      if (validationError) {
+        setMessage(validationError);
+        return;
+      }
+    } else if (confirmation) {
+      setMessage("Enter a new password before confirming it.");
+      return;
+    }
+    try {
+      const status = await changeAccount(username, password, {
         username: nextUsername || undefined,
         newPassword: nextPassword || undefined,
         confirmation: confirmation || undefined
-      })
-    });
-    if (!response.ok) {
-      setMessage(`Change failed (${response.status})`);
-      return;
+      });
+      setUsername(status.username);
+      setPassword("");
+      setNextPassword("");
+      setConfirmation("");
+      setMessage("Account settings updated.");
+    } catch (error) {
+      setMessage(errorMessage(error));
     }
-    const status = await response.json();
-    setUsername(status.username);
-    setPassword("");
-    setNextPassword("");
-    setConfirmation("");
-    setMessage("Account settings updated.");
   }
 
   return (
@@ -107,6 +102,10 @@ export default function SettingsPage() {
       {message && <p className="mt-4 text-sm" role="status">{message}</p>}
     </main>
   );
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "Account request failed.";
 }
 
 function MaskedField(props: {

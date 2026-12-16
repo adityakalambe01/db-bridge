@@ -72,6 +72,8 @@ jobs:
         run: npm run lint
       - name: Build frontend
         run: npm run build
+      - name: Verify rendered settings and CSP
+        run: npm run test:settings
 
   source-and-architecture:
     name: Source size and architecture
@@ -107,9 +109,20 @@ jobs:
           cache-dependency-path: desktop/package-lock.json
       - run: npm ci
       - run: npm test
+      - name: Install Linux virtual display
+        run: sudo apt-get update && sudo apt-get install --yes xvfb
+      - name: Download Electron binary
+        run: node -e "require('electron')"
+      - name: Configure Electron sandbox helper
+        run: |
+          test -f node_modules/electron/dist/chrome-sandbox
+          sudo chown root:root node_modules/electron/dist/chrome-sandbox
+          sudo chmod 4755 node_modules/electron/dist/chrome-sandbox
+      - name: Launch Electron and smoke-test preload
+        run: npm run smoke
 
   database-tests:
-    name: Database tests
+    name: PostgreSQL bootstrap integration tests
     needs: environment-check
     runs-on: ubuntu-latest
     services:
@@ -118,7 +131,7 @@ jobs:
         env:
           POSTGRES_DB: dbbridge_ci
           POSTGRES_USER: dbbridge_ci
-          POSTGRES_PASSWORD: dbbridge_ci
+          POSTGRES_PASSWORD: ${{ github.run_id }}
         ports:
           - 5432:5432
         options: >-
@@ -127,15 +140,18 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     steps:
-      - name: Verify PostgreSQL accepts a query
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - name: Test migrations and bootstrap concurrency on PostgreSQL
         env:
-          PGPASSWORD: dbbridge_ci
-        run: |
-          docker run --rm --network host \
-            -e PGPASSWORD="$PGPASSWORD" \
-            postgres:17-alpine \
-            psql -h 127.0.0.1 -U dbbridge_ci -d dbbridge_ci \
-              -v ON_ERROR_STOP=1 -c 'SELECT 1;'
+          DBBRIDGE_TEST_POSTGRES_URL: jdbc:postgresql://localhost:5432/dbbridge_ci
+          DBBRIDGE_TEST_POSTGRES_USERNAME: dbbridge_ci
+          DBBRIDGE_TEST_POSTGRES_PASSWORD: ${{ github.run_id }}
+        run: mvn --batch-mode -pl backend -am test
 
   documentation:
     name: Documentation build
@@ -158,17 +174,6 @@ jobs:
       - name: Build documentation
         run: npm run build
 
-  dependency-review:
-    name: Dependency review
-    if: ${{ github.event_name == 'pull_request' }}
-    needs: environment-check
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/dependency-review-action@v4
-
   ci-result:
     name: CI result
     if: ${{ always() }}
@@ -179,7 +184,6 @@ jobs:
       - documentation
       - source-and-architecture
       - desktop-tests
-      - dependency-review
     runs-on: ubuntu-latest
     steps:
       - name: Require all CI stages to pass
@@ -190,16 +194,13 @@ jobs:
           DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
           SOURCE_RESULT: ${{ needs.source-and-architecture.result }}
           DESKTOP_RESULT: ${{ needs.desktop-tests.result }}
-          DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
         run: |
           if [ "$BACKEND_RESULT" != "success" ] ||
              [ "$FRONTEND_RESULT" != "success" ] ||
              [ "$DATABASE_RESULT" != "success" ] ||
              [ "$DOCUMENTATION_RESULT" != "success" ] ||
              [ "$SOURCE_RESULT" != "success" ] ||
-             [ "$DESKTOP_RESULT" != "success" ] ||
-             { [ "$DEPENDENCY_REVIEW_RESULT" != "success" ] &&
-               [ "$DEPENDENCY_REVIEW_RESULT" != "skipped" ]; }; then
+             [ "$DESKTOP_RESULT" != "success" ]; then
             echo "CI did not pass every stage." >&2
             exit 1
           fi

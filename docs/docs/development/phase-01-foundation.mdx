@@ -12,14 +12,23 @@ database drivers, and migration providers must not leak into the engine.
 
 Electron uses `contextIsolation`, disables `nodeIntegration`, enables the sandbox,
 and exposes only a typed preload allowlist. The renderer receives no database
-drivers or credentials and may communicate with the API only through that boundary.
+drivers or source/target credentials; application credentials are transient form
+values and are not persisted. Electron communicates with the API only through the
+preload boundary.
+The compiled preload is bundled and attached to `BrowserWindow`; the shared account
+settings page detects the bridge in Electron and uses it instead of direct browser
+requests. Development supports Linux, macOS, and Windows; an Electron launch and
+preload/CSP smoke test runs in Linux CI. Next.js issues per-request CSP nonces and
+renders dynamically so its inline bootstrap scripts are allowed. Application
+credentials are transient form inputs and are not written to browser storage.
 
 ## Local administrator
 
 For a fresh local metadata database, the first account is `admin` / `admin`.
 The account is marked for forced password rotation and is never recreated after
 an account exists. Production requires a strong bootstrap password through
-`dbbridge.bootstrap.password`; the known default is rejected.
+`dbbridge.bootstrap.password` only when creating the first account; the known
+default is rejected.
 
 Application login credentials are separate from `POSTGRES_USER` and
 `POSTGRES_PASSWORD`, and password values are never logged or serialized.
@@ -30,7 +39,7 @@ Administrators sign in with HTTP Basic authentication and may change their
 username or password through `PUT /api/v1/account`. Password rotation requires
 the current password and a confirmation; a valid password uses at least 12
 characters and three character classes. Password changes are audited without
-storing the password value.
+storing the password value. Browser and Electron HTTP Basic credentials use UTF-8.
 
 For local recovery, restart the application while preserving the PostgreSQL
 metadata volume. Do not delete migration metadata or recreate the account
