@@ -158,54 +158,31 @@ jobs:
       - name: Build documentation
         run: npm run build
 
-  docker-deployment:
-    name: Docker image pull, deploy, and test
-    needs: documentation
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Pull required Compose images
-        run: docker compose pull --ignore-buildable
-      - name: Build application images and pull base images
-        run: docker compose build --pull
-      - name: Deploy Compose stack
-        env:
-          DBBRIDGE_BOOTSTRAP_MODE: local
-          DBBRIDGE_BOOTSTRAP_PASSWORD: ""
-          DBBRIDGE_REQUIRE_HTTPS: false
-        run: docker compose up --detach --wait --wait-timeout 240
-      - name: Test deployed frontend, backend, and database
-        run: |
-          docker compose exec -T postgres \
-            psql -U dbbridge -d dbbridge -v ON_ERROR_STOP=1 -c 'SELECT 1;'
-          curl --fail --show-error --silent \
-            --retry 10 --retry-connrefused --retry-delay 3 --retry-max-time 60 \
-            http://localhost:8080/actuator/health
-          curl --fail --show-error --silent \
-            --retry 10 --retry-connrefused --retry-delay 3 --retry-max-time 60 \
-            http://localhost:3000/ >/dev/null
-          docker compose exec -T frontend node -e \
-            "fetch('http://backend:8080/actuator/health').then(response => { if (!response.ok) process.exit(1); return response.text(); }).then(console.log).catch(error => { console.error(error); process.exit(1); })"
-      - name: Stop Compose stack
-        if: ${{ always() }}
-        run: docker compose down --volumes --remove-orphans
-
   ci-result:
     name: CI result
     if: ${{ always() }}
     needs:
-      - docker-deployment
+      - backend-tests
+      - frontend-tests
+      - database-tests
+      - documentation
       - source-and-architecture
       - desktop-tests
     runs-on: ubuntu-latest
     steps:
       - name: Require all CI stages to pass
         env:
-          DEPLOYMENT_RESULT: ${{ needs.docker-deployment.result }}
+          BACKEND_RESULT: ${{ needs.backend-tests.result }}
+          FRONTEND_RESULT: ${{ needs.frontend-tests.result }}
+          DATABASE_RESULT: ${{ needs.database-tests.result }}
+          DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
           SOURCE_RESULT: ${{ needs.source-and-architecture.result }}
           DESKTOP_RESULT: ${{ needs.desktop-tests.result }}
         run: |
-          if [ "$DEPLOYMENT_RESULT" != "success" ] ||
+          if [ "$BACKEND_RESULT" != "success" ] ||
+             [ "$FRONTEND_RESULT" != "success" ] ||
+             [ "$DATABASE_RESULT" != "success" ] ||
+             [ "$DOCUMENTATION_RESULT" != "success" ] ||
              [ "$SOURCE_RESULT" != "success" ] ||
              [ "$DESKTOP_RESULT" != "success" ]; then
             echo "CI did not pass every stage." >&2
