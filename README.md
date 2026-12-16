@@ -92,7 +92,7 @@ Open:
 
 Change the default passwords before using the stack outside a trusted local environment.
 
-GitHub Actions runs the Maven, frontend, documentation, and Compose-configuration checks on pushes and pull requests.
+GitHub Actions runs a staged pipeline on pushes and pull requests: environment checks, backend tests, parallel frontend/database/docs checks, then a Docker Compose build and smoke deployment with a final CI result gate.
 
 ## Local development
 

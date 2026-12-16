@@ -14,8 +14,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  backend:
+  ci-start:
+    name: CI start
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record workflow trigger
+        run: |
+          echo "Event: $GITHUB_EVENT_NAME"
+          echo "Ref: $GITHUB_REF"
+          echo "Commit: $GITHUB_SHA"
+
+  environment-check:
+    name: Environment check
+    needs: ci-start
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check required project files and Docker tools
+        run: |
+          test -f pom.xml
+          test -f docker-compose.yml
+          test -f frontend/package-lock.json
+          test -f docs/package-lock.json
+          docker --version
+          docker compose version
+
+  backend-tests:
     name: Backend tests
+    needs: environment-check
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,8 +53,9 @@ jobs:
       - name: Verify Maven reactor
         run: mvn --batch-mode verify
 
-  frontend:
-    name: Frontend lint and build
+  frontend-tests:
+    name: Frontend tests
+    needs: backend-tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -41,11 +68,43 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      - run: npm run lint
-      - run: npm run build
+      - name: Lint frontend
+        run: npm run lint
+      - name: Build frontend
+        run: npm run build
+
+  database-tests:
+    name: Database tests
+    needs: backend-tests
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_DB: dbbridge_ci
+          POSTGRES_USER: dbbridge_ci
+          POSTGRES_PASSWORD: dbbridge_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dbbridge_ci -d dbbridge_ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Verify PostgreSQL accepts a query
+        env:
+          PGPASSWORD: dbbridge_ci
+        run: |
+          docker run --rm --network host \
+            -e PGPASSWORD="$PGPASSWORD" \
+            postgres:17-alpine \
+            psql -h 127.0.0.1 -U dbbridge_ci -d dbbridge_ci \
+              -v ON_ERROR_STOP=1 -c 'SELECT 1;'
 
   documentation:
     name: Documentation build
+    needs: backend-tests
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -58,37 +117,44 @@ jobs:
           cache: npm
           cache-dependency-path: docs/package-lock.json
       - run: npm ci
-      - run: npm run build
+      - name: Build documentation
+        run: npm run build
 
-  compose:
-    name: Docker Compose configuration
+  docker-deployment:
+    name: Docker build and smoke deployment
+    needs:
+      - backend-tests
+      - frontend-tests
+      - database-tests
+      - documentation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Validate Compose configuration
-        run: docker compose config --quiet
+      - name: Build and start Compose stack
+        run: docker compose up --build --detach --wait --wait-timeout 240
+      - name: Smoke-test deployed services
+        run: |
+          curl --fail --show-error --silent \
+            --retry 10 --retry-connrefused --retry-delay 3 --retry-max-time 60 \
+            http://localhost:8080/actuator/health
+          curl --fail --show-error --silent \
+            --retry 10 --retry-connrefused --retry-delay 3 --retry-max-time 60 \
+            http://localhost:3000/ >/dev/null
+      - name: Stop Compose stack
+        if: ${{ always() }}
+        run: docker compose down --volumes --remove-orphans
 
   ci-result:
     name: CI result
     if: ${{ always() }}
-    needs:
-      - backend
-      - frontend
-      - documentation
-      - compose
+    needs: docker-deployment
     runs-on: ubuntu-latest
     steps:
-      - name: Require every check to pass
+      - name: Require Docker deployment stage to pass
         env:
-          BACKEND_RESULT: ${{ needs.backend.result }}
-          FRONTEND_RESULT: ${{ needs.frontend.result }}
-          DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
-          COMPOSE_RESULT: ${{ needs.compose.result }}
+          DEPLOYMENT_RESULT: ${{ needs.docker-deployment.result }}
         run: |
-          if [ "$BACKEND_RESULT" != "success" ] ||
-             [ "$FRONTEND_RESULT" != "success" ] ||
-             [ "$DOCUMENTATION_RESULT" != "success" ] ||
-             [ "$COMPOSE_RESULT" != "success" ]; then
-            echo "One or more required CI checks did not pass." >&2
+          if [ "$DEPLOYMENT_RESULT" != "success" ]; then
+            echo "CI did not pass all checks and the Docker smoke deployment." >&2
             exit 1
           fi
