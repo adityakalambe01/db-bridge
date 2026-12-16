@@ -158,6 +158,17 @@ jobs:
       - name: Build documentation
         run: npm run build
 
+  dependency-review:
+    name: Dependency review
+    if: ${{ github.event_name == 'pull_request' }}
+    needs: environment-check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/dependency-review-action@v4
+
   ci-result:
     name: CI result
     if: ${{ always() }}
@@ -168,6 +179,7 @@ jobs:
       - documentation
       - source-and-architecture
       - desktop-tests
+      - dependency-review
     runs-on: ubuntu-latest
     steps:
       - name: Require all CI stages to pass
@@ -178,13 +190,16 @@ jobs:
           DOCUMENTATION_RESULT: ${{ needs.documentation.result }}
           SOURCE_RESULT: ${{ needs.source-and-architecture.result }}
           DESKTOP_RESULT: ${{ needs.desktop-tests.result }}
+          DEPENDENCY_REVIEW_RESULT: ${{ needs.dependency-review.result }}
         run: |
           if [ "$BACKEND_RESULT" != "success" ] ||
              [ "$FRONTEND_RESULT" != "success" ] ||
              [ "$DATABASE_RESULT" != "success" ] ||
              [ "$DOCUMENTATION_RESULT" != "success" ] ||
              [ "$SOURCE_RESULT" != "success" ] ||
-             [ "$DESKTOP_RESULT" != "success" ]; then
+             [ "$DESKTOP_RESULT" != "success" ] ||
+             { [ "$DEPENDENCY_REVIEW_RESULT" != "success" ] &&
+               [ "$DEPENDENCY_REVIEW_RESULT" != "skipped" ]; }; then
             echo "CI did not pass every stage." >&2
             exit 1
           fi
