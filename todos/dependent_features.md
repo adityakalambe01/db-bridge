@@ -13,80 +13,98 @@ Before starting work, announce ownership of task IDs in the issue/PR and avoid s
 ## Master dependency graph
 
 ```mermaid
-flowchart LR
-    subgraph Foundation["1. Foundation"]
-        Modules["Platform modules and contracts"]
-        Security["Security, CI and Electron boundary"]
-        Identity["Admin bootstrap and settings"]
+flowchart TD
+    subgraph P01["Phase 01 — Platform foundation"]
+        Modules["P01-F01 Module boundaries"]
+        Security["P01-F02 Security, CI, Electron shell"]
+        Admin["P01-F03 Admin bootstrap and settings"]
     end
 
-    subgraph Core["2. Connector and engine contracts"]
-        SPI["Connector SDK and registry"]
-        Providers["Core SQL and NoSQL providers"]
-        SQLMore["SQL expansion providers"]
-        NoSQLMore["NoSQL expansion providers"]
-        Schema["Canonical schema and type model"]
-        Executor["Bounded migration executor"]
+    subgraph P02["Phase 02 — Connector platform"]
+        SDK["P02-F01 Connector SDK and registry"]
+        SQLProviders["P02-F02 Core SQL providers"]
+        NoSQLProviders["P02-F02 Core NoSQL providers"]
+        Profiles["P02-F03 Connection profiles"]
     end
 
-    subgraph Workflows["3. Migration workflows"]
+    subgraph P03["Phase 03 — Engine and persistence"]
+        Schema["P03-F01 Canonical schema and types"]
+        Executor["P03-F02 Streaming migration executor"]
+        Metadata["P03-F03 Migration metadata and history"]
+    end
+
+    subgraph Expansion["Phases 07–08 — Connector expansion"]
+        SQLExpansion["P07 SQL providers"]
+        NoSQLExpansion["P08 NoSQL providers"]
+    end
+
+    subgraph Directions["Phases 03–06 — Migration directions"]
         SQLSQL["SQL → SQL"]
         SQLNoSQL["SQL → NoSQL"]
         NoSQLSQL["NoSQL → SQL"]
         NoSQLNoSQL["NoSQL → NoSQL"]
     end
 
-    subgraph Clients["4. Product clients"]
+    subgraph P09["Phase 09 — Product clients"]
         API["Versioned API and auth contract"]
-        Profiles["Persistent connection profiles"]
         Web["Web client"]
         CLI["CLI client"]
-        Electron["Electron desktop client"]
-        History["Migration history API and UI"]
+        Desktop["Electron client"]
+        HistoryUI["History UI"]
     end
 
-    Release["Production release gates"]
+    Release["Phase 10 — Production release gates"]
 
-    Modules --> SPI
+    Modules --> SDK
     Modules --> Schema
-    SPI --> Providers
-    SPI --> SQLMore
-    SPI --> NoSQLMore
+    Modules --> Metadata
+    Admin --> Profiles
+    Admin --> API
+    SDK --> SQLProviders
+    SDK --> NoSQLProviders
+    SDK --> Profiles
+    SDK --> SQLExpansion
+    SDK --> NoSQLExpansion
     Schema --> Executor
-    Providers --> Executor
+    SQLProviders --> Executor
+    NoSQLProviders --> Executor
     Executor --> SQLSQL
     Executor --> SQLNoSQL
     Executor --> NoSQLSQL
     Executor --> NoSQLNoSQL
-
-    Identity --> Profiles
-    SPI --> Profiles
-    Identity --> API
+    SQLProviders --> SQLSQL
+    SQLProviders --> SQLNoSQL
+    NoSQLProviders --> SQLNoSQL
+    NoSQLProviders --> NoSQLSQL
+    NoSQLProviders --> NoSQLNoSQL
+    SQLExpansion --> SQLSQL
+    SQLExpansion --> SQLNoSQL
+    NoSQLExpansion --> NoSQLSQL
+    NoSQLExpansion --> NoSQLNoSQL
     Profiles --> Web
-    Profiles --> Electron
+    Profiles --> Desktop
     API --> Web
     API --> CLI
-    API --> Electron
-    Security --> Electron
+    API --> Desktop
+    Security --> Desktop
     Executor --> Web
     Executor --> CLI
-    Executor --> Electron
-    Executor --> History
-    History --> Web
-    History --> Electron
-
+    Executor --> Desktop
+    Metadata --> HistoryUI
+    API --> HistoryUI
     SQLSQL --> Release
     SQLNoSQL --> Release
     NoSQLSQL --> Release
     NoSQLNoSQL --> Release
-    SQLMore --> Release
-    NoSQLMore --> Release
+    SQLExpansion --> Release
+    NoSQLExpansion --> Release
     Web --> Release
-    Electron --> Release
-    History --> Release
+    CLI --> Release
+    Desktop --> Release
+    HistoryUI --> Release
 ```
 
-Read left to right: foundational contracts unlock independent connector and engine work; connector providers plus the schema/executor contracts unlock migration directions; tested workflows and clients feed release acceptance. Arrows mean a hard or contract dependency, not that every lane must be implemented serially. Exact phase feature IDs and provider/pair prerequisites are listed below.
+Read top to bottom. Provider teams can work in parallel after the SDK contracts are stable; each migration direction needs the relevant source and target providers plus the shared executor. Web, CLI, and Electron clients can proceed against the versioned API contract. Solid arrows indicate prerequisites; the table below captures provider-specific and contract-first exceptions.
 
 ## Dependency table
 
