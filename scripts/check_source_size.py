@@ -5,10 +5,14 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 250
 EXTENSIONS = {
-    ".java", ".ts", ".tsx", ".js", ".jsx", ".css", ".py", ".sh",
+    ".java", ".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs",
+    ".css", ".py", ".sh",
     ".xml", ".json", ".yaml", ".yml", ".sql", ".properties"
 }
-EXCLUDED = {".git", "node_modules", "target", "build", ".next", ".docusaurus", "dist", "vendor"}
+EXCLUDED = {
+    ".git", "node_modules", "target", "build", ".next", ".docusaurus",
+    "dist", "vendor"
+}
 
 
 def should_check(path):

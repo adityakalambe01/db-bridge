@@ -1,6 +1,6 @@
 # Phase 01 — Platform foundation and secure architecture
 
-**Status:** Complete. Foundation modules, source gates, desktop security, account bootstrap, settings, and CI are implemented.
+**Status:** In progress. Reactor modules, CI checks, source-size gates, account APIs, and Electron preload/settings integration are implemented. Local acceptance tests pass; PostgreSQL integration and Linux Electron launch smoke still need CI confirmation.
 
 ## 01. What we will do
 
@@ -45,7 +45,7 @@ Use the hierarchy in each feature file: **Feature → Task → Subtask checklist
 
 ## 07. Testing
 
-Run root `mvn verify`, frontend lint/typecheck/build, CLI tests, Electron security/config tests, and docs build. Add architecture checks for engine dependency boundaries and an automated 250-line source-file check.
+CI runs root `mvn verify`, frontend lint/build, PostgreSQL bootstrap integration, desktop security and Electron launch-smoke tests, docs build, engine dependency-boundary checks, and the 250-line source-file check. The PostgreSQL and Linux Electron runtime tests still need a successful CI result.
 
 ## 08. Deployment
 
@@ -59,10 +59,10 @@ Use Compose for local web/API development. Electron is a development build only 
 | `cli/` | Create the Picocli module skeleton and test harness. |
 | `docs/` | Document boundaries, setup, threat assumptions and architecture decisions. |
 | `engine/` | Create framework-independent engine module and test structure. |
-| `frontend/` | Preserve shell, define typed API-client boundary, and plan settings/password rotation. |
-| `desktop/` | Add secure Electron main/preload/renderer skeleton. |
+| `frontend/` | Maintain the typed API-client boundary and account settings/password-rotation experience. |
+| `desktop/` | Maintain the secure Electron main/preload bridge and desktop account-settings integration. |
 | `todos/` | Maintain master, phase, feature and subtask statuses. |
 
 ## Exit criteria
 
-All modules build in CI, Electron security settings are tested, all source/test files are within 250 lines, and no unimplemented migration feature is shown as working.
+The Maven modules build in CI, the source-size checker passes, and no unimplemented migration feature is shown as working. The phase is not complete until the PostgreSQL bootstrap integration and Linux Electron launch smoke pass in CI, alongside the local Maven, frontend, desktop, documentation, and architecture checks.

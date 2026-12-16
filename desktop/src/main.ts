@@ -1,5 +1,7 @@
 import { app, BrowserWindow, ipcMain, IpcMainInvokeEvent } from "electron";
-import { browserSecurity, sameOrigin, validateHttpUrl } from "./security";
+import * as path from "node:path";
+import { sameOrigin, validateHttpUrl } from "./security";
+import { secureWebPreferences } from "./window-options";
 
 const apiBaseUrl = process.env.DB_BRIDGE_API_URL ?? "http://127.0.0.1:8080";
 const desktopUrl = process.env.DB_BRIDGE_DESKTOP_URL ?? "http://127.0.0.1:3000";
@@ -8,15 +10,22 @@ function createWindow(): void {
   const win = new BrowserWindow({
     width: 1280,
     height: 800,
-    webPreferences: browserSecurity
+    webPreferences: secureWebPreferences(path.join(__dirname, "preload.js"))
   });
 
   win.webContents.session.webRequest.onHeadersReceived((details, callback) => {
+    const responseHeaders = details.responseHeaders ?? {};
+    const hasContentSecurityPolicy = Object.keys(responseHeaders)
+      .some((name) => name.toLowerCase() === "content-security-policy");
+    if (details.resourceType !== "mainFrame" || hasContentSecurityPolicy) {
+      callback({ responseHeaders });
+      return;
+    }
     callback({
       responseHeaders: {
-        ...details.responseHeaders,
+        ...responseHeaders,
         "Content-Security-Policy": [
-          `default-src 'self'; connect-src ${desktopUrl} ${apiBaseUrl}; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:`
+          `default-src 'self'; connect-src ${desktopUrl} ${apiBaseUrl}; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-src 'none'; frame-ancestors 'none'`
         ]
       }
     });
@@ -30,7 +39,8 @@ function createWindow(): void {
   void win.loadURL(desktopUrl);
 }
 
-ipcMain.handle("api:get-status", async () => {
+ipcMain.handle("api:get-status", async (event) => {
+  authorizeSender(event);
   const url = validateHttpUrl(`${apiBaseUrl}/api/v1/status`);
   if (!url) throw new Error("Invalid API base URL");
   const response = await fetch(url);
@@ -55,10 +65,10 @@ async function accountRequest(
   event: IpcMainInvokeEvent,
   path: string,
   method: string,
-  payload?: { username: string; password: string; request?: unknown }
+  rawPayload: unknown
 ): Promise<unknown> {
   authorizeSender(event);
-  if (!payload) throw new Error("Invalid account request");
+  const payload = validatePayload(rawPayload, method === "PUT");
   const url = validateHttpUrl(`${apiBaseUrl}${path}`);
   if (!url) throw new Error("Invalid API base URL");
   const response = await fetch(url, {
@@ -79,6 +89,51 @@ ipcMain.handle("account:change", (event, payload) =>
   accountRequest(event, "/api/v1/account", "PUT", payload));
 ipcMain.handle("account:sessions", (event, payload) =>
   accountRequest(event, "/api/v1/account/sessions", "DELETE", payload));
+
+function validatePayload(
+  value: unknown,
+  requiresChange: boolean
+): { username: string; password: string; request?: Record<string, string> } {
+  if (!isRecord(value)
+    || typeof value.username !== "string"
+    || typeof value.password !== "string"
+    || !value.username.trim()
+    || value.username.length > 128
+    || !value.password
+    || value.password.length > 1024) {
+    throw new Error("Invalid account request");
+  }
+  const allowedPayloadKeys = requiresChange
+    ? ["username", "password", "request"]
+    : ["username", "password"];
+  if (Object.keys(value).some((key) => !allowedPayloadKeys.includes(key))) {
+    throw new Error("Unsupported account request field");
+  }
+  if (!requiresChange) return { username: value.username, password: value.password };
+  if (!isRecord(value.request)) throw new Error("Invalid account change request");
+  const allowedChangeKeys = ["username", "newPassword", "confirmation", "currentPassword"];
+  const rawRequest = value.request;
+  const request: Record<string, string> = {};
+  for (const [key, field] of Object.entries(rawRequest)) {
+    if (!allowedChangeKeys.includes(key) || typeof field !== "string") {
+      throw new Error("Invalid account change fields");
+    }
+    request[key] = field;
+  }
+  if (request.currentPassword !== value.password
+    || (!request.username && !request.newPassword)) {
+    throw new Error("Invalid account change fields");
+  }
+  return {
+    username: value.username,
+    password: value.password,
+    request
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
 
 app.whenReady().then(createWindow);
 app.on("activate", () => {

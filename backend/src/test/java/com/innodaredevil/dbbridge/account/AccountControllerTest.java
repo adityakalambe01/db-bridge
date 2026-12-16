@@ -1,11 +1,16 @@
 package com.innodaredevil.dbbridge.account;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -73,22 +78,52 @@ class AccountControllerTest {
     }
 
     @Test
-    void acceptsStrongReplacementAndEndsSessions() throws Exception {
+    void rejectsIncorrectCurrentPasswordForRotation() throws Exception {
         mockMvc.perform(put("/api/v1/account")
                 .with(httpBasic("admin", "admin"))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                    {"currentPassword":"admin","newPassword":"DBBridge!Secure2026","confirmation":"DBBridge!Secure2026"}
+                    {"currentPassword":"incorrect","newPassword":"DBBridge!Secure2026","confirmation":"DBBridge!Secure2026"}
+                    """))
+            .andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void acceptsStrongReplacementAndEndsSessions() throws Exception {
+        String unicodePassword = "DBBridge!Secure😀2026";
+        mockMvc.perform(put("/api/v1/account")
+                .with(httpBasic("admin", "admin"))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                    {"currentPassword":"admin","newPassword":"DBBridge!Secure😀2026","confirmation":"DBBridge!Secure😀2026"}
                     """))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.passwordChangeRequired").value(false));
 
+        String storedHash = jdbcTemplate.queryForObject(
+            "SELECT password_hash FROM application_accounts WHERE username = 'admin'",
+            String.class);
+        assertNotEquals(unicodePassword, storedHash);
+        assertTrue(new BCryptPasswordEncoder().matches(unicodePassword, storedHash));
+
+        String encodedCredentials = Base64.getEncoder().encodeToString(
+            ("admin:" + unicodePassword).getBytes(StandardCharsets.UTF_8));
+
         mockMvc.perform(delete("/api/v1/account/sessions")
-                .with(httpBasic("admin", "DBBridge!Secure2026")))
+                .header("Authorization", "Basic " + encodedCredentials))
             .andExpect(status().isNoContent());
 
         mockMvc.perform(get("/api/v1/account")
-                .with(httpBasic("admin", "DBBridge!Secure2026")))
+                .with(httpBasic("admin", "admin")))
+            .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/v1/account")
+                .header("Authorization", "Basic " + encodedCredentials))
             .andExpect(status().isOk());
+        assertEquals(1, jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM account_audit_events "
+                + "WHERE event_type = 'PASSWORD_CHANGED'", Integer.class));
+        assertEquals(0, jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM account_audit_events "
+                + "WHERE event_type LIKE '%DBBridge!Secure😀2026%'", Integer.class));
     }
 }

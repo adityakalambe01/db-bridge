@@ -1,6 +1,6 @@
 # Feature 01 — Buildable modules and shared contracts
 
-**Status:** Complete
+**Status:** In progress
 **Phase:** [Phase 01](README.md)
 
 ## Feature goal
@@ -39,15 +39,15 @@ Make every application independently buildable while defining stable domain/conf
 
 **Subtasks**
 
-- [x] Add configuration schema and validation examples with no live credentials.
+- [x] Add versioned configuration model and secret-reference examples with no live credentials.
 - [x] Define typed error envelope and safe diagnostic policy.
 - [x] Record decisions in `docs/` and link to ADRs where needed.
 
 **Test**
 
-- Add serialization compatibility tests for supported config versions.
-- Verify unknown major versions and invalid fields fail with actionable errors.
-- Assert password/token fields are excluded from DTO serialization.
+- [x] Add serialization round-trip and version-compatibility tests for the supported config version.
+- [x] Verify unknown major versions and invalid required fields/secret references fail.
+- [x] Assert serialized configuration contains secret references but no password material.
 
 ## Task P01-F01-T03 — Enforce maintainable source-file size
 

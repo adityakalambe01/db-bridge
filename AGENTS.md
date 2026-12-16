@@ -9,6 +9,7 @@ These rules apply to all new and modified code in this repository. More-specific
 - Prefer cohesive, small types/modules over one large service or component. Avoid splitting files into meaningless fragments merely to meet the limit.
 - Add a test file alongside the behavior it verifies; test files are subject to the same 250-line limit.
 - Do not check in generated build output, credentials, real customer data, or local environment files.
+- Do not add watermarks, signatures, badges, or promotional attribution identifying coding agents or AI assistants in product code, UI, documentation, assets, test fixtures, or generated deliverables unless explicitly requested.
 
 ## Architecture
 

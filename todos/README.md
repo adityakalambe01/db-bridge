@@ -19,8 +19,8 @@ For multi-contributor sequencing and parallel work, see [dependent_features.md](
 - `[x]` Next.js frontend scaffold and initial lint/build.
 - `[x]` Docker Compose with backend, frontend, PostgreSQL metadata service.
 - `[x]` Docusaurus docs application and initial technical documentation.
-- `[x]` Baseline GitHub Actions CI for Maven, frontend, docs, and Compose validation.
-- `[ ]` Migration engine, working connectors, CLI, Electron desktop client, secure user bootstrap, and migration workflows are not implemented.
+- `[~]` GitHub Actions CI runs Maven, frontend, docs, PostgreSQL integration, source, and desktop checks. The PostgreSQL bootstrap and Linux Electron launch smoke jobs still need a successful CI run; Compose deployment smoke validation is intentionally omitted.
+- `[ ]` Migration engine, working connectors, operational CLI/Electron clients, and migration workflows are not implemented. Account bootstrap and web settings foundations exist; desktop settings use the preload API, pending launch smoke confirmation.
 
 The root `.env.example` is exclusively for the Docker Compose deployment (internal metadata PostgreSQL, service ports, and the planned encryption key). Customer source/target connection strings and credentials are entered through the web/desktop application after connection management is implemented.
 
@@ -28,7 +28,7 @@ The root `.env.example` is exclusively for the Docker Compose deployment (intern
 
 | Status | Phase | Focus |
 |---|---|---|
-| [x] | [Phase 01 — Platform foundation and secure architecture](phase-01-foundation/README.md) | Buildable modules, boundaries, short-file rule, security baseline, Electron scaffold |
+| [~] | [Phase 01 — Platform foundation and secure architecture](phase-01-foundation/README.md) | Buildable modules, boundaries, short-file rule, security baseline, Electron scaffold |
 | [ ] | [Phase 02 — Connector SDK and core database connectivity](phase-02-connector-platform/README.md) | Connector registry and SQL/NoSQL MVP provider sets |
 | [ ] | [Phase 03 — Canonical engine and SQL-to-SQL](phase-03-sql-to-sql/README.md) | Relational schema conversion, bounded reads/writes, SQL pair migration |
 | [ ] | [Phase 04 — SQL-to-NoSQL](phase-04-sql-to-nosql/README.md) | Table-to-document/key mapping, relationship and embedding policies |

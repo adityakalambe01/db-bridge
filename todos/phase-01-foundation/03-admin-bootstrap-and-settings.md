@@ -1,6 +1,6 @@
 # Feature 03 — First-run administrator and settings
 
-**Status:** Complete
+**Status:** In progress
 **Phase:** [Phase 01](README.md)
 
 ## Feature goal
@@ -19,17 +19,17 @@ Provide the requested local first-login experience while preventing the default 
 
 **Subtasks**
 
-- [x] Add Flyway schema for account, password hash, roles, bootstrap state and password-change-required flag.
+- [x] Add Flyway schema for account, password hash, roles, password-change-required flag, and one-time bootstrap state.
 - [x] Hash passwords with a current adaptive password hash (for example BCrypt with a reviewed work factor); never encrypt/store plaintext.
-- [x] Implement atomic first-run creation to avoid duplicate bootstrap accounts on concurrent starts.
-- [x] Add documented local login notice and production startup validation.
+- [~] Implement first-run creation with duplicate-admin reconciliation. H2 concurrency coverage passes; PostgreSQL race test awaits CI confirmation.
+- [x] Document local login and one-time production bootstrap validation; tests cover missing-secret failure on first boot, startup after completion, password hashing, and audit-event redaction.
 
 **Test**
 
-- Fresh metadata DB creates exactly one `admin` account; second startup does not reset changed password.
-- First login must rotate password; old password fails after change.
-- Production startup rejects default password and missing bootstrap secret.
-- Verify database and logs contain no plaintext password.
+- [x] Fresh metadata DB creates exactly one `admin` account; second startup does not reset changed password.
+- [x] First login must rotate password; old password fails after change.
+- [x] Production startup rejects default/weak bootstrap passwords and a missing bootstrap password.
+- [~] Verify password hashes/audit records do not persist plaintext credentials and exercise bootstrap concurrency against PostgreSQL; PostgreSQL run awaits CI confirmation.
 
 ## Task P01-F03-T02 — Add account settings
 
@@ -40,15 +40,16 @@ Add a protected Settings page and API for changing username/password, ending ses
 **Subtasks**
 
 - [x] Add account settings DTO/service/controller with authorization.
-- [x] Add frontend form with masked password fields, strength/confirmation validation and clear success/error state.
-- [x] Add equivalent desktop settings through the same API.
+- [x] Add frontend form with masked password fields, client/server strength and confirmation checks, and clear server success/error state.
+- [x] Add equivalent desktop settings through the same API using the validated preload bridge.
 - [x] Audit password changes without recording the password value.
-- [x] Clarify that HTTP Basic authentication is stateless and local clearing does not revoke server credentials.
+- [x] Clarify that HTTP Basic authentication is stateless and local clearing does not revoke server credentials. Server-side credential/session revocation is not implemented.
 
 **Test**
 
-- Test current-password verification, password policy, unauthorized requests, session invalidation and audit redaction.
-- Playwright/Electron tests ensure password fields are masked and never persisted in renderer storage.
+- [x] Test current-password verification, password policy, unauthorized access, password rotation, old-password rejection, and audit-event redaction.
+- [x] Verify masked settings inputs and CSP nonces in rendered Next.js output.
+- [~] Verify Electron preload exposure and empty renderer storage; Linux runtime smoke awaits CI confirmation.
 
 ## Task P01-F03-T03 — Document login and recovery
 

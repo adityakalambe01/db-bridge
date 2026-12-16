@@ -29,8 +29,13 @@ returned in diagnostics.
 
 Electron is a local desktop shell, not a credential store or migration engine.
 Renderer processes have no Node.js integration, Node APIs, database drivers, or
-credential persistence. IPC is allowlisted and sender frames are validated.
+source/target credential persistence. Application login values are transient and
+IPC is allowlisted with sender-frame validation.
 Navigation and webviews are denied by default.
+The preload is bundled into one file because the sandboxed preload cannot depend
+on arbitrary local CommonJS modules.
+Next.js pages use a per-request CSP nonce so inline App Router bootstrap scripts
+remain executable; Electron preserves the frontend's nonce-bearing policy.
 
 ## Current unsupported gaps
 

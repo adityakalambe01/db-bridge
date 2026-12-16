@@ -33,12 +33,18 @@ public class AdministratorBootstrap implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        validateProductionConfiguration();
+        Integer completed = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM account_bootstrap_state WHERE id = 1", Integer.class);
+        if (completed != null && completed > 0) {
+            return;
+        }
         Integer accountCount = jdbcTemplate.queryForObject(
             "SELECT COUNT(*) FROM application_accounts", Integer.class);
         if (accountCount != null && accountCount > 0) {
+            recordBootstrapCompletion();
             return;
         }
+        validateProductionConfiguration();
         String password = production ? bootstrapPassword : "admin";
         Instant now = Instant.now();
         try {
@@ -51,9 +57,30 @@ public class AdministratorBootstrap implements ApplicationRunner {
                 UUID.randomUUID(), "admin", encoder.encode(password), true, true,
                 Timestamp.from(now), Timestamp.from(now), "ADMIN"
             );
+            recordBootstrapCompletion();
         } catch (DuplicateKeyException duplicate) {
             Integer confirmed = jdbcTemplate.queryForObject(
                 "SELECT COUNT(*) FROM application_accounts WHERE username = 'admin'",
+                Integer.class);
+            if (confirmed == null || confirmed == 0) {
+                throw duplicate;
+            }
+            recordBootstrapCompletion();
+        }
+
+    }
+
+    private void recordBootstrapCompletion() {
+        try {
+            jdbcTemplate.update(
+                "INSERT INTO account_bootstrap_state (id, completed_at) "
+                    + "SELECT 1, ? WHERE NOT EXISTS "
+                    + "(SELECT 1 FROM account_bootstrap_state WHERE id = 1)",
+                Timestamp.from(Instant.now())
+            );
+        } catch (DuplicateKeyException duplicate) {
+            Integer confirmed = jdbcTemplate.queryForObject(
+                "SELECT COUNT(*) FROM account_bootstrap_state WHERE id = 1",
                 Integer.class);
             if (confirmed == null || confirmed == 0) {
                 throw duplicate;
