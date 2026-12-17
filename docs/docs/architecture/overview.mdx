@@ -12,10 +12,10 @@ flowchart LR
     U[Developer] --> F[Next.js dashboard]
     F -->|Future REST/SSE| B[Spring Boot API]
     B --> P[(PostgreSQL metadata)]
-    B --> E[Migration engine planned]
-    E --> C[Database connectors planned]
+    B --> E[Migration orchestration planned]
+    E --> C[PostgreSQL, MySQL, SQLite providers]
     C --> S[(Source database)]
     C --> T[(Target database)]
 ```
 
-The migration engine and database connectors are not implemented yet. Spring controllers must remain thin and delegate migration work to engine APIs once the engine exists.
+The connector SDK and PostgreSQL, MySQL, and SQLite providers support connection testing, discovery, and bounded operations. Migration orchestration and source-to-target pairs are not implemented yet. Spring controllers must remain thin and delegate migration work to engine APIs once those use cases exist.

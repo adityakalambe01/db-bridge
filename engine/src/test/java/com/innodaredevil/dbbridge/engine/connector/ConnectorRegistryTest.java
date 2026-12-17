@@ -30,6 +30,12 @@ class ConnectorRegistryTest {
             .contains(ConnectorCapability.BOUNDED_READ));
         assertTrue(postgres.implementedCapabilities()
             .contains(ConnectorCapability.BOUNDED_WRITE));
+        ConnectorRegistration mysql = registry.findById("mysql").orElseThrow();
+        assertEquals(ConnectorFamily.SQL, mysql.metadata().family());
+        assertTrue(mysql.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_READ));
+        assertTrue(mysql.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_WRITE));
         assertTrue(registry.supporting(ConnectorCapability.INDEXES).isEmpty());
         assertTrue(registry.byFamilyAndCapability(
             ConnectorFamily.DOCUMENT,
