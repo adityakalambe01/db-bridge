@@ -16,15 +16,20 @@ class ConnectorRegistryTest {
         ConnectorRegistry registry = ConnectorRegistry.load(
             getClass().getClassLoader());
 
-        assertEquals(1, registry.all().size());
+        assertTrue(registry.all().size() >= 1);
         assertEquals("registry-test-sql",
             registry.findById("registry-test-sql").orElseThrow().metadata().id());
-        assertEquals(1, registry.byFamily(ConnectorFamily.SQL).size());
-        assertEquals(1,
-            registry.supporting(ConnectorCapability.DISCOVERY).size());
-        assertEquals(1, registry.byFamilyAndCapability(
-            ConnectorFamily.SQL,
-            ConnectorCapability.BOUNDED_READ).size());
+        assertTrue(registry.byFamily(ConnectorFamily.SQL).size() >= 1);
+        assertTrue(registry.supporting(ConnectorCapability.DISCOVERY).size() >= 1);
+        assertTrue(registry.byFamilyAndCapability(
+            ConnectorFamily.SQL, ConnectorCapability.BOUNDED_READ).size() >= 1);
+        ConnectorRegistration postgres =
+            registry.findById("postgresql").orElseThrow();
+        assertEquals(ConnectorFamily.SQL, postgres.metadata().family());
+        assertTrue(postgres.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_READ));
+        assertTrue(postgres.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_WRITE));
         assertTrue(registry.supporting(ConnectorCapability.INDEXES).isEmpty());
         assertTrue(registry.byFamilyAndCapability(
             ConnectorFamily.DOCUMENT,

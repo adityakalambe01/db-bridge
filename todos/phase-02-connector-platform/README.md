@@ -3,9 +3,12 @@
 **Status:** In progress.
 
 The connector metadata/capability SDK, `ServiceLoader` registry, and reusable
-provider contract test kit are implemented. Core database providers have not
-yet adopted the test kit; provider-specific implementations and real-database
-contract/integration tests remain outstanding.
+provider contract test kit are implemented. The PostgreSQL provider passes its
+contract and edge-case suites against PostgreSQL 15–19. MySQL, SQLite, MongoDB,
+and the remaining MVP providers still need their implementations and
+real-database contract/integration tests. PostgreSQL's 23 provider, streaming,
+configuration, cancellation, and edge-case tests pass on each supported major
+with no skips.
 
 ## 01. What we will do
 
@@ -34,8 +37,9 @@ flowchart LR
 ## 05. Plan to build
 
 1. Implement and contract-test connector SPI and capability registry. The base
-   SDK, registry, and shared test kit are in place; each provider task must use
-   the kit against its supported test database.
+   SDK, registry, and shared test kit are in place; PostgreSQL is verified
+   against versions 15–19, and each remaining provider task must use the kit
+   against its supported test database.
 2. Deliver the SQL and NoSQL MVP connector sets in independent provider tasks.
 3. Expose secure connection test and schema discovery use cases.
 4. Test containers, document limitations, and add real client flows.

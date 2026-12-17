@@ -1,27 +1,32 @@
 # Feature 02 — Core SQL and MongoDB providers
 
-**Status:** Not started  
+**Status:** In progress
 **Phase:** [Phase 02](README.md)  
 **Provider list:** [Coverage catalog](../CONNECTOR-CATALOG.md)
 
 ## Task P02-F02-T01 — PostgreSQL provider
 
+**Status:** Complete
+
 **Implementation**
 
 - Use PostgreSQL JDBC and provider-owned catalog queries for namespaces, tables, columns, keys, indexes, constraints and defaults.
-- Support prepared, bounded reads/writes; use safe identifier quoting; stream large values.
+- Support prepared, bounded reads/writes; use safe identifier quoting; expose `bytea` as a closeable stream and enforce byte limits during consumption.
+- Reject writer records with missing or unmapped fields; validate SSL boolean and mode options explicitly.
 - Preserve native types and vendor metadata even if the target cannot represent them.
 
 **Subtasks**
 
-- [ ] Add runtime dependency and connection config validation.
-- [ ] Implement connection test, discovery, reader, writer, and resource lifecycle.
-- [ ] Declare transaction, paging, DDL, and checkpoint capabilities only when implemented.
+- [x] Add runtime dependency and connection config validation.
+- [x] Implement connection test, discovery, reader, writer, and resource lifecycle.
+- [x] Declare transaction, paging, DDL, and checkpoint capabilities only when implemented.
+- [x] Test stream consumption/byte caps, startup cancellation cleanup, malformed SSL options, and writer field mismatches.
 
 **Test**
 
-- Extend `ConnectorProviderContractTest` with the PostgreSQL Testcontainers fixture and run its connection, discovery, bounded read/write, typed-error, and cleanup checks.
-- Test composite keys, arrays, JSONB, identity columns, numeric precision, timezone, LOBs, reserved names, permissions and interruption using supported PostgreSQL containers.
+- [x] Run connection, discovery, bounded read/write, typed-error, and cleanup contracts with PostgreSQL Testcontainers.
+- [x] Verify composite keys, arrays, JSONB, identity columns, numeric precision, timezone, LOBs, reserved names, permissions and interruption.
+- [x] Pass provider, streaming, config, cancellation, and edge-case suites against PostgreSQL 15, 16, 17, 18, and 19 (23 tests per version; no skips).
 
 ## Task P02-F02-T02 — MySQL and SQLite providers
 

@@ -1,6 +1,6 @@
 # Database connector coverage roadmap
 
-This is the planning source of truth for the recommended SQL and NoSQL connector coverage. **Every listed provider is planned/candidate, not currently supported.** Promote a provider or source-target pair to supported only after its connector, capability profile, documentation, and integration tests pass.
+This is the planning source of truth for the recommended SQL and NoSQL connector coverage. Providers are planned/candidate unless explicitly marked **provider verified**. Provider verification does not imply any source-target migration pair is supported. Promote a provider or source-target pair only after its connector, capability profile, documentation, and integration tests pass.
 
 ## How to read the phases
 
@@ -14,7 +14,7 @@ This is the planning source of truth for the recommended SQL and NoSQL connector
 
 ### SQL Phase 1 — Core database support (MVP)
 
-- PostgreSQL
+- PostgreSQL — provider verified on versions 15–19; migration-pair support not claimed.
 - MySQL
 - Microsoft SQL Server
 - MariaDB
