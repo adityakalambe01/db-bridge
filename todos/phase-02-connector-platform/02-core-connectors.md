@@ -20,6 +20,7 @@
 
 **Test**
 
+- Extend `ConnectorProviderContractTest` with the PostgreSQL Testcontainers fixture and run its connection, discovery, bounded read/write, typed-error, and cleanup checks.
 - Test composite keys, arrays, JSONB, identity columns, numeric precision, timezone, LOBs, reserved names, permissions and interruption using supported PostgreSQL containers.
 
 ## Task P02-F02-T02 — MySQL and SQLite providers
@@ -37,6 +38,7 @@
 
 **Test**
 
+- Add separate shared contract-fixture tests for MySQL and SQLite; do not treat one dialect's passing contract as evidence for the other.
 - MySQL: test collations/Unicode, unsigned values, reserved names, duplicate keys, transactions and permission failures.
 - SQLite: test temporary/in-memory DB, path rejection, dynamic types, locked database, foreign keys, and batch commit behavior.
 
@@ -57,6 +59,7 @@
 
 **Test**
 
+- Extend `ConnectorProviderContractTest` with MongoDB container operations and run connection, discovery, bounded cursor/read/write, typed-error, and cleanup checks.
 - Test heterogeneous documents, missing/null, nested arrays, BSON types, large documents, partial bulk failure, permission and network interruption.
 
 ## Done when

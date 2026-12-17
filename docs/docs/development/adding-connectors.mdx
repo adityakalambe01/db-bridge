@@ -4,6 +4,48 @@ title: Adding connectors
 ---
 # Adding connectors
 
-No connector contract exists yet. A connector implementation should eventually declare capabilities and implement connection testing, schema discovery, bounded reads, bounded writes, and metadata conversion.
+The engine provides connector metadata and capability contracts in
+`com.innodaredevil.dbbridge.engine.connector`.
 
-Before implementing a connector, add it to the Maven module structure, its required driver, integration tests, documentation, and a registry test.
+Register implementations with Java's `ServiceLoader` by adding their fully
+qualified class name to
+`META-INF/services/com.innodaredevil.dbbridge.engine.connector.Connector`.
+Each provider must implement the family interface matching its metadata and
+return an immutable or stable set of implemented capabilities that exactly
+matches its metadata flags. The registry snapshots metadata and capabilities
+at startup, rejects duplicate IDs and invalid provider declarations, and
+supports lookup by ID, family and capability.
+Do not load optional database driver classes during registry discovery; defer
+that check until an operation requiring the driver is invoked.
+
+For provider tests, extend the generic
+`ConnectorProviderContractTest<TDiscovery, TRecord>` fixture in the engine test
+sources. Adapt its connection, discovery, batch reader/writer, failure, and
+resource-release hooks to the provider's real operations. The shared suite
+checks registry consistency, typed failures, record/byte batch limits, and
+cleanup on success, failure, and cancellation. Keep provider-specific
+assertions in that provider's test class; only override shared expectations
+when the database has documented, materially different semantics.
+
+`readBatch` returns an empty list only at end of input. If the next record cannot
+fit the byte limit, fail explicitly instead of treating it as end-of-input.
+`maxBytes` is the provider's estimated serialized payload size. A writer must
+reject an oversized call before partial writes; callers split larger input
+batches. Cancellation releases provider resources promptly, and `close` remains
+safe afterward.
+
+Every provider must:
+
+- declare a stable provider id, display name, family, driver requirements and provider version;
+- publish only capabilities it implements;
+- declare secret fields in its configuration schema and store credentials as secret references;
+- implement bounded `readBatch(BatchLimit)` and writer operations, resource
+  closure, and cancellation where capabilities are enabled;
+- use typed, redacted errors and never include connection URIs or record values in logs.
+
+Family interfaces exist for SQL, document, key-value, wide-column, graph, search,
+time-series and vector providers. Provider-specific operations are added behind
+these interfaces rather than through database-specific branching in orchestration.
+
+Before implementing a connector, add it to the Maven module structure, its required
+driver, integration tests, documentation, and a contract-test registration.

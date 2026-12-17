@@ -1,6 +1,6 @@
 # Feature 01 — Connector SDK and registry
 
-**Status:** Not started  
+**Status:** In progress
 **Phase:** [Phase 02](README.md)
 
 ## Feature goal
@@ -18,15 +18,15 @@ Allow new providers to register independently and report only capabilities they 
 
 **Subtasks**
 
-- [ ] Define config types with secret references rather than serialized password fields.
-- [ ] Define reader/writer lifecycle, cancellation, timeout, resource closure, and batch boundaries.
-- [ ] Define provider identity/version compatibility metadata.
+- [x] Define config types with secret references rather than serialized password fields.
+- [x] Define reader/writer lifecycle, cancellation, timeout, resource closure, and batch boundaries.
+- [x] Define provider identity/version compatibility metadata.
 
 **Test**
 
-- Contract tests verify resource close on success/failure/cancel and typed error classification.
-- Reject contradictory capability declarations.
-- Serialization tests ensure secrets never appear in JSON, logs, or exception messages.
+- [x] Contract tests verify resource close on success/failure/cancel and typed error classification.
+- [x] Reject contradictory capability declarations.
+- [x] Serialization tests ensure secrets never appear in JSON, logs, or exception messages.
 
 ## Task P02-F01-T02 — Discover providers without orchestration changes
 
@@ -39,22 +39,22 @@ Allow new providers to register independently and report only capabilities they 
 
 **Subtasks**
 
-- [ ] Add registry implementation and failure messages.
-- [ ] Add a test provider loaded through the same mechanism as production.
-- [ ] Add provider version and optional-driver packaging policy.
+- [x] Add registry implementation and failure messages.
+- [x] Add a test provider loaded through the same mechanism as production.
+- [x] Add provider version and optional-driver packaging policy.
 
 **Test**
 
-- Test successful discovery, duplicate IDs, missing provider, unsupported operation, and absent optional driver.
-- Add an architecture test that a test connector can register without edits to orchestration code.
+- [x] Test successful discovery, duplicate IDs, missing provider, unsupported operation, and absent optional driver.
+- [x] Add an architecture test that a test connector can register without edits to orchestration code.
 
 ## Task P02-F01-T03 — Create provider contract kit
 
 **Subtasks**
 
-- [ ] Provide reusable test fixtures for connection test, discovery, bounded read/write, errors and cleanup.
-- [ ] Allow provider-specific overrides only where semantics genuinely differ.
-- [ ] Publish a connector development guide in `docs/`.
+- [x] Provide reusable test fixtures for connection test, discovery, bounded read/write, errors and cleanup.
+- [x] Allow provider-specific overrides only where semantics genuinely differ.
+- [x] Publish a connector development guide in `docs/`.
 
 **Done when**
 

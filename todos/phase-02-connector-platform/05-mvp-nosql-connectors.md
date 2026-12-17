@@ -68,7 +68,7 @@ MongoDB has its own provider tasks in [02-core-connectors.md](02-core-connectors
 
 ## Task P02-F05-T06 — Contract, security and support evidence
 
-- [ ] Run provider contract tests for close, cancellation, bounded memory, error classification and capability honesty.
+- [ ] Extend `ConnectorProviderContractTest` for every NoSQL provider and run close, cancellation, bounded-memory, typed-error and capability-honesty checks against its supported test service.
 - [ ] Document service/container versions, local setup, network and credentials.
 - [ ] Add each provider to UI/CLI registry only after tests pass.
 - [ ] Leave all source-target migration pairs disabled until direction-specific integration tests pass.

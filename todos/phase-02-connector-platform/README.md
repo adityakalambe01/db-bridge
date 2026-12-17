@@ -1,6 +1,11 @@
 # Phase 02 — Connector SDK and core database connectivity
 
-**Status:** Not started. This parent README links implementation details split by feature.
+**Status:** In progress.
+
+The connector metadata/capability SDK, `ServiceLoader` registry, and reusable
+provider contract test kit are implemented. Core database providers have not
+yet adopted the test kit; provider-specific implementations and real-database
+contract/integration tests remain outstanding.
 
 ## 01. What we will do
 
@@ -28,7 +33,9 @@ flowchart LR
 
 ## 05. Plan to build
 
-1. Implement and contract-test connector SPI and capability registry.
+1. Implement and contract-test connector SPI and capability registry. The base
+   SDK, registry, and shared test kit are in place; each provider task must use
+   the kit against its supported test database.
 2. Deliver the SQL and NoSQL MVP connector sets in independent provider tasks.
 3. Expose secure connection test and schema discovery use cases.
 4. Test containers, document limitations, and add real client flows.

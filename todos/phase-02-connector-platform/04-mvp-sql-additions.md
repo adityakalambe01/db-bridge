@@ -22,6 +22,7 @@
 
 **Test**
 
+- Extend `ConnectorProviderContractTest` with SQL Server container operations and run connection, discovery, bounded read/write, typed-error, and cleanup checks.
 - Container/vendor-backed discovery and read/write with identity, computed values, `uniqueidentifier`, decimal/date/time types, reserved names, composite keys, permissions, TLS and interrupted reads.
 - Test that unsupported provider-specific types return structured warnings/errors.
 
@@ -41,6 +42,7 @@
 
 **Test**
 
+- Extend `ConnectorProviderContractTest` with MariaDB container operations; do not assume the MySQL contract run covers MariaDB semantics.
 - Test MariaDB server versions, type metadata, generated columns, collations/Unicode, SQL mode, transactions, duplicate policy, TLS and permissions.
 - Differential test overlapping MySQL behavior without assuming full equivalence.
 
