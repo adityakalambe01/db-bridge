@@ -7,8 +7,13 @@ provider contract test kit are implemented. PostgreSQL passes its contract and
 edge-case suites against versions 15–19; SQLite passes its contract and
 provider-specific dynamic typing, locking, and foreign-key tests; MySQL passes
 its shared contract and MySQL 8.4 metadata, unsigned-value, and permission
-tests. MongoDB and the remaining MVP providers still need implementation and
-real-database contract/integration tests. PostgreSQL's 23 provider, streaming,
+tests. MongoDB is implemented and passes its MongoDB 6.0, 7.0 and 8.0
+Testcontainers contracts, including authentication, TLS, authorization,
+network-failure, partial bulk-write, and 15 MiB BSON coverage. MongoDB field
+profiling explicitly covers top-level fields; nested document values remain
+preserved but are not recursively profiled. The remaining MVP providers still
+need implementation and real-database contract/integration tests. PostgreSQL's
+23 provider, streaming,
 configuration, cancellation, and edge-case tests pass on each supported major
 with no skips.
 

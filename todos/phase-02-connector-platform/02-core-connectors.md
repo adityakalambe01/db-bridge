@@ -68,17 +68,22 @@ MySQL provider progress:
 - Represent BSON values, nested documents, arrays, ObjectId, Decimal128, binary, explicit null, and missing fields distinctly.
 - Make field profiling sample/full-scan configurable and report scan completeness; samples cannot be represented as exhaustive schema.
 - Implement bounded bulk writes with per-document failure reporting.
+- Support only acknowledged and majority write concerns so write failures remain observable; report top-level profiling scope explicitly.
+- TLS uses the configured CA file for server verification; mutual TLS client certificates are not currently supported.
 
 **Subtasks**
 
-- [ ] Validate auth/TLS and timeouts.
-- [ ] Define collection and index metadata mapping.
-- [ ] Add cursor cancellation/closure and write concern policy.
+- [x] Validate auth/TLS and timeouts.
+- [x] Define collection and index metadata mapping.
+- [x] Add cursor cancellation/closure and write concern policy.
 
 **Test**
 
 - Extend `ConnectorProviderContractTest` with MongoDB container operations and run connection, discovery, bounded cursor/read/write, typed-error, and cleanup checks.
-- Test heterogeneous documents, missing/null, nested arrays, BSON types, large documents, partial bulk failure, permission and network interruption.
+- [x] Test heterogeneous documents, missing/null, nested arrays, BSON types, large BSON limit, partial bulk failure, permission and network interruption.
+- [x] Run compatibility contracts against MongoDB 6.0, 7.0 and 8.0 container lines.
+- Field profiling currently describes top-level BSON fields only; nested documents and arrays remain intact in values but are not recursively profiled.
+- CI integration coverage includes authenticated read-only authorization failures, TLS with a generated trusted certificate, network interruption, partial unordered bulk failure, a 15 MiB BSON round-trip, and explicit rejection above MongoDB's 16 MiB BSON document limit.
 
 ## Done when
 
