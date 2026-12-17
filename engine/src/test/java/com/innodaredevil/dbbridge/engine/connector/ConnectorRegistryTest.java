@@ -37,9 +37,18 @@ class ConnectorRegistryTest {
         assertTrue(mysql.implementedCapabilities()
             .contains(ConnectorCapability.BOUNDED_WRITE));
         assertTrue(registry.supporting(ConnectorCapability.INDEXES).isEmpty());
+        ConnectorRegistration mongo =
+            registry.findById("mongodb").orElseThrow();
+        assertEquals(ConnectorFamily.DOCUMENT, mongo.metadata().family());
+        assertTrue(mongo.implementedCapabilities()
+            .contains(ConnectorCapability.DISCOVERY));
+        assertTrue(mongo.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_READ));
+        assertTrue(mongo.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_WRITE));
         assertTrue(registry.byFamilyAndCapability(
             ConnectorFamily.DOCUMENT,
-            ConnectorCapability.DISCOVERY).isEmpty());
+            ConnectorCapability.DISCOVERY).contains(mongo));
         assertFalse(registry.findById("missing-provider").isPresent());
     }
 
