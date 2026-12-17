@@ -20,9 +20,9 @@ def should_check(path):
         return False
     if path.suffix not in EXTENSIONS:
         return False
-    if path.name.endswith(".lock") or path.name in {"package-lock.json"}:
-        return False
-    if path.name.endswith(".config.js"):
+    if path.name.endswith(".lock") or path.name in {
+        "package-lock.json", "npm-shrinkwrap.json", "pnpm-lock.yaml"
+    }:
         return False
     return True
 

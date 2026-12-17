@@ -21,7 +21,14 @@ class SourceSizeTest(unittest.TestCase):
     def test_checks_sql_properties_and_excludes_generated_files(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            for name in ("migration.sql", "application.properties"):
+            for name in (
+                "migration.sql",
+                "application.properties",
+                "connector.config.js",
+            ):
+                path = root / name
+                path.write_text("x\n" * 251)
+            for name in ("pnpm-lock.yaml", "npm-shrinkwrap.json", "yarn.lock"):
                 path = root / name
                 path.write_text("x\n" * 251)
             generated = root / "target" / "Generated.java"
@@ -31,6 +38,10 @@ class SourceSizeTest(unittest.TestCase):
             offending = {path.name for path, _ in violations}
             self.assertIn("migration.sql", offending)
             self.assertIn("application.properties", offending)
+            self.assertIn("connector.config.js", offending)
+            self.assertNotIn("pnpm-lock.yaml", offending)
+            self.assertNotIn("npm-shrinkwrap.json", offending)
+            self.assertNotIn("yarn.lock", offending)
             self.assertNotIn("Generated.java", offending)
 
 
