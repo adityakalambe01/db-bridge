@@ -2,7 +2,7 @@
 
 **Connect. Transform. Migrate. Validate.**
 
-InnoDareDevil DB Bridge is an open-source, self-hostable database migration platform under Apache License 2.0. The repository is being built as a monorepo for SQL and NoSQL migration workflows, but migration connectors and migration execution are not implemented yet.
+InnoDareDevil DB Bridge is an open-source, self-hostable database migration platform under Apache License 2.0. The repository is being built as a monorepo for SQL and NoSQL migration workflows. PostgreSQL, MySQL, and SQLite engine providers support connection testing, discovery, and bounded data operations; migration orchestration and source-to-target pairs are not implemented yet.
 
 ## Project status
 
@@ -16,11 +16,11 @@ Foundation implemented:
 - Health and system-status endpoints
 - Docusaurus documentation application
 
-Not implemented:
+Not yet implemented:
 
-- Database connectors
+- Most database connectors (PostgreSQL, MySQL, and SQLite are currently implemented)
 - Migration engine
-- Schema discovery
+- Product-level connection and schema discovery APIs
 - Migration configuration or execution
 - Validation and reports
 - Picocli CLI
@@ -52,13 +52,13 @@ flowchart LR
 
 ## Supported databases
 
-No migration connector is currently implemented. The [phased connector roadmap](docs/docs/databases/connector-roadmap.mdx) and [connector coverage catalog](todos/CONNECTOR-CATALOG.md) list planned relational, warehouse, document, key-value, wide-column, graph, search, time-series, and vector systems. Candidates are not supported until implementation and pair tests pass.
+The [phased connector roadmap](docs/docs/databases/connector-roadmap.mdx) and [connector coverage catalog](todos/CONNECTOR-CATALOG.md) list relational, warehouse, document, key-value, wide-column, graph, search, time-series, and vector systems. PostgreSQL and SQLite providers are implemented for connection testing, discovery, and bounded reads/writes; no source-target migration pair is supported yet.
 
 | Database | Current status |
 |---|---|
-| PostgreSQL | Used for internal metadata; migration source/target connector not implemented |
-| MySQL | Planned |
-| SQLite | Planned |
+| PostgreSQL | Engine provider implemented; migration pairs unsupported (also used for internal metadata) |
+| MySQL | Engine provider implemented; migration pairs unsupported |
+| SQLite | Engine provider implemented; migration pairs unsupported |
 | MongoDB | Planned |
 | MariaDB | Planned |
 | SQL Server | Planned |

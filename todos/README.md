@@ -29,7 +29,7 @@ The root `.env.example` is exclusively for the Docker Compose deployment (intern
 | Status | Phase | Focus |
 |---|---|---|
 | [x] | [Phase 01 — Platform foundation and secure architecture](phase-01-foundation/README.md) | Buildable modules, boundaries, short-file rule, security baseline, Electron scaffold |
-| [~] | [Phase 02 — Connector SDK and core database connectivity](phase-02-connector-platform/README.md) | SDK and registry implemented; PostgreSQL provider verified on 15–19 with a closeable bytea stream API; other MVP providers and API work remain |
+| [~] | [Phase 02 — Connector SDK and core database connectivity](phase-02-connector-platform/README.md) | SDK and registry implemented; PostgreSQL verified on 15–19; SQLite and MySQL providers contract-verified; remaining MVP providers and API work remain |
 | [ ] | [Phase 03 — Canonical engine and SQL-to-SQL](phase-03-sql-to-sql/README.md) | Relational schema conversion, bounded reads/writes, SQL pair migration |
 | [ ] | [Phase 04 — SQL-to-NoSQL](phase-04-sql-to-nosql/README.md) | Table-to-document/key mapping, relationship and embedding policies |
 | [ ] | [Phase 05 — NoSQL-to-SQL](phase-05-nosql-to-sql/README.md) | Heterogeneous discovery, inference, normalization, loss-aware loading |

@@ -15,10 +15,10 @@ This is the planning source of truth for the recommended SQL and NoSQL connector
 ### SQL Phase 1 — Core database support (MVP)
 
 - PostgreSQL — provider verified on versions 15–19; migration-pair support not claimed.
-- MySQL
+- MySQL — provider verified for connection testing, discovery, bounded reads/writes, Unicode, duplicate-key handling, unsigned values, authorization errors, and MySQL-specific type metadata; migration-pair support not claimed.
 - Microsoft SQL Server
 - MariaDB
-- SQLite
+- SQLite — provider verified for connection testing, discovery, bounded reads/writes, dynamic values, foreign keys and busy errors; migration-pair support not claimed.
 
 ### SQL Phase 2 — Enterprise and distributed SQL
 

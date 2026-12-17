@@ -29,6 +29,7 @@
 - [x] Pass provider, streaming, config, cancellation, and edge-case suites against PostgreSQL 15, 16, 17, 18, and 19 (23 tests per version; no skips).
 
 ## Task P02-F02-T02 — MySQL and SQLite providers
+**Status:** MySQL and SQLite provider contracts and edge cases verified; other Phase 02 providers remain open
 
 **Implementation**
 
@@ -36,15 +37,27 @@
 - SQLite: use SQLite JDBC; validate file access mode/path, dynamic typing, rowid identity, foreign-key pragma and busy retry behavior.
 
 **Subtasks**
+- [x] Add MySQL and SQLite drivers and connection lifecycle.
+- [x] Implement discovery, bounded reader/writer and explicit capabilities.
+- [x] Keep dialect identifiers and value parameterization separate.
 
-- [ ] Add drivers and connection lifecycle.
-- [ ] Implement discovery, bounded reader/writer and explicit capabilities.
-- [ ] Keep dialect identifiers and value parameterization separate.
+SQLite provider progress:
+- [x] Add SQLite JDBC and validated file/in-memory configuration.
+- [x] Implement discovery, bounded reader/writer, busy timeout and explicit capabilities.
+- [x] Add shared provider contract and dynamic-value read tests.
+- [x] Test in-memory connections, foreign-key pragma enforcement, locked-database retry errors, and batch commit behavior.
+- [x] Verify SQLite provider contract and edge-case tests.
+
+MySQL provider progress:
+- [x] Add MySQL Connector/J and validated host, port, database, secret, and TLS-mode settings.
+- [x] Implement catalog/type discovery, bounded cursor reads, transactional parameterized writes, and explicit capabilities.
+- [x] Preserve unsigned, generated-column, collation, native-type, and SQL-mode behavior metadata without coercion.
+- [x] Verify MySQL contract, Unicode/reserved identifier writes, duplicate-key errors, maximum unsigned values, permission classification, and MySQL 8.4 metadata through Testcontainers.
 
 **Test**
 
-- Add separate shared contract-fixture tests for MySQL and SQLite; do not treat one dialect's passing contract as evidence for the other.
-- MySQL: test collations/Unicode, unsigned values, reserved names, duplicate keys, transactions and permission failures.
+- [x] Add separate shared contract-fixture tests for MySQL and SQLite; do not treat one dialect's passing contract as evidence for the other.
+- [x] MySQL: test collations/Unicode, unsigned values, reserved names, duplicate keys, transactions and permission failures.
 - SQLite: test temporary/in-memory DB, path rejection, dynamic types, locked database, foreign keys, and batch commit behavior.
 
 ## Task P02-F02-T03 — MongoDB provider

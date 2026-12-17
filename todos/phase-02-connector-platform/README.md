@@ -3,9 +3,11 @@
 **Status:** In progress.
 
 The connector metadata/capability SDK, `ServiceLoader` registry, and reusable
-provider contract test kit are implemented. The PostgreSQL provider passes its
-contract and edge-case suites against PostgreSQL 15–19. MySQL, SQLite, MongoDB,
-and the remaining MVP providers still need their implementations and
+provider contract test kit are implemented. PostgreSQL passes its contract and
+edge-case suites against versions 15–19; SQLite passes its contract and
+provider-specific dynamic typing, locking, and foreign-key tests; MySQL passes
+its shared contract and MySQL 8.4 metadata, unsigned-value, and permission
+tests. MongoDB and the remaining MVP providers still need implementation and
 real-database contract/integration tests. PostgreSQL's 23 provider, streaming,
 configuration, cancellation, and edge-case tests pass on each supported major
 with no skips.
