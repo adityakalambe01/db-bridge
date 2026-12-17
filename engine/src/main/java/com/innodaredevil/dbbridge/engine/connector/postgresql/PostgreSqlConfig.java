@@ -63,7 +63,10 @@ final class PostgreSqlConfig {
             Long.toString(Math.max(1, config.timeout().toMillis() / 1000)));
         properties.setProperty("socketTimeout",
             Long.toString(Math.max(1, config.timeout().toSeconds())));
-        String url = "jdbc:postgresql://" + host + ":" + port + "/" + database;
+        String jdbcHost = host.contains(":") && !host.startsWith("[")
+            ? "[" + host + "]"
+            : host;
+        String url = "jdbc:postgresql://" + jdbcHost + ":" + port + "/" + database;
         return new ConnectionSettings(url, properties, username, config.timeout());
     }
 

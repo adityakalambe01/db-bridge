@@ -2,7 +2,13 @@ export const ipcChannels = [
   "api:get-status",
   "account:status",
   "account:change",
-  "account:sessions"
+  "account:sessions",
+  "connections:list",
+  "connections:create",
+  "connections:test",
+  "connections:discover",
+  "connections:update",
+  "connections:delete"
 ] as const;
 
 export interface DesktopApi {
@@ -14,6 +20,33 @@ export interface DesktopApi {
     request: { username?: string; newPassword?: string; confirmation?: string }
   ) => Promise<unknown>;
   endSessions: (username: string, password: string) => Promise<unknown>;
+  listConnections: (username: string, password: string) => Promise<unknown>;
+  createConnection: (
+    username: string,
+    password: string,
+    request: Record<string, unknown>
+  ) => Promise<unknown>;
+  testConnection: (
+    username: string,
+    password: string,
+    id: string
+  ) => Promise<unknown>;
+  discoverSchema: (
+    username: string,
+    password: string,
+    id: string
+  ) => Promise<unknown>;
+  updateConnection: (
+    username: string,
+    password: string,
+    id: string,
+    request: Record<string, unknown>
+  ) => Promise<unknown>;
+  deleteConnection: (
+    username: string,
+    password: string,
+    id: string
+  ) => Promise<unknown>;
 }
 
 type Invoke = (channel: string, ...args: unknown[]) => Promise<unknown>;
@@ -51,6 +84,36 @@ export function createDesktopApi(invoke: Invoke): DesktopApi {
     endSessions: (username, password) => {
       requireCredentials(username, password);
       return invoke("account:sessions", { username, password });
+    },
+    listConnections: (username, password) => {
+      requireCredentials(username, password);
+      return invoke("connections:list", { username, password });
+    },
+    createConnection: (username, password, request) => {
+      requireCredentials(username, password);
+      if (!request || typeof request !== "object" || Array.isArray(request)) {
+        throw new Error("Connection configuration must be an object");
+      }
+      return invoke("connections:create", { username, password, request });
+    },
+    testConnection: (username, password, id) => {
+      requireCredentials(username, password);
+      return invoke("connections:test", { username, password, id });
+    },
+    discoverSchema: (username, password, id) => {
+      requireCredentials(username, password);
+      return invoke("connections:discover", { username, password, id });
+    },
+    updateConnection: (username, password, id, request) => {
+      requireCredentials(username, password);
+      if (!request || typeof request !== "object" || Array.isArray(request)) {
+        throw new Error("Connection configuration must be an object");
+      }
+      return invoke("connections:update", { username, password, id, request });
+    },
+    deleteConnection: (username, password, id) => {
+      requireCredentials(username, password);
+      return invoke("connections:delete", { username, password, id });
     }
   };
   return Object.freeze(api);
