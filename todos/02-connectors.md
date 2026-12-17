@@ -1,6 +1,10 @@
 # Database connector implementation
 
-Each connector task depends on `BASE-02`, `BASE-03`, and `BASE-04`. Build a shared reusable connector contract test suite first. A successful socket connection alone is not a completed connector.
+Each connector task depends on `BASE-02`, `BASE-03`, and `BASE-04`. The shared
+reusable connector contract test suite is implemented in the engine test
+sources; each provider task must extend and run it against that provider's
+supported test database. A successful socket connection alone is not a
+completed connector.
 
 ## Common per-connector implementation checklist
 
