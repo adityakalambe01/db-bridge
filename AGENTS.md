@@ -5,7 +5,7 @@ These rules apply to all new and modified code in this repository. More-specific
 ## Code size and modularity
 
 - Keep every hand-written source code file at **250 lines or fewer**. Count blank lines and comments. If a file approaches the limit, split it by responsibility before adding more code.
-- The limit applies to Java, TypeScript/JavaScript, CSS, shell scripts, tests, and source-like configuration. It does not apply to generated output, lockfiles, vendored code, or prose documentation.
+- The limit applies to Java, TypeScript/JavaScript, CSS, shell scripts, tests, and source-like configuration. It does not apply to generated output, lockfiles, vendored code, CI/CD workflow/configuration files (for example `.github/workflows/*.yml`), or prose documentation.
 - Prefer cohesive, small types/modules over one large service or component. Avoid splitting files into meaningless fragments merely to meet the limit.
 - Add a test file alongside the behavior it verifies; test files are subject to the same 250-line limit.
 - Do not check in generated build output, credentials, real customer data, or local environment files.
