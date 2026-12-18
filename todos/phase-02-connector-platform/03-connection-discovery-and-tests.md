@@ -1,6 +1,6 @@
 # Feature 03 — Connection management and schema discovery
 
-**Status:** Not started  
+**Status:** In progress
 **Phase:** [Phase 02](README.md)
 
 ## Task P02-F03-T01 — Secure connection configuration and persistence
@@ -19,15 +19,16 @@
 
 **Subtasks**
 
-- [ ] Add URI parsing that handles escaped credentials, options, IPv6 hosts and provider-specific query parameters; never persist/display a raw secret-bearing URI.
-- [ ] Add structured host/port/database/user/password/TLS/auth/session-mode forms with provider-specific validation.
-- [ ] Add clear source/target profile selection and connection test from Web and Desktop; show which side failed without exposing secret values.
-- [ ] Add Compose-network documentation (`host.docker.internal` or a Docker network alias where required); container `localhost` is not automatically the user's host database.
-- [ ] Add validation and redaction at DTO, service and logging boundaries.
-- [ ] Add CRUD/test connection use cases with ownership checks.
-- [ ] Document least-privilege source read and target write accounts.
-- [ ] Keep `.env.example` limited to Docker/internal metadata configuration. Never put customer source/target hostnames or credentials in the project `.env`.
-- [ ] Use internal Docker PostgreSQL only for DB Bridge metadata; customer source and target are two distinct, user-selected connections tested and accessed by connector providers.
+- [x] Add URI parsing that handles escaped credentials, options, IPv6 hosts and provider-specific query parameters; never persist/display a raw secret-bearing URI.
+- [x] Add structured host/port/database/user/password/TLS/auth/session-mode forms with provider-specific validation.
+- [x] Add clear source/target profile selection and connection test from Web and Desktop; show which side failed without exposing secret values.
+- [x] Add Compose-network documentation (`host.docker.internal` or a Docker network alias where required); container `localhost` is not automatically the user's host database.
+- [x] Add validation and redaction at DTO, service and logging boundaries.
+- [x] Add runtime DNS resolution, destination allowlist, and private-address/ReDoS-safe blocking for remote connectors.
+- [x] Add CRUD/test connection use cases with ownership checks.
+- [x] Document least-privilege source read and target write accounts.
+- [x] Keep `.env.example` limited to Docker/internal metadata configuration. Never put customer source/target hostnames or credentials in the project `.env`.
+- [x] Use internal Docker PostgreSQL only for DB Bridge metadata; customer source and target are two distinct, user-selected connections tested and accessed by connector providers.
 
 **Test**
 
@@ -49,9 +50,9 @@
 
 **Subtasks**
 
-- [ ] Add connection test and discover-schema endpoints with validation and OpenAPI.
-- [ ] Add pagination/limits for large metadata responses.
-- [ ] Add typed error responses for timeout, insufficient privileges, and unsupported operation.
+- [x] Add connection test and discover-schema endpoints with validation and OpenAPI.
+- [x] Add pagination/limits for large metadata responses.
+- [x] Add typed error responses for timeout, insufficient privileges, and unsupported operation.
 
 **Test**
 
@@ -62,10 +63,10 @@
 
 **Subtasks**
 
-- [ ] Web: add/edit/test connection and browse live discovered schema.
-- [ ] CLI: `connectors list`, `connection test`, and `schema inspect`.
-- [ ] Desktop: expose same functionality through API; validate preload messages.
-- [ ] Do not render connector statuses or schemas from hard-coded fixtures outside tests.
+- [x] Web: add/edit/test connection and browse live discovered schema.
+- [x] CLI: `connectors list`, `connection test`, and `schema inspect`.
+- [x] Desktop: expose same functionality through API; validate preload messages.
+- [x] Do not render connector statuses or schemas from hard-coded fixtures outside tests.
 
 **Test**
 

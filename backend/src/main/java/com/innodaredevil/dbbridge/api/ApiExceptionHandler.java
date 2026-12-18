@@ -1,5 +1,6 @@
 package com.innodaredevil.dbbridge.api;
 
+import com.innodaredevil.dbbridge.engine.connector.ConnectorException;
 import jakarta.servlet.http.HttpServletRequest;
 import java.time.Instant;
 import org.springframework.http.HttpStatus;
@@ -36,6 +37,22 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(new ApiError(
             "INVALID_CONFIGURATION",
             exception.getMessage(),
+            Instant.now(),
+            request.getRequestURI()
+        ));
+    }
+
+    @ExceptionHandler(ConnectorException.class)
+    public ResponseEntity<ApiError> connector(
+        ConnectorException exception,
+        HttpServletRequest request
+    ) {
+        HttpStatus status = exception.category() == ConnectorException.ErrorCategory.AUTHENTICATION
+            ? HttpStatus.UNAUTHORIZED
+            : HttpStatus.BAD_GATEWAY;
+        return ResponseEntity.status(status).body(new ApiError(
+            exception.category().name(),
+            ConnectionErrorMessages.safeDetail(exception),
             Instant.now(),
             request.getRequestURI()
         ));

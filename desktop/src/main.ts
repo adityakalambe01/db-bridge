@@ -90,6 +90,23 @@ ipcMain.handle("account:change", (event, payload) =>
 ipcMain.handle("account:sessions", (event, payload) =>
   accountRequest(event, "/api/v1/account/sessions", "DELETE", payload));
 
+ipcMain.handle("connections:list", (event, payload) =>
+  connectionRequest(event, "/api/v1/connections", "GET", payload));
+ipcMain.handle("connections:create", (event, payload) =>
+  connectionRequest(event, "/api/v1/connections", "POST", payload));
+ipcMain.handle("connections:test", (event, payload) =>
+  connectionRequest(event,
+    `/api/v1/connections/${validateId(payload?.id)}/test`, "POST", payload));
+ipcMain.handle("connections:discover", (event, payload) =>
+  connectionRequest(event,
+    `/api/v1/connections/${validateId(payload?.id)}/discover`, "POST", payload));
+ipcMain.handle("connections:update", (event, payload) =>
+  connectionRequest(event,
+    `/api/v1/connections/${validateId(payload?.id)}`, "PUT", payload));
+ipcMain.handle("connections:delete", (event, payload) =>
+  connectionRequest(event,
+    `/api/v1/connections/${validateId(payload?.id)}`, "DELETE", payload));
+
 function validatePayload(
   value: unknown,
   requiresChange: boolean
@@ -133,6 +150,43 @@ function validatePayload(
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+async function connectionRequest(
+  event: IpcMainInvokeEvent,
+  path: string,
+  method: string,
+  payload: unknown
+): Promise<unknown> {
+  authorizeSender(event);
+  if (!isRecord(payload)
+    || typeof payload.username !== "string"
+    || typeof payload.password !== "string") {
+    throw new Error("Invalid connection request");
+  }
+  const url = validateHttpUrl(`${apiBaseUrl}${path}`);
+  if (!url) throw new Error("Invalid API base URL");
+  const hasBody = (method === "POST" || method === "PUT")
+    && "request" in payload;
+  const response = await fetch(url, {
+    method,
+    headers: {
+      Authorization: basicAuthorization(payload.username, payload.password),
+      ...(hasBody ? { "Content-Type": "application/json" } : {})
+    },
+    body: hasBody ? JSON.stringify(payload.request) : undefined
+  });
+  if (!response.ok) throw new Error(`API returned ${response.status}`);
+  if (method === "DELETE") return null;
+  return response.json();
+}
+
+function validateId(id: unknown): string {
+  if (typeof id !== "string"
+    || !/^[0-9a-f-]{36}$/i.test(id)) {
+    throw new Error("Invalid connection profile id");
+  }
+  return id;
 }
 
 app.whenReady().then(createWindow);

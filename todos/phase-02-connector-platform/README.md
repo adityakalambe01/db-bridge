@@ -57,7 +57,7 @@ flowchart LR
 |---|---|
 | Connector contracts, registry, truthful capability model | [01-connector-sdk.md](01-connector-sdk.md) |
 | PostgreSQL, MySQL, SQLite and MongoDB providers | [02-core-connectors.md](02-core-connectors.md) |
-| Connection/schema API, integration test and security | [03-connection-discovery-and-tests.md](03-connection-discovery-and-tests.md) |
+| Connection/schema API, integration test and security — **In progress** | [03-connection-discovery-and-tests.md](03-connection-discovery-and-tests.md) |
 | SQL MVP additions: Microsoft SQL Server and MariaDB | [04-mvp-sql-additions.md](04-mvp-sql-additions.md) |
 | NoSQL MVP: Redis, Cassandra, CouchDB, DynamoDB and Couchbase | [05-mvp-nosql-connectors.md](05-mvp-nosql-connectors.md) |
 
