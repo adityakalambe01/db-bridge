@@ -1,6 +1,6 @@
 # Feature 02 — Core SQL and MongoDB providers
 
-**Status:** In progress
+**Status:** Complete
 **Phase:** [Phase 02](README.md)  
 **Provider list:** [Coverage catalog](../CONNECTOR-CATALOG.md)
 
@@ -79,7 +79,7 @@ MySQL provider progress:
 
 **Test**
 
-- Extend `ConnectorProviderContractTest` with MongoDB container operations and run connection, discovery, bounded cursor/read/write, typed-error, and cleanup checks.
+- [x] Extend `ConnectorProviderContractTest` with MongoDB container operations and run connection, discovery, bounded cursor/read/write, typed-error, and cleanup checks.
 - [x] Test heterogeneous documents, missing/null, nested arrays, BSON types, large BSON limit, partial bulk failure, permission and network interruption.
 - [x] Run compatibility contracts against MongoDB 6.0, 7.0 and 8.0 container lines.
 - Field profiling currently describes top-level BSON fields only; nested documents and arrays remain intact in values but are not recursively profiled.

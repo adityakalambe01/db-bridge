@@ -1,6 +1,6 @@
 # Feature 03 — Connection management and schema discovery
 
-**Status:** In progress
+**Status:** Complete
 **Phase:** [Phase 02](README.md)
 
 ## Task P02-F03-T01 — Secure connection configuration and persistence
@@ -38,6 +38,11 @@
 - Verify source and target may point at two different database services and are tested independently.
 - Verify Compose's `POSTGRES_*` config is used only for the DB Bridge metadata store and never silently reused as the migration source/target.
 
+**Verified progress**
+
+- [x] Connection API integration covers structured and URI SQLite profiles, CRUD/test, two independent endpoints, bounded discovery, persisted snapshots, authentication, and rejected sensitive options.
+- [x] API integration tests exercise PostgreSQL with a read-only account, MySQL, and MongoDB; raw passwords are not returned in profile or discovery responses.
+
 ## Task P02-F03-T02 — Schema discovery use case/API
 
 **Implementation**
@@ -59,6 +64,11 @@
 - API integration tests against each core provider, including a least-privilege account.
 - Test partial discovery, large schema limits, auth, errors, and DTO compatibility.
 
+**Verified progress**
+
+- [x] Live API discovery is covered for SQLite, PostgreSQL, MySQL, and MongoDB; PostgreSQL uses a read-only account.
+- [x] The API test verifies a result limit and the MongoDB nested-field profiling warning; discovery snapshots are retrievable.
+
 ## Task P02-F03-T03 — Real client discovery flows
 
 **Subtasks**
@@ -71,3 +81,9 @@
 **Test**
 
 - Playwright and CLI integration tests connect to test databases, inspect expected schema, and assert secrets remain masked.
+
+**Verified progress**
+
+- [x] CLI integration tests connect to a temporary SQLite database, inspect its live schema, and reject a secret-bearing URI without echoing the secret.
+- [x] Playwright opens the real Next connection page and verifies create, test, and live discovery interactions.
+- [x] Electron preload/security tests verify all connection IPC channels and reject invalid credentials and unsupported payload fields.
