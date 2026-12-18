@@ -42,7 +42,7 @@ public class ConnectionController {
     @GetMapping("/{id}")
     public ConnectionDtos.Response get(
         Principal principal,
-        @PathVariable UUID id
+        @PathVariable("id") UUID id
     ) {
         return service.get(principal, id);
     }
@@ -50,7 +50,7 @@ public class ConnectionController {
     @PutMapping("/{id}")
     public ConnectionDtos.Response update(
         Principal principal,
-        @PathVariable UUID id,
+        @PathVariable("id") UUID id,
         @RequestBody ConnectionDtos.WriteRequest request
     ) {
         return service.update(principal, id, request);
@@ -58,7 +58,7 @@ public class ConnectionController {
 
     @DeleteMapping("/{id}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void delete(Principal principal, @PathVariable UUID id) {
+    public void delete(Principal principal, @PathVariable("id") UUID id) {
         if (!service.delete(principal, id)) {
             throw new ResponseStatusException(
                 HttpStatus.NOT_FOUND, "Connection profile not found");
@@ -68,7 +68,7 @@ public class ConnectionController {
     @PostMapping("/{id}/test")
     public ConnectionDtos.TestResponse test(
         Principal principal,
-        @PathVariable UUID id
+        @PathVariable("id") UUID id
     ) {
         return service.test(principal, id);
     }
@@ -76,8 +76,8 @@ public class ConnectionController {
     @PostMapping("/{id}/discover")
     public ConnectionDtos.DiscoveryResponse discover(
         Principal principal,
-        @PathVariable UUID id,
-        @RequestParam(defaultValue = "100") int limit
+        @PathVariable("id") UUID id,
+        @RequestParam(value = "limit", defaultValue = "100") int limit
     ) {
         return service.discover(principal, id, limit);
     }
@@ -85,7 +85,7 @@ public class ConnectionController {
     @GetMapping("/{id}/snapshots")
     public List<ConnectionDtos.SnapshotResponse> snapshots(
         Principal principal,
-        @PathVariable UUID id
+        @PathVariable("id") UUID id
     ) {
         return service.snapshots(principal, id);
     }

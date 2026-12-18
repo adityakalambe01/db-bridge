@@ -30,9 +30,15 @@ const server = createServer(async (request, response) => {
     const result = JSON.parse(body);
     const expected = [
       "changeAccount",
+      "createConnection",
+      "deleteConnection",
+      "discoverSchema",
       "endSessions",
       "getAccountStatus",
-      "getStatus"
+      "getStatus",
+      "listConnections",
+      "testConnection",
+      "updateConnection"
     ];
     if (!result.bridgeAvailable
       || JSON.stringify(result.methods) !== JSON.stringify(expected)

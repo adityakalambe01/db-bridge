@@ -1,6 +1,6 @@
 # Feature 01 — Connector SDK and registry
 
-**Status:** In progress
+**Status:** Complete
 **Phase:** [Phase 02](README.md)
 
 ## Feature goal
