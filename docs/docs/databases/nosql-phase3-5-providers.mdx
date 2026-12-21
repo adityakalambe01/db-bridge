@@ -1,0 +1,32 @@
+---
+title: NoSQL Phases 3–5 — Graph, Wide-Column & Search
+---
+
+# NoSQL Phases 3–5: Graph, Wide-Column, Search & Analytics
+
+Each product and API surface is tracked independently with explicit model semantics, license metadata, driver versions, and reproducible test environments.
+
+## Phase 3 — Graph Databases (`P08-F02-T01`)
+
+`Phase3GraphSemantics` covers 12 profiles: Neo4j, Amazon Neptune (Gremlin and OpenCypher separately), ArangoDB graph, JanusGraph, OrientDB graph, Dgraph, TigerGraph, Memgraph, NebulaGraph, HugeGraph, and SurrealDB graph.
+
+`GraphTransferValidator` enforces bounded traversal batches, duplicate vertex ID checks, explicit dangling-edge policy (`REJECT`, `QUARANTINE`, `CREATE_STUB_VERTEX`), edge-direction preservation, and multi-edge compatibility.
+
+## Phase 4 — Wide-Column & Distributed (`P08-F02-T02`)
+
+`Phase4WideColumnSemantics` covers Apache HBase, Google Bigtable, Apache Accumulo, ScyllaDB wide-column (separate from Alternator/KV), Apache Kudu, and Apache Ozone (`evaluationOnly=true`).
+
+`WideColumnScanGuard` blocks Apache Ozone as a database connector, forbids unrestricted full scans by default, enforces bounded paging, and requires an explicit visibility policy whenever Accumulo visibility labels are present.
+
+## Phase 5 — Search & Analytics (`P08-F02-T03`)
+
+`Phase5SearchSemantics` covers Elasticsearch, OpenSearch, Apache Solr, Vespa, Meilisearch, Typesense, Manticore Search, and dedicated search/analytics profiles for Apache Druid, Apache Pinot, and ClickHouse.
+
+`SearchIndexPlanValidator` requires explicit mapping/analyzer exports and reindex confirmation, rejects atomic alias cutover on unsupported engines, and warns when unstored fields cannot be reconstructed from the source index.
+
+## API & CLI
+
+- `GET /api/v1/nosql/phase3-5/graph` / `POST /api/v1/nosql/phase3-5/graph/validate`
+- `GET /api/v1/nosql/phase3-5/wide-column` / `POST /api/v1/nosql/phase3-5/wide-column/validate-scan`
+- `GET /api/v1/nosql/phase3-5/search` / `POST /api/v1/nosql/phase3-5/search/validate-plan`
+- `dbbridge nosql-phase3-5 [--family graph|wide-column|search]`

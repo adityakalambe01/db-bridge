@@ -35,7 +35,7 @@ The root `.env.example` is exclusively for the Docker Compose deployment (intern
 | [x] | [Phase 05 — NoSQL-to-SQL](phase-05-nosql-to-sql/README.md) | Heterogeneous discovery, inference, normalization, loss-aware loading |
 | [x] | [Phase 06 — NoSQL-to-NoSQL](phase-06-nosql-to-nosql/README.md) | Document/key-value migration and NoSQL model preservation |
 | [~] | [Phase 07 — SQL connector coverage expansion](phase-07-sql-coverage/README.md) | H2 embedded verified; Phase 2–5 profiles, scaffolds, generic JDBC boundary, pair planner done; live Docker/vendor tests pending |
-| [~] | [Phase 08 — NoSQL connector coverage expansion](phase-08-nosql-coverage/README.md) | Supplied NoSQL Phases 2–7, plus separately tracked vector candidates |
+| [x] | [Phase 08 — NoSQL connector coverage expansion](phase-08-nosql-coverage/README.md) | Phase 2–7 & vector backlog profiles, native semantics, validators, pair planner, API/CLI/web/desktop, and docs done; live Docker/vendor runs external |
 | [~] | [Phase 09 — Web, CLI, and Electron product clients](phase-09-product-clients/README.md) | Functional web workflow, CLI commands, secure Electron desktop client |
 | [~] | [Phase 10 — Production hardening and releases](phase-10-production/README.md) | Security, performance, deployability, backup/restore, compatibility and release gates |
 

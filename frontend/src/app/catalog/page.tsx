@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -37,8 +38,6 @@ export default function CatalogPage() {
   useEffect(() => {
     const query = family ? `?family=${encodeURIComponent(family)}` : "";
     let cancelled = false;
-    setLoading(true);
-    setError(null);
     fetch(`/api/v1/catalog${query}`)
       .then(async (res) => {
         if (!res.ok) {
@@ -49,6 +48,7 @@ export default function CatalogPage() {
       .then((data) => {
         if (!cancelled) {
           setEntries(data);
+          setError(null);
         }
       })
       .catch((err: Error) => {
@@ -74,12 +74,24 @@ export default function CatalogPage() {
           <p className="text-sm text-muted-foreground">
             Live status directly from the engine registry. Generic JDBC connectivity never implies full migration support.
           </p>
+          <div className="mt-2 flex flex-wrap gap-3 text-xs">
+            <Link className="underline underline-offset-2" href="/catalog/sql-coverage">
+              SQL dialect profiles (Phase 07)
+            </Link>
+            <Link className="underline underline-offset-2" href="/catalog/nosql-coverage">
+              NoSQL model profiles (Phase 08)
+            </Link>
+          </div>
         </div>
         <select
           aria-label="Filter by family"
           className="rounded-md border px-3 py-2 text-sm"
           value={family}
-          onChange={(e) => setFamily(e.target.value)}
+          onChange={(e) => {
+            setLoading(true);
+            setError(null);
+            setFamily(e.target.value);
+          }}
         >
           {FAMILIES.map((item) => (
             <option key={item || "all"} value={item}>

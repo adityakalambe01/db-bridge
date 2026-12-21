@@ -29,6 +29,19 @@ export function registerCatalogIpc(
     return response.json();
   });
 
+  ipcMain.handle("nosql:profiles", async (event, phase?: unknown, family?: unknown) => {
+    authorizeSender(event);
+    const params = new URLSearchParams();
+    if (typeof phase === "string" && phase.trim()) params.set("phase", phase.trim());
+    if (typeof family === "string" && family.trim()) params.set("family", family.trim());
+    const query = params.toString() ? `?${params.toString()}` : "";
+    const url = validateHttpUrl(`${apiBaseUrl}/api/v1/nosql/profiles${query}`);
+    if (!url) throw new Error("Invalid API base URL");
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`API returned ${response.status}`);
+    return response.json();
+  });
+
   ipcMain.handle("compatibility:check", async (event, request: unknown) => {
     authorizeSender(event);
     if (!request || typeof request !== "object" || Array.isArray(request)) {

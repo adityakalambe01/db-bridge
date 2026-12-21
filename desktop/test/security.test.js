@@ -77,6 +77,7 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "00000000-0000-0000-0000-000000000002");
   await api.listCatalog("SQL");
   await api.listSqlProfiles("SQL-P2");
+  await api.listNoSqlProfiles("NOSQL-P2", "DOCUMENT");
   await api.checkCompatibility({ sourceFamily: "SQL", targetFamily: "DOCUMENT" });
   await api.exportValidationReport({ passed: true }, "csv");
   assert.deepEqual(calls.map(([channel]) => channel), [
@@ -96,6 +97,7 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "migrations:cancel",
     "catalog:list",
     "sql:profiles",
+    "nosql:profiles",
     "compatibility:check",
     "sql2nosql:validation-report"
   ]);
@@ -116,6 +118,7 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "migrations:cancel",
     "catalog:list",
     "sql:profiles",
+    "nosql:profiles",
     "compatibility:check",
     "sql2nosql:validation-report"
   ]);

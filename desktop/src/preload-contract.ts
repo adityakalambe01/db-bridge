@@ -15,6 +15,7 @@ export const ipcChannels = [
   "migrations:cancel",
   "catalog:list",
   "sql:profiles",
+  "nosql:profiles",
   "compatibility:check",
   "sql2nosql:validation-report"
 ] as const;
@@ -73,6 +74,7 @@ export interface DesktopApi {
   ) => Promise<unknown>;
   listCatalog: (family?: string) => Promise<unknown>;
   listSqlProfiles: (phase?: string) => Promise<unknown>;
+  listNoSqlProfiles: (phase?: string, family?: string) => Promise<unknown>;
   checkCompatibility: (request: Record<string, unknown>) => Promise<unknown>;
   exportValidationReport: (
     report: Record<string, unknown>,
@@ -164,6 +166,7 @@ export function createDesktopApi(invoke: Invoke): DesktopApi {
     },
     listCatalog: (family) => invoke("catalog:list", family),
     listSqlProfiles: (phase) => invoke("sql:profiles", phase),
+    listNoSqlProfiles: (phase, family) => invoke("nosql:profiles", phase, family),
     checkCompatibility: (request) => {
       if (!request || typeof request !== "object" || Array.isArray(request)) {
         throw new Error("Compatibility request must be an object");
