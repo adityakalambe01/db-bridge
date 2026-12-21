@@ -7,8 +7,12 @@ const config: Config = {
   tagline: 'Connect. Transform. Migrate. Validate.',
   favicon: 'img/favicon.ico',
   future: {v4: true},
-  url: process.env.DOCS_URL ?? 'https://adityakalambe01.github.io',
-  baseUrl: '/db-bridge/',
+  url:
+    process.env.DOCS_URL ??
+    (process.env.VERCEL_PROJECT_PRODUCTION_URL
+      ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+      : 'https://adityakalambe01.github.io'),
+  baseUrl: process.env.DOCS_BASE_URL ?? (process.env.VERCEL ? '/' : '/db-bridge/'),
   organizationName: 'adityakalambe01',
   projectName: 'db-bridge',
   themes: ['@docusaurus/theme-mermaid'],

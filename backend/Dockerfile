@@ -3,6 +3,7 @@ WORKDIR /workspace
 COPY pom.xml .
 COPY engine ./engine
 COPY backend ./backend
+COPY cli/pom.xml ./cli/pom.xml
 RUN mvn -B -pl backend -am -DskipTests package
 
 FROM eclipse-temurin:21-jre-alpine
