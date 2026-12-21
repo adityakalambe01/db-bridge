@@ -105,6 +105,10 @@ final class StableDiscoveryMapper {
                 List.of("Nested document fields are not recursively profiled."),
                 Map.of("sampling", "top-level fields"));
         }
+        DiscoveryDtos.Response nosql = NoSqlDiscoveryMapper.map(provider, discovery);
+        if (nosql != null) {
+            return nosql;
+        }
         throw new IllegalArgumentException("Unsupported discovery result");
     }
 

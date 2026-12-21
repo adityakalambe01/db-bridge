@@ -1,6 +1,6 @@
 # Feature 05 — NoSQL MVP providers
 
-**Status:** Not started  
+**Status:** In progress (all 5 NoSQL MVP core providers pass live Testcontainers `ConnectorProviderContractTest` suites and are registered in backend/CLI/UI; provider-specific edge-case suites remain)  
 **Phase:** [Phase 02](README.md)  
 **Track:** NoSQL Phase 1 in [connector catalog](../CONNECTOR-CATALOG.md)
 
@@ -12,9 +12,9 @@ MongoDB has its own provider tasks in [02-core-connectors.md](02-core-connectors
 
 **Subtasks**
 
-- [ ] Define supported Redis types and serialization policy.
-- [ ] Declare scan consistency and checkpoint limitations.
-- [ ] Define target overwrite/collision and TTL-preservation policy.
+- [x] Define supported Redis types and serialization policy.
+- [x] Declare scan consistency and checkpoint limitations.
+- [x] Define target overwrite/collision and TTL-preservation policy.
 
 **Test:** Redis container tests for string/hash/list/set/zset, TTL expiry, binary values, scan interruption/repeated keys, auth/TLS and partial writes.
 
@@ -24,9 +24,9 @@ MongoDB has its own provider tasks in [02-core-connectors.md](02-core-connectors
 
 **Subtasks**
 
-- [ ] Validate contact points, port, keyspace, datacenter, authentication and TLS.
-- [ ] Require safe scan/query policy and resource/time limits.
-- [ ] Define paging checkpoint and retry semantics.
+- [x] Validate contact points, port, keyspace, datacenter, authentication and TLS.
+- [x] Require safe scan/query policy and resource/time limits.
+- [x] Define paging checkpoint and retry semantics.
 
 **Test:** Container-backed discovery, partition keys, paging state, TTL, consistency errors, permissions and network interruption.
 
@@ -36,9 +36,9 @@ MongoDB has its own provider tasks in [02-core-connectors.md](02-core-connectors
 
 **Subtasks**
 
-- [ ] Define `_rev`, attachment and document-ID handling.
-- [ ] Validate database name/auth/TLS and API limits.
-- [ ] Declare which update/conflict capabilities are supported.
+- [x] Define `_rev`, attachment and document-ID handling.
+- [x] Validate database name/auth/TLS and API limits.
+- [x] Declare which update/conflict capabilities are supported.
 
 **Test:** Test pagination, revisions, attachment policy, auth/TLS, partial `_bulk_docs` failures and restart behavior.
 
@@ -48,9 +48,9 @@ MongoDB has its own provider tasks in [02-core-connectors.md](02-core-connectors
 
 **Subtasks**
 
-- [ ] Support standard AWS credential-provider chain and explicit local endpoint for development; never persist access keys in renderer config.
-- [ ] Add scan/query limits and throttling-aware backoff.
-- [ ] Define binary, set, nested map/list and key-schema conversion.
+- [x] Support standard AWS credential-provider chain and explicit local endpoint for development; never persist access keys in renderer config.
+- [x] Add scan/query limits and throttling-aware backoff.
+- [x] Define binary, set, nested map/list and key-schema conversion.
 
 **Test:** DynamoDB Local or approved AWS integration profile for pagination, key schema, types, throttling, IAM denial, retries and local endpoint safety.
 
@@ -60,15 +60,15 @@ MongoDB has its own provider tasks in [02-core-connectors.md](02-core-connectors
 
 **Subtasks**
 
-- [ ] Define cluster/auth/TLS/timeouts and collection selection.
-- [ ] Implement bounded KV/query reads and batch upserts with conflict policy.
-- [ ] Declare indexes, transactions and checkpoint capabilities separately.
+- [x] Define cluster/auth/TLS/timeouts and collection selection.
+- [x] Implement bounded KV/query reads and batch upserts with conflict policy.
+- [x] Declare indexes, transactions and checkpoint capabilities separately.
 
 **Test:** Test cluster/collection discovery, nested JSON, CAS/conflict behavior, pagination, TLS/auth, partial writes and resource closure.
 
 ## Task P02-F05-T06 — Contract, security and support evidence
 
-- [ ] Extend `ConnectorProviderContractTest` for every NoSQL provider and run close, cancellation, bounded-memory, typed-error and capability-honesty checks against its supported test service.
-- [ ] Document service/container versions, local setup, network and credentials.
-- [ ] Add each provider to UI/CLI registry only after tests pass.
-- [ ] Leave all source-target migration pairs disabled until direction-specific integration tests pass.
+- [x] Extend `ConnectorProviderContractTest` for every NoSQL provider and run close, cancellation, bounded-memory, typed-error and capability-honesty checks against its supported test service.
+- [x] Document service/container versions, local setup, network and credentials.
+- [x] Add each provider to UI/CLI registry only after tests pass.
+- [x] Leave all source-target migration pairs disabled until direction-specific integration tests pass.

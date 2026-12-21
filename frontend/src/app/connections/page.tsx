@@ -140,6 +140,11 @@ export default function ConnectionsPage() {
           <option value="mariadb">MariaDB</option>
           <option value="sqlserver">Microsoft SQL Server</option>
           <option value="mongodb">MongoDB</option>
+          <option value="redis">Redis</option>
+          <option value="cassandra">Apache Cassandra</option>
+          <option value="couchdb">Apache CouchDB</option>
+          <option value="dynamodb">Amazon DynamoDB</option>
+          <option value="couchbase">Couchbase</option>
           <option value="sqlite">SQLite</option>
         </select>
         <input aria-label="Connection URI" type="password" value={uri} onChange={e => setUri(e.target.value)} />

@@ -56,6 +56,7 @@ public final class ConnectionConfigNormalizer {
                 options.put("username", decode(userInfo));
             }
             parseQuery(options, parsed);
+            NoSqlUriOptions.apply(connectorId, scheme, parsed, options);
         } else {
             options.put("path", decode(parsed.getPath()));
             parseQuery(options, parsed);
@@ -74,6 +75,11 @@ public final class ConnectionConfigNormalizer {
             case "mariadb" -> "mariadb";
             case "sqlserver", "mssql" -> "sqlserver";
             case "mongodb" -> "mongodb";
+            case "redis", "rediss" -> "redis";
+            case "cassandra" -> "cassandra";
+            case "couchdb", "couchdbs" -> "couchdb";
+            case "dynamodb" -> "dynamodb";
+            case "couchbase", "couchbases" -> "couchbase";
             case "mongodb+srv" -> throw new IllegalArgumentException(
                 "MongoDB SRV URIs are not supported; use a mongodb URI");
             case "sqlite", "sqlite3" -> "sqlite";
@@ -83,7 +89,7 @@ public final class ConnectionConfigNormalizer {
     }
 
     public static void validateRemoteDestination(String connectorId, URI uri) {
-        if ("sqlite".equals(connectorId)) {
+        if ("sqlite".equals(connectorId) || "dynamodb".equals(connectorId)) {
             return;
         }
         String host = uri.getHost();
@@ -125,7 +131,8 @@ public final class ConnectionConfigNormalizer {
                 "Pinned destination is incompatible with hostname-verifying TLS");
         }
         String tlsMode = config.options().getOrDefault("tlsMode", "");
-        if (tlsMode.toUpperCase(Locale.ROOT).contains("VERIFY")) {
+        if (tlsMode.toUpperCase(Locale.ROOT).contains("VERIFY")
+            || NoSqlUriOptions.isPinnedTlsIncompatible(config)) {
             throw new IllegalArgumentException(
                 "Pinned destination is incompatible with hostname-verifying TLS");
         }
@@ -167,7 +174,7 @@ public final class ConnectionConfigNormalizer {
         String host,
         HostResolver resolver
     ) {
-        if ("sqlite".equals(connectorId)) {
+        if ("sqlite".equals(connectorId) || "dynamodb".equals(connectorId)) {
             return;
         }
         DestinationPolicy.validate(connectorId, host, resolver);
@@ -192,6 +199,10 @@ public final class ConnectionConfigNormalizer {
             case "mariadb" -> "3306";
             case "sqlserver" -> "1433";
             case "mongodb" -> "27017";
+            case "redis" -> "6379";
+            case "cassandra" -> "9042";
+            case "couchdb" -> "5984";
+            case "couchbase" -> "11210";
             default -> "";
         };
     }
