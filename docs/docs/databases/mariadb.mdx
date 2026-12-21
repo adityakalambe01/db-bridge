@@ -1,0 +1,54 @@
+---
+id: mariadb
+title: MariaDB
+---
+
+# MariaDB
+
+**Status:** Engine provider implemented and verified against MariaDB 11.4; migration pairs unsupported.
+
+MariaDB is implemented as an independent SQL provider (`connectorId = "mariadb"`)
+using **MariaDB Connector/J** (`org.mariadb.jdbc:mariadb-java-client:3.5.11`,
+LGPL-2.1 licensed, Java 11/21 compatible). It does not inherit MySQL Connector/J
+behavior or capabilities.
+
+## Configuration
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
+| `host` | Yes | — | Hostname or IP address of the MariaDB server. |
+| `port` | No | `3306` | TCP port (`1`–`65535`). |
+| `database` | Yes | — | Target database/schema name. |
+| `username` | Yes | — | Database account name. |
+| `sslMode` | No | `verify-full` | MariaDB TLS mode: `disable`, `trust`, `verify-ca`, or `verify-full`. |
+| `serverSslCert` | No | — | Optional CA certificate path/reference (only valid with `verify-ca` or `verify-full`). |
+| `sqlMode` | No | Server default | Optional comma-separated session `sql_mode` list (e.g. `STRICT_TRANS_TABLES,NO_ZERO_DATE`). |
+
+The password must be supplied via a write-only secret reference and is never
+logged or embedded in connection URIs. Connection URIs accept `mariadb://`
+(default port `3306`); DNS destination pinning is rejected when `sslMode` is
+`verify-full`.
+
+## Reading, writing, and discovery
+
+- Identifier quoting uses backticks (`` `...` ``) with embedded backticks doubled.
+- Bounded reads use forward-only cursors (`setFetchSize`) with explicit record
+  and byte budgets; binary columns (`BLOB`, `BINARY`, `VARBINARY`,
+  `LONGVARBINARY`) are streamed without materializing oversized values. Large
+  text and JSON columns (`TEXT`, `MEDIUMTEXT`, `LONGTEXT`, `JSON`) are currently
+  materialized before the byte budget check.
+- Writes run inside explicit transactions with parameterized `INSERT` statements
+  and roll back on batch failure.
+- Discovery records server version, effective `@@sql_mode`, tables/views,
+  columns, primary keys, indexes, foreign keys, `AUTO_INCREMENT`, unsigned
+  flags, generated-column expressions, character sets, and collations. Exact
+  database/table matching prevents `LIKE`-wildcard cross-table contamination.
+
+## Least-privilege requirements
+
+Use a dedicated MariaDB account scoped strictly to the target database:
+
+- Discovery and reads: `SELECT` and `SHOW VIEW` on the target database.
+- Writes: `INSERT` on the target tables.
+
+No source-to-target migration pair is supported yet.

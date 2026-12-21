@@ -1,0 +1,78 @@
+---
+id: sqlserver
+title: Microsoft SQL Server
+---
+
+# Microsoft SQL Server
+
+**Status:** Engine provider implemented and verified against SQL Server 2022; migration pairs unsupported.
+
+The engine provider supports connection testing, schema/table discovery, bounded
+reads, and transactional bounded writes. It uses the MIT-licensed Microsoft JDBC
+Driver for SQL Server (`com.microsoft.sqlserver:mssql-jdbc:13.6.3.jre11`),
+which supports Java 11 and Java 21.
+
+## Configuration
+
+| Option | Required | Default | Description |
+| --- | --- | --- | --- |
+| `host` | Yes | — | Hostname or IP address of the SQL Server instance. |
+| `port` | No | `1433` | TCP port (`1`–`65535`). |
+| `database` | Yes | — | Target database/catalog name. |
+| `schema` | No | `dbo` | Schema to discover and read/write. |
+| `authMode` | No | `SQL_PASSWORD` | `SQL_PASSWORD` or `INTEGRATED`. |
+| `username` | SQL auth | — | Login name when `authMode` is `SQL_PASSWORD`. |
+| `encrypt` | No | `true` | TLS encryption mode: `true`, `false`, or `strict`. |
+| `trustServerCertificate` | No | `false` | `true` or `false` (keep `false` in production). |
+| `applicationName` | No | — | Optional client identifier sent to SQL Server. |
+
+When `authMode` is `SQL_PASSWORD`, the password must be supplied through a
+write-only secret reference and is never logged or embedded in connection URIs.
+With `authMode=INTEGRATED`, neither `username` nor a secret reference may be
+supplied. Combining `encrypt=strict` with `trustServerCertificate=true` is
+rejected during validation. Connection URIs accept `sqlserver://` and `mssql://`
+schemes (default port `1433`); DNS destination pinning is rejected when
+hostname-verifying TLS is active (`encrypt=true` or `strict` with
+`trustServerCertificate=false`).
+
+## Reading, writing, and paging
+
+- Identifier quoting uses SQL Server brackets (`[...]`) with embedded `]` doubled.
+- Bounded reads use forward-only server cursors (`selectMethod=cursor`) with
+  explicit batch record and byte budgets. Binary columns (`BINARY`, `VARBINARY`,
+  `LONGVARBINARY`, `BLOB`) are streamed so large values are not materialized
+  before budget enforcement. Large text/XML columns (`nvarchar(max)`,
+  `varchar(max)`, `xml`) are currently materialized before the byte budget check.
+- Paging helper SQL uses `ORDER BY ... OFFSET ? ROWS FETCH NEXT ? ROWS ONLY`.
+- Writes run inside explicit transactions with parameterized `INSERT` statements
+  and roll back on batch failure.
+
+## Discovery and unsupported types
+
+Discovery queries `DatabaseMetaData` together with `sys.columns`,
+`sys.computed_columns`, `sys.types`, and `sys.tables` to preserve native SQL
+Server types, `IDENTITY`, computed definitions, persistence flags, collations,
+and temporal table flags.
+
+Spatial (`geometry`, `geography`), CLR (`hierarchyid` and assembly types),
+special (`sql_variant`, `xml`), and temporal table constructs are surfaced as
+structured `TypeWarning` entries instead of being silently coerced.
+
+## Least-privilege requirements
+
+Use a dedicated SQL Server login/user scoped only to the target database and
+schema:
+
+- Discovery and reads: `VIEW DEFINITION` and `SELECT` on the target schema.
+- Writes: `INSERT` on the target tables (do not grant `db_owner` or `sysadmin`).
+
+## Verification
+
+- Unit tests cover configuration validation, auth modes, encryption settings,
+  bracket identifier quoting, `OFFSET/FETCH` paging SQL, structured type
+  warnings, and sanitized error mapping.
+- Testcontainers suites (`SqlServerProviderContractTest` and
+  `SqlServerMetadataTest`) target `mcr.microsoft.com/mssql/server:2022-latest`
+  and run automatically when Docker is available.
+
+No source-to-target migration pair is supported yet.

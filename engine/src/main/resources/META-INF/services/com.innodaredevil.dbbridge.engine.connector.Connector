@@ -1,4 +1,6 @@
 com.innodaredevil.dbbridge.engine.connector.postgresql.PostgreSqlConnector
 com.innodaredevil.dbbridge.engine.connector.mysql.MySqlConnector
+com.innodaredevil.dbbridge.engine.connector.mariadb.MariaDbConnector
 com.innodaredevil.dbbridge.engine.connector.sqlite.SqliteConnector
+com.innodaredevil.dbbridge.engine.connector.sqlserver.SqlServerConnector
 com.innodaredevil.dbbridge.engine.connector.mongodb.MongoDbConnector

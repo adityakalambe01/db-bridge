@@ -36,6 +36,18 @@ class ConnectorRegistryTest {
             .contains(ConnectorCapability.BOUNDED_READ));
         assertTrue(mysql.implementedCapabilities()
             .contains(ConnectorCapability.BOUNDED_WRITE));
+        ConnectorRegistration mariadb = registry.findById("mariadb").orElseThrow();
+        assertEquals(ConnectorFamily.SQL, mariadb.metadata().family());
+        assertTrue(mariadb.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_READ));
+        assertTrue(mariadb.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_WRITE));
+        ConnectorRegistration sqlserver = registry.findById("sqlserver").orElseThrow();
+        assertEquals(ConnectorFamily.SQL, sqlserver.metadata().family());
+        assertTrue(sqlserver.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_READ));
+        assertTrue(sqlserver.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_WRITE));
         assertTrue(registry.supporting(ConnectorCapability.INDEXES).isEmpty());
         ConnectorRegistration mongo =
             registry.findById("mongodb").orElseThrow();

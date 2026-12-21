@@ -71,6 +71,8 @@ public final class ConnectionConfigNormalizer {
         return switch (scheme.toLowerCase(Locale.ROOT)) {
             case "postgresql", "postgres" -> "postgresql";
             case "mysql" -> "mysql";
+            case "mariadb" -> "mariadb";
+            case "sqlserver", "mssql" -> "sqlserver";
             case "mongodb" -> "mongodb";
             case "mongodb+srv" -> throw new IllegalArgumentException(
                 "MongoDB SRV URIs are not supported; use a mongodb URI");
@@ -127,6 +129,24 @@ public final class ConnectionConfigNormalizer {
             throw new IllegalArgumentException(
                 "Pinned destination is incompatible with hostname-verifying TLS");
         }
+        if ("sqlserver".equals(config.connectorId())) {
+            String encrypt = config.options().getOrDefault("encrypt", "true")
+                .trim().toLowerCase(Locale.ROOT);
+            boolean trustCert = "true".equalsIgnoreCase(
+                config.options().getOrDefault("trustServerCertificate", "false").trim());
+            if (("true".equals(encrypt) || "strict".equals(encrypt)) && !trustCert) {
+                throw new IllegalArgumentException(
+                    "Pinned destination is incompatible with hostname-verifying TLS");
+            }
+        }
+        if ("mariadb".equals(config.connectorId())) {
+            String mariaSsl = config.options().getOrDefault("sslMode", "verify-full")
+                .trim().toLowerCase(Locale.ROOT);
+            if ("verify-full".equals(mariaSsl)) {
+                throw new IllegalArgumentException(
+                    "Pinned destination is incompatible with hostname-verifying TLS");
+            }
+        }
         String pinnedAddress = DestinationPolicy.resolveAndPin(
             config.connectorId(), host, resolver);
         if (pinnedAddress == null || pinnedAddress.isBlank()) {
@@ -169,6 +189,8 @@ public final class ConnectionConfigNormalizer {
         return switch (connectorId) {
             case "postgresql" -> "5432";
             case "mysql" -> "3306";
+            case "mariadb" -> "3306";
+            case "sqlserver" -> "1433";
             case "mongodb" -> "27017";
             default -> "";
         };

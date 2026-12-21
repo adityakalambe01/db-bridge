@@ -136,4 +136,28 @@ class ConnectionConfigNormalizerTest {
             System.clearProperty("dbbridge.destination.allowlist");
         }
     }
+
+    @Test
+    void parsesMssqlUriAndRejectsPinningWithSqlServerHostnameVerification() {
+        ConnectorConfig config = ConnectionConfigNormalizer.fromUri(
+            "mssql://reader@example.com/appdb",
+            "mssql.password",
+            Duration.ofSeconds(10));
+        assertEquals("sqlserver", config.connectorId());
+        assertEquals("1433", config.options().get("port"));
+        assertThrows(IllegalArgumentException.class,
+            () -> ConnectionConfigNormalizer.validateConfig(config));
+    }
+
+    @Test
+    void parsesMariaDbUriAndRejectsPinningWithDefaultVerifyFullTls() {
+        ConnectorConfig config = ConnectionConfigNormalizer.fromUri(
+            "mariadb://reader@example.com/appdb",
+            "mariadb.password",
+            Duration.ofSeconds(10));
+        assertEquals("mariadb", config.connectorId());
+        assertEquals("3306", config.options().get("port"));
+        assertThrows(IllegalArgumentException.class,
+            () -> ConnectionConfigNormalizer.validateConfig(config));
+    }
 }

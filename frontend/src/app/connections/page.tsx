@@ -137,6 +137,8 @@ export default function ConnectionsPage() {
         <select aria-label="Provider" value={connectorId} onChange={e => setConnectorId(e.target.value)}>
           <option value="postgresql">PostgreSQL</option>
           <option value="mysql">MySQL</option>
+          <option value="mariadb">MariaDB</option>
+          <option value="sqlserver">Microsoft SQL Server</option>
           <option value="mongodb">MongoDB</option>
           <option value="sqlite">SQLite</option>
         </select>
