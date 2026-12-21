@@ -17,6 +17,18 @@ export function registerCatalogIpc(
     return response.json();
   });
 
+  ipcMain.handle("sql:profiles", async (event, phase?: unknown) => {
+    authorizeSender(event);
+    const query = typeof phase === "string" && phase.trim()
+      ? `?phase=${encodeURIComponent(phase.trim())}`
+      : "";
+    const url = validateHttpUrl(`${apiBaseUrl}/api/v1/sql/profiles${query}`);
+    if (!url) throw new Error("Invalid API base URL");
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`API returned ${response.status}`);
+    return response.json();
+  });
+
   ipcMain.handle("compatibility:check", async (event, request: unknown) => {
     authorizeSender(event);
     if (!request || typeof request !== "object" || Array.isArray(request)) {

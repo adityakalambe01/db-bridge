@@ -126,6 +126,7 @@ Read top to bottom. Provider teams can work in parallel after the SDK contracts 
 | NoSQL-to-SQL pair tasks | P03-F02 + NoSQL source and relational target connectors | SQL-to-NoSQL work if mapping contracts are separate |
 | NoSQL-to-NoSQL pair tasks | P03-F02 + source/target family connectors and compatibility policy | Different independently compatible pairs |
 | P07 SQL connector expansion | P02-F01 SPI + provider CI contract; type/dialect profile standard | Providers with independent modules and test containers |
+| P07-F06 generic JDBC & SQL pair matrix | `SqlDialectProfiles`, `GenericJdbcBoundary`, `SqlPairCompatibilityPlanner` (implemented) | Directed pair suites once both endpoints pass provider integration tests; see [phase-07-sql-coverage/06-generic-jdbc-and-pairs.md](phase-07-sql-coverage/06-generic-jdbc-and-pairs.md) |
 | P08 NoSQL connector expansion | P02-F01 family SPI + capability profile standard | Providers from different families |
 | P07/P08 individual provider tasks | The relevant SQL dialect or NoSQL model/profile contract | Distinct providers can proceed in parallel; pair enablement still requires both endpoints and the pair-specific migration tests |
 | P09 Web connection UI | Auth/API contract + P02-F03 API behavior | CLI/Electron UI implementation |

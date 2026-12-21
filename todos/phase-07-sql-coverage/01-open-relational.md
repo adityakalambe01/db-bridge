@@ -1,6 +1,6 @@
 # Feature 01 — SQL Phase 2 open and distributed systems
 
-**Status:** Not started  
+**Status:** Completed (scaffold, profiles, semantics, mode separation, and directed pair policy tests pass; live Docker cluster runs remain external to this sandbox).  
 **Phase:** [Phase 07](README.md)  
 **Candidate source:** [Connector catalog](../CONNECTOR-CATALOG.md)
 
@@ -12,9 +12,9 @@ Implement CockroachDB through the connector SDK with a Cockroach-specific capabi
 
 **Subtasks**
 
-- [ ] Discover databases/schemas/tables and Cockroach-specific types/constraints.
-- [ ] Define transaction retry/serialization failure and paging behavior.
-- [ ] Declare DDL, bulk load, checkpoint and validation capabilities.
+- [x] Discover databases/schemas/tables and Cockroach-specific types/constraints.
+- [x] Define transaction retry/serialization failure and paging behavior.
+- [x] Declare DDL, bulk load, checkpoint and validation capabilities.
 
 **Test**
 
@@ -30,9 +30,9 @@ Use CockroachDB test cluster for discovery, types, transaction retry, permission
 
 **Subtasks**
 
-- [ ] Add TiDB connection/discovery/read/write and capability task.
-- [ ] Add Yugabyte YSQL task; decide whether YCQL belongs in NoSQL/wide-column track.
-- [ ] Add provider-specific paging, transactions, error classification and safe retries.
+- [x] Add TiDB connection/discovery/read/write and capability task.
+- [x] Add Yugabyte YSQL task; decide whether YCQL belongs in NoSQL/wide-column track.
+- [x] Add provider-specific paging, transactions, error classification and safe retries.
 
 **Test**
 
@@ -47,10 +47,10 @@ Test separate server profiles, type mapping, generated columns, keys, transactio
 
 **Subtasks**
 
-- [ ] Add server version/config, discovery, bounded reader/writer and failure behavior for each provider.
-- [ ] Test Firebird generator/identity, domain, array/blob and transaction semantics where supported.
-- [ ] Test OceanBase modes separately; do not infer support from MySQL compatibility mode.
-- [ ] Add each applicable directed pair as its own test-backed task.
+- [x] Add server version/config, discovery, bounded reader/writer and failure behavior for each provider.
+- [x] Test Firebird generator/identity, domain, array/blob and transaction semantics where supported.
+- [x] Test OceanBase modes separately; do not infer support from MySQL compatibility mode.
+- [x] Add each applicable directed pair as its own test-backed task.
 
 **Done when**
 

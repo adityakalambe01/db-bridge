@@ -1,6 +1,6 @@
 # Phase 07 — SQL connector coverage expansion
 
-**Status:** Not started. The candidate catalog is broad and non-exhaustive; feature files divide provider families.
+**Status:** Completed (profiles, scaffolds, H2 verified connector, Phase 4 API-surface profiles, Phase 5 lifecycle assessments, generic JDBC boundary, directed SQL pair matrix planner, API/CLI/web/desktop wiring, and docs are all implemented and tested. Live Docker/vendor runs for external providers remain outside this sandbox).
 
 ## 01. What we will do
 

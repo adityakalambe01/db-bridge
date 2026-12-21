@@ -1,0 +1,43 @@
+---
+title: SQL Phases 4 & 5 Providers (Advanced & Legacy)
+---
+
+# SQL Phases 4 & 5 — Advanced, Specialized & Legacy Providers
+
+All SQL Phase 4 and Phase 5 candidates are registered in `SqlPhase4And5Profiles` and `SqlCatalogEntries`. None are advertised as supported based on wire compatibility or JDBC connectivity alone.
+
+## SQL Phase 4 — Advanced & Specialized (`04-advanced-specialized.md`)
+
+| Provider | Driver / API | License | Status | Notes & Limitations |
+|---|---|---|---|---|
+| **Informix** | `ifxjdbc` | IBM License | `REQUIRES_VENDOR_ENV` | Legacy enterprise RDBMS; requires vendor access. |
+| **Teradata** | `terajdbc` | Commercial | `REQUIRES_VENDOR_ENV` | Enterprise warehouse; workload controls & vendor env required. |
+| **NuoDB** | `nuodb-jdbc` | Commercial | `REQUIRES_VENDOR_ENV` | Blocked on commercial driver & test access. |
+| **VoltDB** | `voltdbclient` | Commercial / GPL | `REQUIRES_VENDOR_ENV` | Stored-procedure model; do not infer general JDBC writes. |
+| **Google Spanner** | `spanner-jdbc` | Apache-2.0 | `REQUIRES_VENDOR_ENV` | Dialect/edition/region profile & commit-timestamp semantics; emulator/account required. |
+| **Vitess** | mysql-connector-j wire | Apache-2.0 | `CANDIDATE_PLANNED` | Sharded MySQL; requires vschema awareness; cross-shard DDL/txns restricted. |
+| **Apache Pinot** | `pinot-jdbc` | Apache-2.0 | `CANDIDATE_PLANNED` | Read-only SQL query surface; ingestion uses separate API. |
+| **Apache Druid** | `druid-avatica` | Apache-2.0 | `CANDIDATE_PLANNED` | Read-only SQL surface; segment ingestion task API required. |
+| **MonetDB** | `monetdb-jdbc` | MPL-2.0 | `CANDIDATE_PLANNED` | Columnar OLAP; awaiting contract suite. |
+| **Exasol** | `exasol-jdbc` | MIT | `REQUIRES_VENDOR_ENV` | Vendor container required. |
+| **TimescaleDB** | `pgJDBC` | Apache-2.0 / TSL | `CANDIDATE_PLANNED` | PostgreSQL extension profile for hypertables/retention; do not duplicate PostgreSQL provider. |
+| **QuestDB** | pgwire / ILP | Apache-2.0 | `CANDIDATE_PLANNED` | Separate SQL endpoint from native ILP ingestion; designated timestamp semantics. |
+| **InfluxDB** | Flight SQL / HTTP | MIT | `CANDIDATE_PLANNED` | Separate SQL endpoint from native write API; measurement/retention model. |
+| **Apache IoTDB** | `iotdb-jdbc` | Apache-2.0 | `CANDIDATE_PLANNED` | Tree/table time-series model; partition & timestamp precision rules. |
+| **TDengine** | `taos-jdbcdriver` | AGPL-3.0 | `CANDIDATE_PLANNED` | Super-table model; AGPL license review required before bundling driver. |
+
+## SQL Phase 5 — Legacy & Specialized (`05-legacy-specialized.md`)
+
+| Provider | Maintenance / API Scope | License | Status | Blocker / Next Action |
+|---|---|---|---|---|
+| **OpenTSDB** | HTTP time-series API (not general SQL) | LGPL-2.1 | `CANDIDATE_PLANNED` | Export API scope only; define time-series profile. |
+| **Ingres** | Legacy commercial RDBMS (`iijdbc`) | Commercial | `REQUIRES_VENDOR_ENV` | Blocked on vendor driver/version access. |
+| **SAP MaxDB** | Legacy SAP RDBMS (`sapdbc`) | SAP License | `REQUIRES_VENDOR_ENV` | Blocked on licensing & vendor test access. |
+| **Actian Vector** | Vectorized analytical DB (`iijdbc`) | Commercial | `REQUIRES_VENDOR_ENV` | Blocked on product/API identity & vendor access. |
+| **Raima Database Manager** | Embedded commercial RDBMS (`rdm-jdbc`) | Commercial | `REQUIRES_VENDOR_ENV` | Blocked on vendor SDK/runtime. |
+| **Actian Zen** | Embedded commercial DB (`zen-jdbc`) | Commercial | `REQUIRES_VENDOR_ENV` | Blocked on vendor access. |
+| **InterBase** | Commercial RDBMS (`interclient`) | Commercial | `REQUIRES_VENDOR_ENV` | Blocked on vendor access; distinct from Firebird. |
+| **Mimer SQL** | Standards RDBMS (`mimer-jdbc`) | Commercial | `REQUIRES_VENDOR_ENV` | Blocked on vendor access. |
+| **Virtuoso** | Multi-model SQL/RDF/graph (`virtjdbc`) | GPL / Commercial | `CANDIDATE_PLANNED` | Separate SQL, RDF, and graph profiles before testing. |
+| **Apache Ignite** | Distributed SQL/KV grid (`ignite-jdbc`) | Apache-2.0 | `CANDIDATE_PLANNED` | Separate SQL tables from cache/KV APIs; explicit persistence mode. |
+| **FoundationDB** | Ordered KV foundation (`fdb-java`) | Apache-2.0 | `CANDIDATE_PLANNED` | Raw KV is not SQL; select concrete record layer first. |

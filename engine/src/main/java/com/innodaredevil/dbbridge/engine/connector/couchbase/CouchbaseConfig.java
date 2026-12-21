@@ -95,7 +95,8 @@ final class CouchbaseConfig {
                 .queryTimeout(settings.timeout())
                 .connectTimeout(settings.timeout()));
         if (settings.tlsEnabled()) {
-            SecurityConfig.Builder security = SecurityConfig.enableTls(true)
+            SecurityConfig.Builder security = SecurityConfig.builder()
+                .enableTls(true)
                 .enableHostnameVerification(true);
             if (settings.tlsCAFile() != null && !settings.tlsCAFile().isBlank()) {
                 Path caPath = Path.of(settings.tlsCAFile());

@@ -1,0 +1,39 @@
+---
+title: SQL Connector Coverage (Phase 07)
+---
+
+# SQL Connector Coverage Expansion
+
+DB Bridge tracks SQL Phases 2–5 independently using explicit **dialect and capability profiles** (`SqlDialectProfiles`). Wire compatibility or generic JDBC connectivity never implies inherited DDL, transaction, or migration-pair support.
+
+## Verified Embedded Connector
+
+- **H2 Database (`h2`, driver `2.4.240`)** — supports `mem` and `file` modes with deployment `allowedRoot` path-policy enforcement, schema/table/column/primary-key discovery, bounded streaming reads (`BatchLimit` by record count and serialized byte size), transactional bounded batch writes, and rollback on constraint violation. DDL generation and checkpointing remain explicitly disabled.
+
+## Dialect Profiles (SQL Phases 2–5)
+
+Every candidate in `SQL-P2` through `SQL-P5` has a registered `SqlDialectProfile` documenting:
+
+- **Test access classification:** `EMBEDDED_LOCAL`, `DOCKER_OPEN_SOURCE`, `CLOUD_EMULATOR_OR_ACCOUNT`, or `VENDOR_COMMERCIAL_ENV`.
+- **Wire-compatibility caveat:** e.g., CockroachDB (`40001` retries), TiDB (optimistic txns), YugabyteDB (YSQL vs. YCQL), OceanBase (explicit MySQL/Oracle mode), Snowflake/BigQuery/Redshift/Synapse (operator-configured staging).
+- **License note and limitations.**
+
+## Restricted Generic JDBC Fallback
+
+`GenericJdbcPolicy` and `GenericJdbcBoundary` restrict generic JDBC usage to allowlisted driver classes and URL prefixes, block unsafe URL tokens (`allowLoadLocalInfile=true`, `INIT=RUNSCRIPT`, `autoDeserialize=true`, `ldap:`, `rmi:`, `javascript:`), enforce query timeout and row limits, and disable DDL generation and resume unless both policy opt-in and a named compatibility profile are supplied.
+
+## Directed SQL Pair Compatibility
+
+`SqlPairCompatibilityPlanner` computes directed source-to-target status from declared `ConnectorCapabilities` and `SqlDialectProfile` metadata:
+
+- `SUPPORTED`
+- `SUPPORTED_WITH_RESTRICTIONS`
+- `REQUIRES_USER_DECISION` (for example, staging configuration or non-resumable target acknowledgement)
+- `UNSUPPORTED` (for example, connection-only providers lacking bounded read/write)
+
+## API, CLI, Web & Desktop Surfaces
+
+- **API:** `GET /api/v1/sql/profiles`, `GET /api/v1/sql/profiles/{id}`, `POST /api/v1/sql/compatibility`, `POST /api/v1/sql/generic-jdbc/check`.
+- **CLI:** `dbbridge sql-profiles [--phase SQL-P2] [--test-access EMBEDDED_LOCAL]`.
+- **Web:** `/catalog/sql-coverage`.
+- **Desktop:** Preload channel `sql:profiles` via `window.dbbridge.listSqlProfiles(phase?)`.

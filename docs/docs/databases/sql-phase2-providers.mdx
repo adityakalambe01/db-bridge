@@ -1,0 +1,32 @@
+---
+title: SQL Phase 2 Providers (Open, Distributed & Enterprise)
+---
+
+# SQL Phase 2 — Open, Distributed & Enterprise Providers
+
+All SQL Phase 2 providers are tracked in `SqlPhase2Profiles` and `SqlCatalogEntries`. **No provider in this group is promoted to supported based on wire compatibility or JDBC connectivity alone.** Live verification requires dedicated Docker clusters or licensed vendor environments.
+
+## Open & Distributed Relational Systems (`01-open-relational.md`)
+
+| Provider | Driver / Protocol | License | Test Access | Key Dialect & Unsupported Notes |
+|---|---|---|---|---|
+| **CockroachDB** | pgJDBC wire | BSL / Apache-2.0 | `DOCKER_OPEN_SOURCE` | PostgreSQL wire compatible, but distributed DDL and `SQLSTATE 40001` serialization retries differ from PostgreSQL. |
+| **TiDB** | mysql-connector-j wire | Apache-2.0 | `DOCKER_OPEN_SOURCE` | MySQL wire compatible; optimistic/pessimistic txn retries and TiKV/TiFlash DDL differ from MySQL. |
+| **YugabyteDB (YSQL)** | pgJDBC smart driver | Apache-2.0 | `DOCKER_OPEN_SOURCE` | **YSQL** is tracked as SQL; **YCQL** belongs separately to the wide-column NoSQL track. Do not merge into one connector. |
+| **OceanBase** | OceanBase JDBC | MulanPSL-2.0 | `DOCKER_OPEN_SOURCE` | MySQL and Oracle compatibility modes must be configured and tested independently. |
+| **Firebird** | Jaybird | LGPL-2.1 | `DOCKER_OPEN_SOURCE` | Distinct SQL engine requiring generator/identity, domain, and BLOB metadata verification. |
+
+## Enterprise Relational Systems (`02-enterprise-relational.md`)
+
+| Provider | Driver | License / Redistribution | Status | Unsupported-Type & DDL Warnings | Test Reproducibility |
+|---|---|---|---|---|---|
+| **Oracle Database** | `ojdbc` | Oracle Free Use (license acceptance required) | `REQUIRES_VENDOR_ENV` | `NUMBER` precision/scale, `DATE`/timezone, `LOB` streaming, and Oracle sequences/DDL disabled until verified. | Manual/vendor container acceptance required; not CI-verified. |
+| **IBM Db2** | `jcc` | IBM License | `REQUIRES_VENDOR_ENV` | Edition/catalog distinctions, LOB streaming, decimal/time types, and DDL disabled until verified. | Manual/vendor runtime required; not CI-verified. |
+| **SAP HANA** | `ngdbc` | SAP License (redistribution restricted) | `REQUIRES_VENDOR_ENV` | Redistribution restricted; column-store/native SQL types and DDL disabled until verified. | Manual/SAP Express or licensed env required. |
+| **SAP ASE** | `jConnect` | SAP License (redistribution restricted) | `REQUIRES_VENDOR_ENV` | T-SQL lineage differs from SQL Server; metadata, paging, and DDL disabled until verified. | Manual/vendor environment required. |
+
+### Security & Least-Privilege Guidance
+
+- Never bundle commercial drivers whose license forbids redistribution.
+- Use TLS-enforced connections, credential redaction via `SecretReference`, and least-privilege read/write roles per migration direction.
+- No directed migration pair involving an enterprise provider is enabled until both provider and pair integration tests pass.

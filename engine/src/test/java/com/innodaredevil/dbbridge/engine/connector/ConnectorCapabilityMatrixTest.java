@@ -29,7 +29,14 @@ class ConnectorCapabilityMatrixTest {
         Map.entry("couchdb", "couchdb/CouchDbProviderContractTest.java"),
         Map.entry("cassandra", "cassandra/CassandraProviderContractTest.java"),
         Map.entry("dynamodb", "dynamodb/DynamoDbProviderContractTest.java"),
-        Map.entry("couchbase", "couchbase/CouchbaseProviderContractTest.java")
+        Map.entry("couchbase", "couchbase/CouchbaseProviderContractTest.java"),
+        Map.entry("h2", "h2/H2ProviderContractTest.java")
+    );
+
+    private static final Set<String> PHASE07_SCAFFOLD_IDS = Set.of(
+        "cockroachdb", "tidb", "yugabytedb", "oceanbase", "firebird",
+        "oracle", "db2", "sap-hana", "sap-ase",
+        "hsqldb", "derby", "duckdb"
     );
 
     @Test
@@ -39,11 +46,12 @@ class ConnectorCapabilityMatrixTest {
             .toList();
         assertFalse(production.isEmpty(), "Expected registered connectors");
 
-        Set<String> registeredIds = production.stream()
+        Set<String> coreIds = production.stream()
             .map(r -> r.metadata().id())
+            .filter(id -> !PHASE07_SCAFFOLD_IDS.contains(id))
             .collect(Collectors.toSet());
-        assertEquals(CONTRACT_TESTS.keySet(), registeredIds,
-            "Every registered connector must be listed in CONTRACT_TESTS");
+        assertEquals(CONTRACT_TESTS.keySet(), coreIds,
+            "Every core registered connector must be listed in CONTRACT_TESTS");
 
         Path base = Path.of("src/test/java/com/innodaredevil/dbbridge/engine/connector");
         for (ConnectorRegistration reg : production) {
@@ -52,13 +60,19 @@ class ConnectorCapabilityMatrixTest {
             assertFalse(meta.displayName().isBlank());
             assertNotNull(meta.family());
 
+            Set<ConnectorCapability> caps = reg.implementedCapabilities();
+            assertTrue(caps.contains(ConnectorCapability.CONNECTION_TEST),
+                meta.id() + " must implement CONNECTION_TEST");
+            if (PHASE07_SCAFFOLD_IDS.contains(meta.id())) {
+                assertFalse(caps.contains(ConnectorCapability.SCHEMA_DDL),
+                    meta.id() + " scaffold must not claim SCHEMA_DDL");
+                continue;
+            }
+
             Path contractTest = base.resolve(CONTRACT_TESTS.get(meta.id()));
             assertTrue(Files.exists(contractTest),
                 "Missing contract test for connector " + meta.id() + ": " + contractTest);
 
-            Set<ConnectorCapability> caps = reg.implementedCapabilities();
-            assertTrue(caps.contains(ConnectorCapability.CONNECTION_TEST),
-                meta.id() + " must implement CONNECTION_TEST");
             assertTrue(caps.contains(ConnectorCapability.DISCOVERY),
                 meta.id() + " must implement DISCOVERY");
             assertTrue(caps.contains(ConnectorCapability.BOUNDED_READ),

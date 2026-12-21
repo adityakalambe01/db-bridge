@@ -11,6 +11,7 @@ import picocli.CommandLine.Option;
     subcommands = {
         DbBridgeCommand.ConnectorsCommand.class,
         CatalogCommand.class,
+        SqlProfilesCommand.class,
         ValidationReportCommand.class,
         NoSqlProfileCommand.class,
         DbBridgeCommand.ConnectionTestCommand.class,
