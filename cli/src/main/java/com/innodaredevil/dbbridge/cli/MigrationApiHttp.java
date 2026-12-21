@@ -58,14 +58,16 @@ final class MigrationApiHttp {
             HttpResponse<String> response = CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
             if (response.statusCode() >= 400) {
                 throw new IllegalStateException(
-                    "API request failed (" + response.statusCode() + "): " + response.body());
+                    "API request failed (" + response.statusCode() + "): "
+                        + CliSecretRedactor.redact(response.body()));
             }
             return response.body();
         } catch (IOException | InterruptedException error) {
             if (error instanceof InterruptedException) {
                 Thread.currentThread().interrupt();
             }
-            throw new IllegalStateException("API request failed: " + error.getMessage(), error);
+            throw new IllegalStateException(
+                "API request failed: " + CliSecretRedactor.redact(error.getMessage()), error);
         }
     }
 }

@@ -26,3 +26,12 @@ export function sameOrigin(value: string, allowedOrigin: string): boolean {
     && allowedUrl !== null
     && valueUrl.origin === allowedUrl.origin;
 }
+
+export function isAllowedExternalUrl(
+  value: string,
+  allowedHosts: readonly string[]
+): boolean {
+  const parsed = validateHttpUrl(value);
+  if (!parsed) return false;
+  return allowedHosts.includes(parsed.hostname.toLowerCase());
+}

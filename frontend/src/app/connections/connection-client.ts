@@ -1,3 +1,5 @@
+import { apiRequest } from "@/lib/api-client";
+
 export type ConnectionProfile = {
   id: string;
   name: string;
@@ -147,27 +149,12 @@ export async function listSnapshots(
     username, password, "GET");
 }
 
-async function request<T>(
+function request<T>(
   path: string,
   username: string,
   password: string,
   method: string,
   body?: unknown
 ) {
-  const response = await fetch(path, {
-    method,
-    headers: {
-      Authorization: `Basic ${btoa(`${username}:${password}`)}`,
-      "Content-Type": "application/json"
-    },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  if (!response.ok) {
-    const error = await response.json().catch(() => null) as {message?: string} | null;
-    throw new Error(error?.message || "Connection request failed.");
-  }
-  if (response.status === 204) {
-    return null as T;
-  }
-  return await response.json() as T;
+  return apiRequest<T>(path, { method, username, password, body });
 }

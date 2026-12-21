@@ -1,6 +1,6 @@
 "use client";
 
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import { AlertTriangle, Play, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -13,6 +13,8 @@ import {
 import { Input, Select, Textarea } from "@/components/ui/input";
 import type { ConnectionProfile } from "../connections/connection-client";
 import {
+  checkPairCompatibility,
+  type CompatibilityResult,
   createMigrationDefinition,
   createMigrationJob,
   startMigrationJob,
@@ -28,12 +30,7 @@ type Props = {
 };
 
 export function MigrationWizard({
-  username,
-  password,
-  profiles,
-  onCreated,
-  onMessage,
-  onError,
+  username, password, profiles, onCreated, onMessage, onError,
 }: Props) {
   const [displayName, setDisplayName] = useState("");
   const [sourceProfileId, setSourceProfileId] = useState("");
@@ -42,15 +39,35 @@ export function MigrationWizard({
   const [startImmediately, setStartImmediately] = useState(false);
   const [totalRecords, setTotalRecords] = useState("");
   const [configJson, setConfigJson] = useState("{}");
+  const [compatibility, setCompatibility] = useState<CompatibilityResult | null>(null);
+  const [acknowledgeWarnings, setAcknowledgeWarnings] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
   const sourceProfile = profiles.find((p) => p.id === sourceProfileId);
   const targetProfile = profiles.find((p) => p.id === targetProfileId);
-  const sqlProviders = new Set(["postgresql", "mysql", "sqlite", "mariadb", "sqlserver"]);
-  const bothSql = Boolean(
-    sourceProfile && targetProfile &&
-    sqlProviders.has(sourceProfile.connectorId) &&
-    sqlProviders.has(targetProfile.connectorId)
+
+  useEffect(() => {
+    if (!sourceProfile || !targetProfile) return;
+    let cancelled = false;
+    checkPairCompatibility(sourceProfile.connectorId, targetProfile.connectorId)
+      .then((res) => {
+        if (!cancelled) setCompatibility(res);
+      })
+      .catch(() => {
+        if (!cancelled) setCompatibility(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [sourceProfile, targetProfile]);
+
+  const hasWarnings = Boolean(
+    sourceProfile && targetProfile && (
+      compatibility?.allowed === false
+      || compatibility?.supported === false
+      || (compatibility?.warnings?.length ?? 0) > 0
+      || sourceProfile.connectorId !== targetProfile.connectorId
+    )
   );
 
   async function handleSubmit(event: FormEvent) {
@@ -134,83 +151,73 @@ export function MigrationWizard({
             </label>
             <label className="block space-y-1 text-sm text-secondary">
               <span>Source connection</span>
-              <Select
-                value={sourceProfileId}
-                onChange={(e) => setSourceProfileId(e.target.value)}
-                required
-              >
+              <Select value={sourceProfileId} onChange={(e) => setSourceProfileId(e.target.value)} required>
                 <option value="">Select source...</option>
                 {profiles.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.connectorId})
-                  </option>
+                  <option key={p.id} value={p.id}>{p.name} ({p.connectorId})</option>
                 ))}
               </Select>
             </label>
             <label className="block space-y-1 text-sm text-secondary">
               <span>Target connection</span>
-              <Select
-                value={targetProfileId}
-                onChange={(e) => setTargetProfileId(e.target.value)}
-                required
-              >
+              <Select value={targetProfileId} onChange={(e) => setTargetProfileId(e.target.value)} required>
                 <option value="">Select target...</option>
                 {profiles.map((p) => (
-                  <option key={p.id} value={p.id}>
-                    {p.name} ({p.connectorId})
-                  </option>
+                  <option key={p.id} value={p.id}>{p.name} ({p.connectorId})</option>
                 ))}
               </Select>
             </label>
           </div>
           <label className="block space-y-1 text-sm text-secondary">
             <span>Mapping config JSON</span>
-            <Textarea
-              rows={3}
-              className="font-mono text-xs"
-              value={configJson}
-              onChange={(e) => setConfigJson(e.target.value)}
-            />
+            <Textarea rows={3} className="font-mono text-xs" value={configJson} onChange={(e) => setConfigJson(e.target.value)} />
           </label>
           <div className="flex flex-wrap items-center gap-6 text-sm text-secondary">
             <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={dryRun}
-                onChange={(e) => setDryRun(e.target.checked)}
-              />
+              <input type="checkbox" checked={dryRun} onChange={(e) => setDryRun(e.target.checked)} />
               Dry-run (preview without writing target data)
             </label>
             <label className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={startImmediately}
-                onChange={(e) => setStartImmediately(e.target.checked)}
-              />
+              <input type="checkbox" checked={startImmediately} onChange={(e) => setStartImmediately(e.target.checked)} />
               Start job immediately after creating
             </label>
           </div>
           {sourceProfile && targetProfile && (
             <div
               role="status"
-              className={`flex items-start gap-2 rounded-md border px-3 py-2 text-xs text-secondary ${
-                bothSql
-                  ? "border-amber-500/40 bg-amber-500/10"
-                  : "border-red-500/40 bg-red-500/10"
-              }`}
+              className="space-y-2 rounded-md border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-secondary"
             >
-              <AlertTriangle className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${bothSql ? "text-amber-500" : "text-red-500"}`} />
-              <span>
-                <strong>{sourceProfile.connectorId} → {targetProfile.connectorId}:</strong>{" "}
-                {bothSql
-                  ? "SQL-to-SQL lifecycle preview/tracking is available. End-to-end automated data execution requires Phase 03 pair verification."
-                  : "Cross-family migration pairs are not yet verified (Phases 04–06). Use dry-run mode only."}
-              </span>
+              <div className="flex items-start gap-2">
+                <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                <span>
+                  <strong>{sourceProfile.connectorId} → {targetProfile.connectorId}:</strong>{" "}
+                  {compatibility?.reason
+                    ?? (compatibility?.warnings?.length
+                      ? compatibility.warnings.join(" ")
+                      : "Server compatibility verified. Review warnings before running non-dry-run jobs.")}
+                </span>
+              </div>
+              {!dryRun && hasWarnings && (
+                <label className="flex items-center gap-2 text-secondary">
+                  <input
+                    type="checkbox"
+                    checked={acknowledgeWarnings}
+                    onChange={(e) => setAcknowledgeWarnings(e.target.checked)}
+                  />
+                  I acknowledge the compatibility and potential data-loss warnings.
+                </label>
+              )}
             </div>
           )}
           <Button
             type="submit"
-            disabled={submitting || !username || !password || profiles.length === 0}
+            disabled={
+              submitting
+              || !username
+              || !password
+              || profiles.length === 0
+              || (!dryRun && hasWarnings && !acknowledgeWarnings)
+            }
           >
             {startImmediately ? <Rocket className="h-4 w-4" /> : <Play className="h-4 w-4" />}
             {submitting

@@ -1,3 +1,5 @@
+import { apiRequest, encodeBasicAuth } from "@/lib/api-client";
+
 export type MigrationJobStatus =
   | "CREATED"
   | "QUEUED"
@@ -63,6 +65,18 @@ export type MigrationEvent = {
   errorCode: string | null;
   message: string | null;
   occurredAt: string;
+};
+
+export type MigrationSummary = {
+  totalJobs: number;
+  byStatus: Record<string, number>;
+  totalProcessedRecords: number;
+  totalSucceededRecords: number;
+  totalSkippedRecords: number;
+  totalFailedRecords: number;
+  totalDurationMillis: number;
+  averageDurationMillis: number | null;
+  generatedAt: string;
 };
 
 export function listMigrationDefinitions(username: string, password: string) {
@@ -148,36 +162,71 @@ export async function deleteMigrationJob(
     `/api/v1/migrations/jobs/${jobId}`, username, password, "DELETE");
 }
 
-function encodeBasicAuth(username: string, password: string): string {
-  const bytes = new TextEncoder().encode(`${username}:${password}`);
-  let binary = "";
-  for (const byte of bytes) {
-    binary += String.fromCharCode(byte);
-  }
-  return btoa(binary);
+export function getMigrationSummary(
+  username: string,
+  password: string,
+  filters: { status?: string; from?: string; to?: string; query?: string } = {}
+) {
+  const params = new URLSearchParams();
+  if (filters.status && filters.status !== "ALL") params.set("status", filters.status);
+  if (filters.from) params.set("from", filters.from);
+  if (filters.to) params.set("to", filters.to);
+  if (filters.query?.trim()) params.set("query", filters.query.trim());
+  const qs = params.toString() ? `?${params.toString()}` : "";
+  return request<MigrationSummary>(
+    `/api/v1/migrations/summary${qs}`, username, password, "GET");
 }
 
-async function request<T>(
+export async function downloadMigrationReport(
+  username: string,
+  password: string,
+  jobId: string,
+  format: "json" | "csv"
+): Promise<void> {
+  const response = await fetch(
+    `/api/v1/migrations/jobs/${jobId}/report?format=${format}`,
+    {
+      headers: { Authorization: `Basic ${encodeBasicAuth(username, password)}` }
+    }
+  );
+  if (!response.ok) {
+    throw new Error("Could not download migration report.");
+  }
+  const blob = await response.blob();
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `migration-${jobId}.${format}`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+export type CompatibilityResult = {
+  allowed?: boolean;
+  supported?: boolean;
+  warnings?: string[];
+  reason?: string;
+  [key: string]: unknown;
+};
+
+export function checkPairCompatibility(
+  sourceProvider: string,
+  targetProvider: string
+) {
+  return apiRequest<CompatibilityResult>("/api/v1/compatibility/check", {
+    method: "POST",
+    body: { sourceProvider, targetProvider },
+  });
+}
+
+function request<T>(
   path: string,
   username: string,
   password: string,
   method: string,
   body?: unknown
 ) {
-  const response = await fetch(path, {
-    method,
-    headers: {
-      Authorization: `Basic ${encodeBasicAuth(username, password)}`,
-      "Content-Type": "application/json"
-    },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  if (!response.ok) {
-    const error = await response.json().catch(() => null) as { message?: string } | null;
-    throw new Error(error?.message || "Migration API request failed.");
-  }
-  if (response.status === 204) {
-    return null as T;
-  }
-  return await response.json() as T;
+  return apiRequest<T>(path, { method, username, password, body });
 }
