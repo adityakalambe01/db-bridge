@@ -8,6 +8,19 @@ export type MigrationJobStatus =
   | "FAILED"
   | "CANCELLED";
 
+export type MigrationDefinition = {
+  id: string;
+  displayName: string;
+  sourceProfileId: string;
+  targetProfileId: string;
+  sourceSnapshotId: string | null;
+  targetSnapshotId: string | null;
+  mappingRevision: number;
+  configJson: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
 export type MigrationJob = {
   id: string;
   definitionId: string;
@@ -52,21 +65,76 @@ export type MigrationEvent = {
   occurredAt: string;
 };
 
-export function listMigrationJobs(username: string, password: string) {
-  return request<MigrationJob[]>("/api/v1/migrations/jobs", username, password, "GET");
+export function listMigrationDefinitions(username: string, password: string) {
+  return request<MigrationDefinition[]>(
+    "/api/v1/migrations/definitions", username, password, "GET");
 }
 
-export function getMigrationTiming(username: string, password: string, jobId: string) {
+export function createMigrationDefinition(
+  username: string,
+  password: string,
+  body: {
+    displayName: string;
+    sourceProfileId: string;
+    targetProfileId: string;
+    mappingRevision?: number;
+    configJson?: string;
+  }
+) {
+  return request<MigrationDefinition>(
+    "/api/v1/migrations/definitions", username, password, "POST", body);
+}
+
+export function createMigrationJob(
+  username: string,
+  password: string,
+  body: {
+    definitionId: string;
+    dryRun: boolean;
+    totalRecords?: number;
+  }
+) {
+  return request<MigrationJob>(
+    "/api/v1/migrations/jobs", username, password, "POST", body);
+}
+
+export function listMigrationJobs(username: string, password: string) {
+  return request<MigrationJob[]>(
+    "/api/v1/migrations/jobs", username, password, "GET");
+}
+
+export function getMigrationTiming(
+  username: string,
+  password: string,
+  jobId: string
+) {
   return request<MigrationTiming>(
     `/api/v1/migrations/jobs/${jobId}/timing`, username, password, "GET");
 }
 
-export function listMigrationEvents(username: string, password: string, jobId: string) {
+export function listMigrationEvents(
+  username: string,
+  password: string,
+  jobId: string
+) {
   return request<MigrationEvent[]>(
     `/api/v1/migrations/jobs/${jobId}/events`, username, password, "GET");
 }
 
-export function cancelMigrationJob(username: string, password: string, jobId: string) {
+export function startMigrationJob(
+  username: string,
+  password: string,
+  jobId: string
+) {
+  return request<MigrationJob>(
+    `/api/v1/migrations/jobs/${jobId}/start`, username, password, "POST");
+}
+
+export function cancelMigrationJob(
+  username: string,
+  password: string,
+  jobId: string
+) {
   return request<MigrationJob>(
     `/api/v1/migrations/jobs/${jobId}/cancel`, username, password, "POST");
 }
@@ -84,14 +152,16 @@ async function request<T>(
   path: string,
   username: string,
   password: string,
-  method: string
+  method: string,
+  body?: unknown
 ) {
   const response = await fetch(path, {
     method,
     headers: {
       Authorization: `Basic ${encodeBasicAuth(username, password)}`,
       "Content-Type": "application/json"
-    }
+    },
+    body: body ? JSON.stringify(body) : undefined
   });
   if (!response.ok) {
     const error = await response.json().catch(() => null) as { message?: string } | null;
