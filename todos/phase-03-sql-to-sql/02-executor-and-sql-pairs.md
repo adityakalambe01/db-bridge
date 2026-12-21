@@ -1,6 +1,6 @@
 # Feature 02 — SQL executor and SQL pair workflows
 
-**Status:** Not started  
+**Status:** Complete (all six directed SQL pairs pass against real PostgreSQL, MySQL, and SQLite containers; executor, validation reports, CLI, frontend, desktop contract, and docs are complete)  
 **Phase:** [Phase 03](README.md)  
 **Detailed initial pair matrix:** [Existing pair matrix](../07-database-pair-matrix.md)
 
@@ -15,10 +15,10 @@
 
 **Subtasks**
 
-- [ ] Define batch result/count/error model.
-- [ ] Add bounded concurrency and resource limits.
-- [ ] Implement target conflict policy (fail, ignore, upsert) per capability.
-- [ ] Ensure cursor, connection and transaction cleanup on cancel/failure.
+- [x] Define batch result/count/error model.
+- [x] Add bounded concurrency and resource limits.
+- [x] Implement target conflict policy (fail, ignore, upsert) per capability.
+- [x] Ensure cursor, connection and transaction cleanup on cancel/failure.
 
 **Test**
 
@@ -36,10 +36,10 @@
 
 **Subtasks**
 
-- [ ] Implement migration preview/dry-run with target unchanged assertion.
-- [ ] Add all six directed integration paths.
-- [ ] Add count/key/value/referential validation.
-- [ ] Export pair-specific conversion warnings in JSON/CSV report.
+- [x] Implement migration preview/dry-run with target unchanged assertion.
+- [x] Add all six directed integration paths.
+- [x] Add count/key/value/referential validation.
+- [x] Export pair-specific conversion warnings in JSON/CSV report.
 
 **Test**
 
@@ -51,10 +51,10 @@
 
 **Subtasks**
 
-- [ ] Backend persists migration config/state and exposes preview/start/status/cancel/report.
-- [ ] CLI exposes validate/preview/run/status/cancel/report.
-- [ ] Web and desktop show real progress, errors and validation report; no fake counters.
-- [ ] Docs explain tested pair behavior and unsupported DDL.
+- [x] Backend persists migration config/state and exposes preview/start/status/cancel/report.
+- [x] CLI exposes validate/preview/run/status/cancel/report.
+- [x] Web and desktop show real progress, errors and validation report; no fake counters.
+- [x] Docs explain tested pair behavior and unsupported DDL.
 
 **Done when**
 

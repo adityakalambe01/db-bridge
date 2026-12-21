@@ -68,6 +68,13 @@ test("preload exposes only approved, validated IPC calls", async () => {
     });
   await api.deleteConnection("admin", "secret",
     "00000000-0000-0000-0000-000000000001");
+  await api.listMigrationJobs("admin", "secret");
+  await api.getMigrationTiming("admin", "secret",
+    "00000000-0000-0000-0000-000000000002");
+  await api.listMigrationEvents("admin", "secret",
+    "00000000-0000-0000-0000-000000000002");
+  await api.cancelMigrationJob("admin", "secret",
+    "00000000-0000-0000-0000-000000000002");
   assert.deepEqual(calls.map(([channel]) => channel), [
     "api:get-status",
     "account:status",
@@ -78,7 +85,11 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "connections:test",
     "connections:discover",
     "connections:update",
-    "connections:delete"
+    "connections:delete",
+    "migrations:list",
+    "migrations:timing",
+    "migrations:events",
+    "migrations:cancel"
   ]);
   assert.deepEqual([...ipcChannels], [
     "api:get-status",
@@ -90,7 +101,11 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "connections:test",
     "connections:discover",
     "connections:update",
-    "connections:delete"
+    "connections:delete",
+    "migrations:list",
+    "migrations:timing",
+    "migrations:events",
+    "migrations:cancel"
   ]);
   assert.throws(() => api.getAccountStatus("", "secret"));
   assert.throws(() =>

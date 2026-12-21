@@ -1,6 +1,6 @@
 # Feature 01 — Canonical relational schema and conversion
 
-**Status:** Not started  
+**Status:** In progress (unit-tested engine implementation complete; container DDL execution pending in P03-F02)  
 **Phase:** [Phase 03](README.md)
 
 ## Task P03-F01-T01 — Canonical relational schema
@@ -14,9 +14,9 @@
 
 **Subtasks**
 
-- [ ] Add schema validation invariants and stable serialization.
-- [ ] Define compatibility rules for schema snapshots.
-- [ ] Document canonical model and extension policy.
+- [x] Add schema validation invariants and stable serialization.
+- [x] Define compatibility rules for schema snapshots.
+- [x] Document canonical model and extension policy.
 
 **Test**
 
@@ -33,9 +33,9 @@
 
 **Subtasks**
 
-- [ ] Implement core primitive and temporal conversion modules in small cohesive files.
-- [ ] Add configurable user override and record it in migration config snapshot.
-- [ ] Ensure unsupported source features remain visible in preview/report.
+- [x] Implement core primitive and temporal conversion modules in small cohesive files.
+- [x] Add configurable user override and record it in migration config snapshot.
+- [x] Ensure unsupported source features remain visible in preview/report.
 
 **Test**
 

@@ -11,7 +11,8 @@ import picocli.CommandLine.Option;
     subcommands = {
         DbBridgeCommand.ConnectorsCommand.class,
         DbBridgeCommand.ConnectionTestCommand.class,
-        DbBridgeCommand.SchemaInspectCommand.class
+        DbBridgeCommand.SchemaInspectCommand.class,
+        MigrationCommands.class
     }
 )
 public class DbBridgeCommand implements Runnable {
