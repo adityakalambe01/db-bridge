@@ -1,6 +1,6 @@
 # Feature 03 — Metadata, migration history and timing
 
-**Status:** Ready for CI verification (Flyway V5 schema, lifecycle service/API, ETA estimator, H2/PostgreSQL-mode tests, backup/upgrade docs, and `PostgresMigrationHistoryIntegrationTest` complete; run `database-tests` CI job against live PostgreSQL to close)  
+**Status:** Complete (Flyway V5 schema, lifecycle service/API, ETA estimator, H2/PostgreSQL-mode tests, backup/upgrade docs, and `PostgresMigrationHistoryIntegrationTest` verified against live Docker PostgreSQL 17)  
 **Phase:** [Phase 03](README.md)
 
 ## Feature goal

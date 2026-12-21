@@ -1,7 +1,7 @@
 "use client";
 
 import { type FormEvent, useState } from "react";
-import { Play, Rocket } from "lucide-react";
+import { AlertTriangle, Play, Rocket } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -43,6 +43,15 @@ export function MigrationWizard({
   const [totalRecords, setTotalRecords] = useState("");
   const [configJson, setConfigJson] = useState("{}");
   const [submitting, setSubmitting] = useState(false);
+
+  const sourceProfile = profiles.find((p) => p.id === sourceProfileId);
+  const targetProfile = profiles.find((p) => p.id === targetProfileId);
+  const sqlProviders = new Set(["postgresql", "mysql", "sqlite", "mariadb", "sqlserver"]);
+  const bothSql = Boolean(
+    sourceProfile && targetProfile &&
+    sqlProviders.has(sourceProfile.connectorId) &&
+    sqlProviders.has(targetProfile.connectorId)
+  );
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -181,6 +190,24 @@ export function MigrationWizard({
               Start job immediately after creating
             </label>
           </div>
+          {sourceProfile && targetProfile && (
+            <div
+              role="status"
+              className={`flex items-start gap-2 rounded-md border px-3 py-2 text-xs text-secondary ${
+                bothSql
+                  ? "border-amber-500/40 bg-amber-500/10"
+                  : "border-red-500/40 bg-red-500/10"
+              }`}
+            >
+              <AlertTriangle className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${bothSql ? "text-amber-500" : "text-red-500"}`} />
+              <span>
+                <strong>{sourceProfile.connectorId} → {targetProfile.connectorId}:</strong>{" "}
+                {bothSql
+                  ? "SQL-to-SQL lifecycle preview/tracking is available. End-to-end automated data execution requires Phase 03 pair verification."
+                  : "Cross-family migration pairs are not yet verified (Phases 04–06). Use dry-run mode only."}
+              </span>
+            </div>
+          )}
           <Button
             type="submit"
             disabled={submitting || !username || !password || profiles.length === 0}

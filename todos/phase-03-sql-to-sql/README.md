@@ -1,6 +1,6 @@
 # Phase 03 — Canonical engine and SQL-to-SQL
 
-**Status:** Ready for CI verification (`P03-F01` and `P03-F02` complete; `P03-F03` docs and `PostgresMigrationHistoryIntegrationTest` added, pending live PostgreSQL run in CI). Detailed SQL migration work is split into feature files.
+**Status:** Complete (`P03-F01`, `P03-F02`, and `P03-F03` verified; `PostgresMigrationHistoryIntegrationTest` passed against live Docker PostgreSQL 17). Detailed SQL migration work is split into feature files.
 
 ## 01. What we will do
 

@@ -43,13 +43,13 @@ function subscribeTheme(listener: () => void) {
 const activeNavItems = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/connections", label: "Connections", icon: Database },
+  { href: "/schema", label: "Schema Explorer", icon: SearchCode },
   { href: "/migrations", label: "Migrations", icon: ArrowLeftRight },
+  { href: "/history", label: "Migration History", icon: History },
   { href: "/settings", label: "Settings", icon: Settings },
 ];
 
 const plannedNavItems = [
-  { label: "Schema Explorer", icon: SearchCode },
-  { label: "Migration History", icon: History },
   { label: "Reports", icon: BarChart3 },
   { label: "Connectors", icon: Plug },
 ];
@@ -84,6 +84,13 @@ export function AppShell({ children }: { children: ReactNode }) {
               </p>
             </div>
           </div>
+          {process.env.NEXT_PUBLIC_TEST_MODE === "true" && (
+            <div className="mb-4 flex items-center justify-center">
+              <Badge variant="warning" className="w-full justify-center text-[10px] tracking-wider uppercase">
+                Test Mode (Docker DBs)
+              </Badge>
+            </div>
+          )}
           <nav className="space-y-1 text-sm" aria-label="Primary">
             {activeNavItems.map(({ href, label, icon: Icon }) => {
               const isActive =

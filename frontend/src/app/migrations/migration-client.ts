@@ -139,6 +139,15 @@ export function cancelMigrationJob(
     `/api/v1/migrations/jobs/${jobId}/cancel`, username, password, "POST");
 }
 
+export async function deleteMigrationJob(
+  username: string,
+  password: string,
+  jobId: string
+) {
+  await request<never>(
+    `/api/v1/migrations/jobs/${jobId}`, username, password, "DELETE");
+}
+
 function encodeBasicAuth(username: string, password: string): string {
   const bytes = new TextEncoder().encode(`${username}:${password}`);
   let binary = "";
@@ -166,6 +175,9 @@ async function request<T>(
   if (!response.ok) {
     const error = await response.json().catch(() => null) as { message?: string } | null;
     throw new Error(error?.message || "Migration API request failed.");
+  }
+  if (response.status === 204) {
+    return null as T;
   }
   return await response.json() as T;
 }

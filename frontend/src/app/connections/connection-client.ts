@@ -80,15 +80,71 @@ export async function testSourceTarget(
     { sourceProfileId, targetProfileId });
 }
 
+export type DiscoveryField = {
+  name: string;
+  dataType: string;
+  nativeType: string;
+  position: number;
+  nullable: boolean;
+  samplingConfidence: number;
+};
+
+export type DiscoveryEntity = {
+  namespace: string;
+  name: string;
+  type: string;
+  fields: DiscoveryField[];
+  primaryKeys: string[];
+  indexes: string[];
+};
+
+export type DiscoveryRelationship = {
+  sourceEntity: string;
+  targetEntity: string;
+  sourceField: string;
+  targetField: string;
+  type: string;
+};
+
+export type DiscoveryResult = {
+  provider: string;
+  namespaces: string[];
+  entities: DiscoveryEntity[];
+  relationships: DiscoveryRelationship[];
+  warnings: string[];
+  metadata: Record<string, unknown>;
+};
+
+export type DiscoverySnapshot = {
+  id: string;
+  profileId: string;
+  discoveredAt: string;
+};
+
 export async function discoverSchema(
   username: string,
   password: string,
   id: string,
   limit = 100
 ) {
-  return request<{profileId: string; snapshotId: string; discovery: unknown}>(
+  return request<{
+    profileId: string;
+    snapshotId: string;
+    discoveredAt?: string;
+    discovery: DiscoveryResult;
+  }>(
     `/api/v1/connections/${id}/discover?limit=${limit}`,
     username, password, "POST");
+}
+
+export async function listSnapshots(
+  username: string,
+  password: string,
+  id: string
+) {
+  return request<DiscoverySnapshot[]>(
+    `/api/v1/connections/${id}/snapshots`,
+    username, password, "GET");
 }
 
 async function request<T>(

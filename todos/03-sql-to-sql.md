@@ -6,12 +6,14 @@
 
 ## Implementation tasks
 
-- [ ] **SQLSQL-01 — Define relational mapping configuration.** Map source schemas/tables/columns to target schemas/tables/columns, including rename, exclude, explicit type override, key mapping, and target table behavior (create, use existing, fail if present). Validate unknown identifiers before starting.
-- [ ] **SQLSQL-02 — Convert relational schema.** Use dialect-aware mapping for types, nullability, defaults, primary/foreign keys, unique constraints, indexes, generated columns, and sequences/identity. Produce actionable loss warnings and require confirmation for lossy/unsupported features.
-- [ ] **SQLSQL-03 — Order DDL and loads safely.** Create target structures in dependency order. For cyclic relationships, plan constraints separately or stage loading; never silently omit constraints. Make target DDL policy explicit (no destructive drop by default).
-- [ ] **SQLSQL-04 — Migrate bounded batches.** Stream rows, bind values as parameters, maintain stable ordering/keyset cursor where available, and write idempotently according to selected target conflict policy.
-- [ ] **SQLSQL-05 — Handle relational edge cases.** Support composite keys, nulls, decimals, timezone-aware and timezone-naive timestamps, binary/LOB streaming, large text, generated target values, reserved names, and default expressions with explicit policy.
-- [ ] **SQLSQL-06 — Validate and report.** Compare row counts, key coverage, selected values/hashes, and referential integrity; report per-table results and conversion warnings.
+- [x] **SQLSQL-01 — Define relational mapping configuration.** Map source schemas/tables/columns to target schemas/tables/columns, including rename, exclude, explicit type override, key mapping, and target table behavior (create, use existing, fail if present). Validate unknown identifiers before starting.
+- [x] **SQLSQL-02 — Convert relational schema.** Use dialect-aware mapping for types, nullability, defaults, primary/foreign keys, unique constraints, indexes, generated columns, and sequences/identity. Produce actionable loss warnings and require confirmation for lossy/unsupported features.
+- [x] **SQLSQL-03 — Order DDL and loads safely.** Create target structures in dependency order. For cyclic relationships, plan constraints separately or stage loading; never silently omit constraints. Make target DDL policy explicit (no destructive drop by default).
+- [x] **SQLSQL-04 — Migrate bounded batches.** Stream rows, bind values as parameters, maintain stable ordering/keyset cursor where available, and write idempotently according to selected target conflict policy.
+- [x] **SQLSQL-05 — Handle relational edge cases.** Support composite keys, nulls, decimals, timezone-aware and timezone-naive timestamps, binary/LOB streaming, large text, generated target values, reserved names, and default expressions with explicit policy.
+- [x] **SQLSQL-06 — Validate and report.** Compare row counts, key coverage, selected values/hashes, and referential integrity; report per-table results and conversion warnings.
+
+> **Status note:** All 6 directed SQL pairs across PostgreSQL, MySQL, and SQLite are verified in Phase 03. MariaDB and SQL Server migration pairs remain scheduled for Phase 07.
 
 ## Tests
 

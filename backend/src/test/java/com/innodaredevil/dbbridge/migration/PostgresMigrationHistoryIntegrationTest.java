@@ -62,8 +62,10 @@ class PostgresMigrationHistoryIntegrationTest {
             Integer.class);
         assertEquals(1, v5Count);
 
-        Principal alice = () -> "pg-alice-" + UUID.randomUUID();
-        Principal bob = () -> "pg-bob-" + UUID.randomUUID();
+        String aliceName = "pg-alice-" + UUID.randomUUID();
+        String bobName = "pg-bob-" + UUID.randomUUID();
+        Principal alice = () -> aliceName;
+        Principal bob = () -> bobName;
         UUID srcProfile = insertProfile(alice.getName(), "pg-src");
         UUID tgtProfile = insertProfile(alice.getName(), "pg-tgt");
         UUID defId = null;
@@ -91,6 +93,8 @@ class PostgresMigrationHistoryIntegrationTest {
                 "Started with token=topsecret");
             service.recordProgress(alice, created.id(),
                 new ProgressUpdateRequest(1000L, 250L, 250L, 0L, 0L, 50L));
+            jdbc.update("UPDATE migration_jobs SET started_at = ? WHERE id = ?",
+                Timestamp.from(Instant.now().minusSeconds(5)), created.id());
 
             TimingResponse timing = service.getTiming(alice, created.id(), 50L);
             assertTrue(timing.etaAvailable());

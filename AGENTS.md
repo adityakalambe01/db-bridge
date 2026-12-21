@@ -31,6 +31,13 @@ These rules apply to all new and modified code in this repository. More-specific
 - Update the relevant `todos/phase-*/README.md` and `todos/README.md` only after acceptance criteria and tests pass.
 - Do not mark a database or migration pair supported until the connector capability suite and end-to-end migration tests pass.
 
+## Test mode and Docker databases
+
+- Control test-mode database usage with the `TEST_MODE` environment variable (`true` or `false`, default `true`).
+- When `TEST_MODE=true`, the entire system must operate in test mode and use **only Docker-managed databases** (started via the Compose `test` profile, e.g., `COMPOSE_PROFILES=test docker compose up -d`). Do not connect to host-installed or external customer databases in test mode.
+- When `TEST_MODE=false`, do not start, require, or default to the Docker test databases (`test-postgres`, `test-mysql`, `test-mariadb`, `test-mongodb`, `test-redis`).
+- All databases used for testing, integration suites, and test-mode verification must run inside Docker containers. Do not rely on unmanaged local database installations.
+
 ## Phase planning
 
 - Each project phase is rooted at `todos/phase-NN-*/README.md`.

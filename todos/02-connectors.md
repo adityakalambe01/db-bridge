@@ -8,15 +8,15 @@ completed connector.
 
 ## Common per-connector implementation checklist
 
-- [ ] Add pinned, compatible driver/client dependency and document its license and runtime requirement.
-- [ ] Implement connection configuration validation and test connectivity without logging credentials.
-- [ ] Implement database/namespace and table/collection discovery.
-- [ ] Implement field/column types, nullability, keys, indexes, constraints, defaults, nested metadata where applicable.
-- [ ] Implement streaming/cursor reads with bounded memory and deterministic close behavior.
-- [ ] Implement bounded batch writes, transaction/idempotency behavior, and useful typed errors.
-- [ ] Declare only verified capabilities.
-- [ ] Add unit tests, container-backed integration tests, edge cases, and documentation.
-- [ ] Run contract suite and at least one source-to-target pair migration test.
+- [x] Add pinned, compatible driver/client dependency and document its license and runtime requirement.
+- [x] Implement connection configuration validation and test connectivity without logging credentials.
+- [x] Implement database/namespace and table/collection discovery.
+- [x] Implement field/column types, nullability, keys, indexes, constraints, defaults, nested metadata where applicable.
+- [x] Implement streaming/cursor reads with bounded memory and deterministic close behavior.
+- [x] Implement bounded batch writes, transaction/idempotency behavior, and useful typed errors.
+- [x] Declare only verified capabilities.
+- [x] Add unit tests, container-backed integration tests, edge cases, and documentation.
+- [ ] Run contract suite and at least one source-to-target pair migration test. *(Contract suites pass for all 11 registered providers; pair migration tests pass for PostgreSQL, MySQL, and SQLite. Remaining providers are scheduled in Phases 04–07.)*
 
 ## CONN-01 — PostgreSQL
 
@@ -86,6 +86,10 @@ Test pagination, conflict revisions, document IDs, attachments policy, authentic
 
 ## CONN-11 — Publish verified compatibility/capability matrix
 
+**Status:** Complete — automated gate implemented in `ConnectorCapabilityMatrixTest` and published at `docs/docs/databases/capability-matrix.mdx`.
+
 Generate or maintain a matrix from connector tests: tested server/client versions, read/write/DDL support, schema coverage, transaction/atomicity guarantees, resumability, and known limitations.
 
 CI should fail if a connector claims a capability without its matching contract/integration test. Documentation must distinguish “connection works” from “migration-ready”.
+
+> **Status summary:** `CONN-01`–`CONN-07`, `CONN-09`, `CONN-10` (plus DynamoDB and Couchbase) are implemented with provider contract and edge-case tests. `CONN-08` (Oracle) remains planned in Phase 07 pending licensing/packaging review.

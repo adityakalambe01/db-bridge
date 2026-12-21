@@ -1,16 +1,20 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { CheckCircle2, Pencil, Plus, RefreshCw, SearchCode, Trash2 } from "lucide-react";
+import { CheckCircle2, Plus, RefreshCw } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
-import { Badge } from "@/components/ui/badge";
+import { SchemaViewer } from "@/components/schema-viewer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input, Select } from "@/components/ui/input";
 import {
-  ConnectionProfile, createConnection, deleteConnection, discoverSchema,
+  ConnectionProfile, DiscoveryResult, createConnection, deleteConnection, discoverSchema,
   listConnections, testConnection, testSourceTarget, updateConnection
 } from "./connection-client";
+import {
+  ConnectionFormFields, EMPTY_STRUCTURED, toOptionsRecord, type StructuredOptions
+} from "./connection-form-fields";
+import { SavedProfilesCard } from "./saved-profiles-card";
 
 const PROVIDERS = [
   ["postgresql", "PostgreSQL"], ["mysql", "MySQL"], ["mariadb", "MariaDB"],
@@ -25,12 +29,15 @@ export default function ConnectionsPage() {
   const [name, setName] = useState("");
   const [connectorId, setConnectorId] = useState("postgresql");
   const [uri, setUri] = useState("");
+  const [inputMode, setInputMode] = useState<"uri" | "structured">("uri");
+  const [structured, setStructured] = useState<StructuredOptions>(EMPTY_STRUCTURED);
   const [secretReference, setSecretReference] = useState("");
   const [profiles, setProfiles] = useState<ConnectionProfile[]>([]);
   const [message, setMessage] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingOptions, setEditingOptions] = useState<Record<string, string>>({});
-  const [discovered, setDiscovered] = useState<unknown>(null);
+  const [discovered, setDiscovered] = useState<DiscoveryResult | null>(null);
+  const [snapshotId, setSnapshotId] = useState("");
   const [sourceId, setSourceId] = useState("");
   const [targetId, setTargetId] = useState("");
 
@@ -46,11 +53,14 @@ export default function ConnectionsPage() {
   async function create(event: FormEvent) {
     event.preventDefault();
     try {
+      const builtOptions = inputMode === "structured"
+        ? { ...(editingId ? editingOptions : {}), ...toOptionsRecord(connectorId, structured) }
+        : (editingId ? editingOptions : undefined);
       const payload = {
         name,
         connectorId,
-        uri: uri || undefined,
-        options: editingId ? editingOptions : undefined,
+        uri: inputMode === "uri" ? (uri || undefined) : undefined,
+        options: builtOptions && Object.keys(builtOptions).length > 0 ? builtOptions : undefined,
         secretReference: secretReference || undefined,
         timeoutSeconds: 10
       };
@@ -83,6 +93,7 @@ export default function ConnectionsPage() {
     try {
       const result = await discoverSchema(username, password, profile.id);
       setDiscovered(result.discovery);
+      setSnapshotId(result.snapshotId);
       setMessage(`Schema discovered into snapshot ${result.snapshotId}`);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Schema discovery failed.");
@@ -162,13 +173,18 @@ export default function ConnectionsPage() {
                   </Select>
                 </label>
                 <label className="block space-y-1 text-sm text-secondary">
-                  <span>Connection URI</span>
-                  <Input aria-label="Connection URI" type="password" placeholder="jdbc:postgresql://..." value={uri} onChange={e => setUri(e.target.value)} />
-                </label>
-                <label className="block space-y-1 text-sm text-secondary">
                   <span>Secret reference</span>
                   <Input aria-label="Secret reference" placeholder="Optional secret ref" value={secretReference} onChange={e => setSecretReference(e.target.value)} />
                 </label>
+                <ConnectionFormFields
+                  connectorId={connectorId}
+                  mode={inputMode}
+                  uri={uri}
+                  structured={structured}
+                  onModeChange={setInputMode}
+                  onUriChange={setUri}
+                  onStructuredChange={setStructured}
+                />
               </div>
               <div className="flex flex-wrap gap-2">
                 <Button type="submit">
@@ -205,34 +221,16 @@ export default function ConnectionsPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader><CardTitle>Saved profiles ({profiles.length})</CardTitle></CardHeader>
-          <CardContent>
-            {profiles.length === 0 ? (
-              <p className="text-sm text-muted-text">No profiles loaded yet.</p>
-            ) : (
-              <ul className="space-y-2">
-                {profiles.map(profile => (
-                  <li key={profile.id} className="flex flex-wrap items-center justify-between gap-3 rounded-md border border-subtle bg-input px-4 py-3 text-sm">
-                    <span className="flex items-center gap-2">
-                      <strong className="text-primary">{profile.name}</strong>
-                      <Badge variant="secondary">{profile.connectorId}</Badge>
-                    </span>
-                    <div className="flex flex-wrap gap-2">
-                      <Button size="sm" variant="outline" onClick={() => test(profile)}><CheckCircle2 className="h-3.5 w-3.5" /> Test</Button>
-                      <Button size="sm" variant="outline" onClick={() => inspect(profile)}><SearchCode className="h-3.5 w-3.5" /> Browse schema</Button>
-                      <Button size="sm" variant="outline" onClick={() => edit(profile)}><Pencil className="h-3.5 w-3.5" /> Edit</Button>
-                      <Button size="sm" variant="destructive" onClick={() => remove(profile)}><Trash2 className="h-3.5 w-3.5" /> Delete</Button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </CardContent>
-        </Card>
+        <SavedProfilesCard
+          profiles={profiles}
+          onTest={test}
+          onInspect={inspect}
+          onEdit={edit}
+          onDelete={remove}
+        />
 
         {discovered !== null && (
-          <Card><CardContent className="p-4"><pre className="overflow-auto text-xs text-secondary">{JSON.stringify(discovered, null, 2)}</pre></CardContent></Card>
+          <SchemaViewer discovery={discovered} snapshotId={snapshotId} />
         )}
         {message && (
           <p role="status" className="rounded-md border border-strong bg-card px-4 py-2 text-sm text-secondary">{message}</p>

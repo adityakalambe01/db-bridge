@@ -1,0 +1,35 @@
+---
+id: capability-matrix
+title: Connector capability matrix
+---
+
+# Connector capability matrix
+
+This matrix distinguishes **provider verification** (connection test, discovery,
+bounded reads/writes, and contract/edge-case suites) from **migration-pair readiness**
+(end-to-end directed migration tests between a source and a target).
+
+The automated gate in `ConnectorCapabilityMatrixTest` fails if a registered
+connector lacks metadata, a matching `*ProviderContractTest`, or core verified
+capabilities (`CONNECTION_TEST`, `DISCOVERY`, `BOUNDED_READ`, `BOUNDED_WRITE`).
+
+## Registered providers
+
+| Provider | Family | Provider status | Migration-pair status |
+|---|---|---|---|
+| PostgreSQL | Relational | Verified (v15–19) | SQL pairs verified: ↔ MySQL, ↔ SQLite |
+| MySQL | Relational | Verified (8.4) | SQL pairs verified: ↔ PostgreSQL, ↔ SQLite |
+| SQLite | Relational | Verified | SQL pairs verified: ↔ PostgreSQL, ↔ MySQL |
+| MariaDB | Relational | Verified | Pending pair suite (Phase 07) |
+| SQL Server | Relational | Verified | Pending pair suite (Phase 07) |
+| MongoDB | Document | Verified (6.0–8.0) | Pending cross-family pairs (Phases 04–06) |
+| Redis | Key-Value | Verified | Pending cross-family pairs (Phases 04–06) |
+| Cassandra | Wide-Column | Verified | Pending cross-family pairs (Phases 04–06) |
+| CouchDB | Document | Verified | Pending cross-family pairs (Phases 04–06) |
+| DynamoDB | Document / KV | Verified | Pending cross-family pairs (Phases 04–06) |
+| Couchbase | Document | Verified | Pending cross-family pairs (Phases 04–06) |
+
+## Not yet implemented
+
+- **Oracle (`CONN-08`)** — Planned in Phase 07 pending JDBC licensing/distribution
+  and external licensed test-image review.

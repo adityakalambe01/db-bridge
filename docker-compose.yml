@@ -28,6 +28,7 @@ services:
       DBBRIDGE_BOOTSTRAP_PASSWORD: ${DBBRIDGE_BOOTSTRAP_PASSWORD:-}
       DBBRIDGE_REQUIRE_HTTPS: ${DBBRIDGE_REQUIRE_HTTPS:-true}
       DBBRIDGE_DESTINATION_ALLOWLIST: ${DBBRIDGE_DESTINATION_ALLOWLIST:-}
+      TEST_MODE: ${TEST_MODE:-true}
     ports:
       - "${API_PORT:-8080}:8080"
     depends_on:
@@ -43,11 +44,59 @@ services:
     build: ./frontend
     environment:
       NEXT_PUBLIC_API_BASE_URL: http://localhost:${API_PORT:-8080}
+      NEXT_PUBLIC_TEST_MODE: ${TEST_MODE:-true}
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
       backend:
         condition: service_healthy
+
+  test-postgres:
+    image: postgres:17-alpine
+    profiles: ["test"]
+    environment:
+      POSTGRES_DB: test_source
+      POSTGRES_USER: test_user
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:-test-only-change-me}
+    ports:
+      - "5433:5432"
+
+  test-mysql:
+    image: mysql:8.4
+    profiles: ["test"]
+    environment:
+      MYSQL_DATABASE: test_target
+      MYSQL_USER: test_user
+      MYSQL_PASSWORD: ${TEST_DB_PASSWORD:-test-only-change-me}
+      MYSQL_ROOT_PASSWORD: ${TEST_DB_PASSWORD:-test-only-change-me}
+    ports:
+      - "3307:3306"
+
+  test-mariadb:
+    image: mariadb:11
+    profiles: ["test"]
+    environment:
+      MARIADB_DATABASE: test_target
+      MARIADB_USER: test_user
+      MARIADB_PASSWORD: ${TEST_DB_PASSWORD:-test-only-change-me}
+      MARIADB_ROOT_PASSWORD: ${TEST_DB_PASSWORD:-test-only-change-me}
+    ports:
+      - "3308:3306"
+
+  test-mongodb:
+    image: mongo:8.0
+    profiles: ["test"]
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: test_user
+      MONGO_INITDB_ROOT_PASSWORD: ${TEST_DB_PASSWORD:-test-only-change-me}
+    ports:
+      - "27018:27017"
+
+  test-redis:
+    image: redis:7-alpine
+    profiles: ["test"]
+    ports:
+      - "6380:6379"
 
 volumes:
   postgres-data:
