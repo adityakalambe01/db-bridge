@@ -1,6 +1,6 @@
 # Feature 04 — SQL MVP additions: SQL Server and MariaDB
 
-**Status:** Not started  
+**Status:** Complete  
 **Phase:** [Phase 02](README.md)  
 **Track:** SQL Phase 1 in [connector catalog](../CONNECTOR-CATALOG.md)
 
@@ -15,10 +15,10 @@
 
 **Subtasks**
 
-- [ ] Add validated connection fields: host, port, database/catalog, schema, auth mode, username/password or secret ref, TLS/encryption/trust settings, timeouts and provider options.
-- [ ] Implement dialect-owned identifier quoting and SQL Server paging/read strategy.
-- [ ] Declare DDL, transaction, bulk, checkpoint and validation capabilities separately.
-- [ ] Add documented least-privilege requirements.
+- [x] Add validated connection fields: host, port, database/catalog, schema, auth mode, username/password or secret ref, TLS/encryption/trust settings, timeouts and provider options.
+- [x] Implement dialect-owned identifier quoting and SQL Server paging/read strategy.
+- [x] Declare DDL, transaction, bulk, checkpoint and validation capabilities separately.
+- [x] Add documented least-privilege requirements.
 
 **Test**
 
@@ -36,9 +36,9 @@
 
 **Subtasks**
 
-- [ ] Add MariaDB-specific connector ID/config schema and driver dependency.
-- [ ] Validate TLS mode and server options with provider-specific names.
-- [ ] Add MariaDB profile to registry and capability catalogue.
+- [x] Add MariaDB-specific connector ID/config schema and driver dependency.
+- [x] Validate TLS mode and server options with provider-specific names.
+- [x] Add MariaDB profile to registry and capability catalogue.
 
 **Test**
 
@@ -48,6 +48,6 @@
 
 ## Task P02-F04-T03 — Publish profiles
 
-- [ ] Add SQL Server and MariaDB provider version/capability docs.
-- [ ] Add the providers to connection selectors only after connection/discovery/write tests pass.
-- [ ] Do not enable a migration pair until Phase 03 pair tests pass.
+- [x] Add SQL Server and MariaDB provider version/capability docs.
+- [x] Add the providers to connection selectors only after connection/discovery/write tests pass.
+- [x] Do not enable a migration pair until Phase 03 pair tests pass.
