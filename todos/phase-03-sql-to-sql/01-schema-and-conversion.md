@@ -1,6 +1,6 @@
 # Feature 01 — Canonical relational schema and conversion
 
-**Status:** In progress (unit-tested engine implementation complete; container DDL execution pending in P03-F02)  
+**Status:** Complete (engine schema, type mapping, DDL planning, and P03-F02 SQL pair container coverage complete)  
 **Phase:** [Phase 03](README.md)
 
 ## Task P03-F01-T01 — Canonical relational schema

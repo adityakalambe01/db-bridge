@@ -1,6 +1,6 @@
 # Phase 03 — Canonical engine and SQL-to-SQL
 
-**Status:** In progress (`P03-F01` engine schema, type mapping, and DDL planning unit-tested). Detailed SQL migration work is split into feature files.
+**Status:** Ready for CI verification (`P03-F01` and `P03-F02` complete; `P03-F03` docs and `PostgresMigrationHistoryIntegrationTest` added, pending live PostgreSQL run in CI). Detailed SQL migration work is split into feature files.
 
 ## 01. What we will do
 

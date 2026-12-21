@@ -1,6 +1,6 @@
 # Feature 03 — Metadata, migration history and timing
 
-**Status:** In progress (Flyway V5 schema, lifecycle service/API, ETA estimator, and H2/PostgreSQL-mode tests pass; real PostgreSQL container test and backup/upgrade doc pending)  
+**Status:** Ready for CI verification (Flyway V5 schema, lifecycle service/API, ETA estimator, H2/PostgreSQL-mode tests, backup/upgrade docs, and `PostgresMigrationHistoryIntegrationTest` complete; run `database-tests` CI job against live PostgreSQL to close)  
 **Phase:** [Phase 03](README.md)
 
 ## Feature goal
@@ -22,7 +22,7 @@ Persist migration definitions, schemas, mapping versions, progress and outcomes 
 - [x] Create schema migration(s), indexes, ownership constraints, and safe deletion rules.
 - [x] Version migration config/mapping snapshots so old reports remain interpretable.
 - [x] Store redacted lifecycle events and typed error codes; avoid raw SQL, row values or credentials.
-- [ ] Document backup requirements and schema upgrade strategy.
+- [x] Document backup requirements and schema upgrade strategy.
 
 **Test**
 

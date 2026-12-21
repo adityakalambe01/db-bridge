@@ -4,11 +4,34 @@ title: Upgrades
 ---
 # Upgrades
 
-Before upgrading, back up the PostgreSQL volume, review dependency changes, rebuild images, and run the backend and frontend validation commands.
+DB Bridge manages its internal metadata PostgreSQL schema with versioned **Flyway** migrations (`backend/src/main/resources/db/migration/V*.sql`). Migrations are forward-only and run automatically during backend startup.
+
+## Schema upgrade strategy
+
+- Each release adds new versioned migrations (for example, `V1`–`V5` covering accounts, connection profiles, and migration metadata/history) without modifying previously applied scripts.
+- Flyway records checksums in `flyway_schema_history`; startup fails fast if an applied migration file was altered.
+- Migration definitions and jobs record `mapping_revision` and redacted config snapshots so historical reports remain interpretable across upgrades.
+
+## Pre-upgrade checklist
+
+1. Take and verify a metadata PostgreSQL backup as described in [Backups](./backups.mdx).
+2. Review new Flyway migration scripts and release notes for any breaking configuration or environment changes.
+3. Rehearse the upgrade against a staging copy restored from your backup when advancing across major versions.
+
+## Performing the upgrade
 
 ```bash
 docker compose down
 docker compose up --build -d
 ```
 
-`down` preserves named volumes.
+`down` preserves named volumes. After startup, verify backend health and confirm the expected Flyway versions are applied with `success = true`:
+
+```bash
+docker compose exec -T postgres psql -U dbbridge -d dbbridge \
+  -c "SELECT version, description, success FROM flyway_schema_history ORDER BY installed_rank;"
+```
+
+## Rollback
+
+Because Flyway migrations are forward-only, roll back a failed schema upgrade by stopping the application, restoring the pre-upgrade `pg_dump` backup into the metadata database, and redeploying the previous container image tag.
