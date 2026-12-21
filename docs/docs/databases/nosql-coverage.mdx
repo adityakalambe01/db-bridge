@@ -1,0 +1,37 @@
+---
+title: NoSQL Connector Coverage (Phase 08)
+---
+
+# NoSQL Connector Coverage Expansion
+
+DB Bridge tracks supplied NoSQL Phases 2–7 and the retained vector-database candidate backlog independently using explicit **model and API-surface profiles** (`NoSqlModelProfiles`). Wire or API compatibility never implies semantic equivalence, TTL preservation, or migration-pair support.
+
+## Profile Families
+
+- **Phase 2 — Document & Key-Value (`NOSQL-P2`)**: ArangoDB document, RavenDB, Amazon DocumentDB, Azure Cosmos DB (separate NoSQL, Mongo, Cassandra, and Gremlin API profiles), Google Firestore, Google Cloud Datastore, ScyllaDB Alternator/KV, Aerospike, Riak KV, LevelDB, RocksDB, and Berkeley DB.
+- **Phase 3 — Graph (`NOSQL-P3`)**: Neo4j, Amazon Neptune (separate Gremlin and OpenCypher profiles), ArangoDB graph, JanusGraph, OrientDB graph, Dgraph, TigerGraph, Memgraph, NebulaGraph, HugeGraph, and SurrealDB graph.
+- **Phase 4 — Wide-Column (`NOSQL-P4`)**: Apache HBase, Google Bigtable, Apache Accumulo, ScyllaDB wide-column (CQL), Apache Kudu, and Apache Ozone (`EVALUATION_ONLY`).
+- **Phase 5 — Search & Analytics (`NOSQL-P5`)**: Elasticsearch, OpenSearch, Apache Solr, Vespa, Meilisearch, Typesense, Manticore Search, and dedicated search/analytics profiles for Apache Druid, Apache Pinot, and ClickHouse.
+- **Phase 6 — Time-Series (`NOSQL-P6`)**: InfluxDB, QuestDB native ILP, TDengine, Apache IoTDB, VictoriaMetrics, Prometheus (`remote-write-only`), M3DB, OpenTSDB, DolphinDB, and GreptimeDB.
+- **Phase 7 — Multi-Model (`NOSQL-P7`)**: SurrealDB, Fauna, FerretDB, OrientDB, ArangoDB multi-model, FoundationDB, Apache Ignite, CrateDB, XTDB, and TerminusDB.
+- **Retained Vector Backlog (`VECTOR-BACKLOG`)**: Milvus, Qdrant, Weaviate, Chroma, Pinecone, and LanceDB. Migrations never regenerate embeddings or call external embedding services implicitly.
+
+## Directed NoSQL Pair Compatibility
+
+`NoSqlPairCompatibilityPlanner` computes directed source-to-target status from declared `ConnectorCapabilities` and `NoSqlModelProfile` metadata:
+
+- `UNSUPPORTED` for remote-write-only sources (e.g., Prometheus), `EVALUATION_ONLY` profiles (e.g., Apache Ozone), missing bounded read/write, or incompatible model families (e.g., `GRAPH -> VECTOR`).
+- `REQUIRES_USER_DECISION` when explicit policies are missing (`ttl_loss_policy`, `vector_metric_and_dimension_policy`, `partition_key_policy`, `reindex_and_analyzer_policy`, `edge_direction_and_dangling_ref_policy`, `timestamp_precision_and_retention_policy`, or `lossy_or_non_resumable_ack`).
+- `SUPPORTED_WITH_RESTRICTIONS` when required policies are acknowledged but semantic caveats remain.
+- `SUPPORTED` when model semantics, bounded I/O, transactions, and checkpointing are all satisfied.
+
+## API, CLI, Web & Desktop Surfaces
+
+- **API:** `GET /api/v1/nosql/profiles`, `GET /api/v1/nosql/profiles/{id}`, `POST /api/v1/nosql/compatibility`.
+- **CLI:** `dbbridge nosql-profiles [--phase NOSQL-P2] [--family DOCUMENT] [--test-access DOCKER_OPEN_SOURCE]`.
+- **Web:** `/catalog/nosql-coverage`.
+- **Desktop:** Preload channel `nosql:profiles` via `window.dbbridge.listNoSqlProfiles(phase?, family?)`.
+
+## Testing Status
+
+Model profiles, pair compatibility rules, API endpoints, CLI filtering, desktop IPC security checks, and docs are verified by automated tests. Live Docker/cloud/vendor container integration tests for external NoSQL providers remain pending and are not claimed as CI-verified.
