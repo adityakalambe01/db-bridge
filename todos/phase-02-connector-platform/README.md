@@ -1,6 +1,6 @@
 # Phase 02 — Connector SDK and core database connectivity
 
-**Status:** In progress.
+**Status:** Complete.
 
 The connector metadata/capability SDK, `ServiceLoader` registry, and reusable
 provider contract test kit are implemented. PostgreSQL passes its contract and
@@ -11,8 +11,11 @@ tests. MongoDB is implemented and passes its MongoDB 6.0, 7.0 and 8.0
 Testcontainers contracts, including authentication, TLS, authorization,
 network-failure, partial bulk-write, and 15 MiB BSON coverage. MongoDB field
 profiling explicitly covers top-level fields; nested document values remain
-preserved but are not recursively profiled. The remaining MVP providers still
-need implementation and real-database contract/integration tests. PostgreSQL's
+preserved but are not recursively profiled. SQL Server and MariaDB pass their
+contract and metadata suites. All five NoSQL MVP providers (Redis, Cassandra,
+CouchDB, DynamoDB, and Couchbase) pass their contract and provider-specific
+edge-case suites (`*EdgeCaseTest`), with migration pairs remaining disabled
+until Phases 03–06. PostgreSQL's
 23 provider, streaming,
 configuration, cancellation, and edge-case tests pass on each supported major
 with no skips.
@@ -59,7 +62,7 @@ flowchart LR
 | PostgreSQL, MySQL, SQLite and MongoDB providers — **Complete** | [02-core-connectors.md](02-core-connectors.md) |
 | Connection/schema API, integration test and security — **Complete** | [03-connection-discovery-and-tests.md](03-connection-discovery-and-tests.md) |
 | SQL MVP additions: Microsoft SQL Server and MariaDB — **Complete** | [04-mvp-sql-additions.md](04-mvp-sql-additions.md) |
-| NoSQL MVP: Redis, Cassandra, CouchDB, DynamoDB and Couchbase | [05-mvp-nosql-connectors.md](05-mvp-nosql-connectors.md) |
+| NoSQL MVP: Redis, Cassandra, CouchDB, DynamoDB and Couchbase — **Complete** | [05-mvp-nosql-connectors.md](05-mvp-nosql-connectors.md) |
 
 Each file breaks **Feature → Task → Subtask checklist**. Sync completed feature statuses here and in the [master tracker](../README.md).
 

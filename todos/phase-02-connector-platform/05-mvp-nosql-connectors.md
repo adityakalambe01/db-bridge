@@ -1,6 +1,6 @@
 # Feature 05 — NoSQL MVP providers
 
-**Status:** In progress (all 5 NoSQL MVP core providers pass live Testcontainers `ConnectorProviderContractTest` suites and are registered in backend/CLI/UI; provider-specific edge-case suites remain)  
+**Status:** Complete (all 5 NoSQL MVP core providers pass live Testcontainers `ConnectorProviderContractTest` and `*EdgeCaseTest` suites and are registered in backend/CLI/UI; migration pairs remain disabled until Phases 03–06)  
 **Phase:** [Phase 02](README.md)  
 **Track:** NoSQL Phase 1 in [connector catalog](../CONNECTOR-CATALOG.md)
 
