@@ -2,6 +2,7 @@ package com.innodaredevil.dbbridge.engine.catalog;
 
 import static com.innodaredevil.dbbridge.engine.catalog.CatalogEntry.SupportStatus.CANDIDATE_PLANNED;
 import static com.innodaredevil.dbbridge.engine.catalog.CatalogEntry.SupportStatus.IMPLEMENTED_CORE;
+import static com.innodaredevil.dbbridge.engine.catalog.CatalogEntry.SupportStatus.PROVIDER_SCAFFOLD;
 import static com.innodaredevil.dbbridge.engine.catalog.CatalogEntry.SupportStatus.REQUIRES_VENDOR_ENV;
 import static com.innodaredevil.dbbridge.engine.catalog.CatalogEntry.Track.SQL;
 import static com.innodaredevil.dbbridge.engine.connector.ConnectorFamily.TIME_SERIES;
@@ -38,25 +39,25 @@ final class SqlCatalogEntries {
                 "Requires SAP HANA Express or licensed environment"),
             sql("sap-ase", "SAP ASE", "SQL-P2", REQUIRES_VENDOR_ENV, "jConnect", "SAP License",
                 "Legacy enterprise dialect requires separate metadata verification"),
-            sql("firebird", "Firebird", "SQL-P2", CANDIDATE_PLANNED, "Jaybird", "LGPL-2.1",
-                "Open-source candidate awaiting provider contract suite"),
-            sql("cockroachdb", "CockroachDB", "SQL-P2", CANDIDATE_PLANNED, "pgJDBC wire", "BSL/Apache-2.0",
-                "PostgreSQL wire-compatible but needs distributed txn and DDL profile"),
-            sql("tidb", "TiDB", "SQL-P2", CANDIDATE_PLANNED, "mysql-connector-j wire", "Apache-2.0",
-                "MySQL wire-compatible; requires distributed key/region profile"),
-            sql("yugabytedb", "YugabyteDB", "SQL-P2", CANDIDATE_PLANNED, "pgJDBC smart driver", "Apache-2.0",
-                "Needs YSQL DDL and retry semantics profile"),
-            sql("oceanbase", "OceanBase", "SQL-P2", CANDIDATE_PLANNED, "OceanBase JDBC", "MulanPSL-2.0",
-                "Requires mode-specific MySQL/Oracle compatibility verification"),
+            sql("firebird", "Firebird", "SQL-P2", PROVIDER_SCAFFOLD, "Jaybird", "LGPL-2.1",
+                "Provider scaffold registered; requires Jaybird driver and Firebird container tests"),
+            sql("cockroachdb", "CockroachDB", "SQL-P2", PROVIDER_SCAFFOLD, "pgJDBC wire", "BSL/Apache-2.0",
+                "Provider scaffold registered with 40001 retry profile; requires CockroachDB cluster tests"),
+            sql("tidb", "TiDB", "SQL-P2", PROVIDER_SCAFFOLD, "mysql-connector-j wire", "Apache-2.0",
+                "Provider scaffold registered with TiDB txn retry codes; requires TiDB cluster tests"),
+            sql("yugabytedb", "YugabyteDB", "SQL-P2", PROVIDER_SCAFFOLD, "pgJDBC smart driver", "Apache-2.0",
+                "YSQL provider scaffold registered (YCQL separated); requires YugabyteDB cluster tests"),
+            sql("oceanbase", "OceanBase", "SQL-P2", PROVIDER_SCAFFOLD, "OceanBase JDBC", "MulanPSL-2.0",
+                "Provider scaffold enforces explicit mysql/oracle mode; requires OceanBase tests"),
             // SQL Phase 3 — Embedded, Analytical & Cloud
-            sql("h2", "H2 Database", "SQL-P3", CANDIDATE_PLANNED, "h2 JDBC", "MPL-2.0/EPL-1.0",
-                "Embedded SQL candidate for lightweight dev/test profiles"),
-            sql("hsqldb", "HSQLDB", "SQL-P3", CANDIDATE_PLANNED, "hsqldb JDBC", "BSD-3-Clause",
-                "Embedded SQL candidate awaiting contract suite"),
-            sql("derby", "Apache Derby", "SQL-P3", CANDIDATE_PLANNED, "derby JDBC", "Apache-2.0",
-                "Embedded SQL candidate awaiting contract suite"),
-            sql("duckdb", "DuckDB", "SQL-P3", CANDIDATE_PLANNED, "duckdb-jdbc", "MIT",
-                "Embedded OLAP engine; requires columnar bulk-load profile"),
+            sql("h2", "H2 Database", "SQL-P3", IMPLEMENTED_CORE, "h2 JDBC", "MPL-2.0/EPL-1.0",
+                "Embedded SQL provider verified in mem/file modes with bounded reads/writes and path policy"),
+            sql("hsqldb", "HSQLDB", "SQL-P3", PROVIDER_SCAFFOLD, "hsqldb JDBC", "BSD-3-Clause",
+                "Embedded SPI scaffold with mem/file/server modes and path policy; awaits driver & live tests"),
+            sql("derby", "Apache Derby", "SQL-P3", PROVIDER_SCAFFOLD, "derby JDBC", "Apache-2.0",
+                "Embedded SPI scaffold with embedded/network modes and path policy; awaits driver & live tests"),
+            sql("duckdb", "DuckDB", "SQL-P3", PROVIDER_SCAFFOLD, "duckdb-jdbc", "MIT",
+                "Embedded OLAP SPI scaffold with mem/file modes and path policy; awaits driver & live tests"),
             sql("clickhouse", "ClickHouse", "SQL-P3", CANDIDATE_PLANNED, "clickhouse-jdbc", "Apache-2.0",
                 "Analytical column store; MergeTree DDL differs from OLTP"),
             sql("snowflake", "Snowflake", "SQL-P3", REQUIRES_VENDOR_ENV, "snowflake-jdbc", "Apache-2.0",

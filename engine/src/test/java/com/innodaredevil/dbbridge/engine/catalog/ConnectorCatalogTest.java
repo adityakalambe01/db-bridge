@@ -30,7 +30,7 @@ class ConnectorCatalogTest {
                 "Expected catalog entries for family: " + family);
         }
         assertTrue(ConnectorCatalog.byPhase("VECTOR-BACKLOG").size() >= 4);
-        assertEquals(11, ConnectorCatalog.byStatus(SupportStatus.IMPLEMENTED_CORE).size());
+        assertEquals(12, ConnectorCatalog.byStatus(SupportStatus.IMPLEMENTED_CORE).size());
         assertTrue(ConnectorCatalog.findById("postgresql").isPresent());
         assertTrue(ConnectorCatalog.findById("qdrant").isPresent());
     }

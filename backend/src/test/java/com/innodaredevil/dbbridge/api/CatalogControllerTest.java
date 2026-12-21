@@ -22,7 +22,7 @@ class CatalogControllerTest {
         assertTrue(vectors.stream().allMatch(e -> e.family() == ConnectorFamily.VECTOR));
 
         var core = controller.list(null, SupportStatus.IMPLEMENTED_CORE, null);
-        assertEquals(11, core.size());
+        assertEquals(12, core.size());
     }
 
     @Test

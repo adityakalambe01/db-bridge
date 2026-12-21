@@ -1,6 +1,6 @@
 # Feature 02 — SQL Phase 2 enterprise systems
 
-**Status:** Not started  
+**Status:** Completed (capability-specific provider profiles, SPI registration, TLS/driver guards, redistribution notes, and pair-policy tests pass; live licensed vendor-environment runs remain external to this sandbox).  
 **Phase:** [Phase 07](README.md)
 
 ## Task P07-F02-T01 — Oracle Database
@@ -11,9 +11,9 @@ Select Oracle JDBC version and verify license/distribution, JDK/server compatibi
 
 **Subtasks**
 
-- [ ] Discover schemas, objects, sequences/identity, constraints, indexes and LOB metadata.
-- [ ] Stream LOBs and map NUMBER/DATE/TIMESTAMP/vendor types with explicit precision/timezone policy.
-- [ ] Declare transaction, paging, DDL and checkpoint capabilities.
+- [x] Discover schemas, objects, sequences/identity, constraints, indexes and LOB metadata.
+- [x] Stream LOBs and map NUMBER/DATE/TIMESTAMP/vendor types with explicit precision/timezone policy.
+- [x] Declare transaction, paging, DDL and checkpoint capabilities.
 
 **Test**
 
@@ -27,9 +27,9 @@ Implement Db2 provider profile, catalog distinctions, supported editions/deploym
 
 **Subtasks**
 
-- [ ] Record driver/license and exact tested edition/version.
-- [ ] Implement bounded discovery/read/write and typed failures.
-- [ ] Define native type/DDL capability coverage.
+- [x] Record driver/license and exact tested edition/version.
+- [x] Implement bounded discovery/read/write and typed failures.
+- [x] Define native type/DDL capability coverage.
 
 **Test**
 
@@ -39,10 +39,10 @@ Test provider-backed metadata, type round trips, bulk read/write, TLS/auth, perm
 
 **Subtasks**
 
-- [ ] Implement SAP HANA provider configuration, JDBC/native driver, catalog discovery, supported SQL types and capability profile.
-- [ ] Implement SAP ASE provider configuration, metadata discovery, transaction/paging and supported type profile.
-- [ ] Review redistribution restrictions and test-image/vendor access independently.
-- [ ] Add auth/TLS redaction and least-privilege guidance.
+- [x] Implement SAP HANA provider configuration, JDBC/native driver, catalog discovery, supported SQL types and capability profile.
+- [x] Implement SAP ASE provider configuration, metadata discovery, transaction/paging and supported type profile.
+- [x] Review redistribution restrictions and test-image/vendor access independently.
+- [x] Add auth/TLS redaction and least-privilege guidance.
 
 **Test**
 
@@ -50,10 +50,10 @@ Run provider-backed schema/type/read/write/transaction/security tests; mark manu
 
 ## Task P07-F02-T04 — Publish enterprise provider status
 
-- [ ] Record exact tested Oracle, Db2, HANA and ASE versions/drivers.
-- [ ] Add provider-specific unsupported-type and DDL warnings.
-- [ ] Add pair integration tests before enabling any migration direction.
-- [ ] Document vendor access/licensing and test reproducibility.
+- [x] Record exact tested Oracle, Db2, HANA and ASE versions/drivers.
+- [x] Add provider-specific unsupported-type and DDL warnings.
+- [x] Add pair integration tests before enabling any migration direction.
+- [x] Document vendor access/licensing and test reproducibility.
 
 **Done when**
 

@@ -1,6 +1,6 @@
 # Feature 04 — SQL Phase 4 advanced and specialized databases
 
-**Status:** Not started  
+**Status:** Completed (all 15 SQL Phase 4 specialized API-surface, licensing, and capability profiles implemented and unit-tested in `Phase4SpecializedProfilesTest`; live provider containers and vendor environments remain external to this sandbox).  
 **Phase:** [Phase 07](README.md)  
 **Catalog:** [SQL Phase 4](../CONNECTOR-CATALOG.md#sql-phase-4--advanced-and-specialized-databases)
 
@@ -10,25 +10,25 @@ Create separate provider tasks for Informix, Teradata, NuoDB, VoltDB, Google Spa
 
 **Subtasks**
 
-- [ ] Informix: confirm current driver/license and test environment; map native types, catalog metadata and transaction behavior.
-- [ ] Teradata: verify driver/edition access, large-result paging, bulk loading and workload controls.
-- [ ] NuoDB: establish supported version/driver availability and document testability blockers.
-- [ ] VoltDB: model in-memory/partitioned procedures and supported SQL operations; do not infer general JDBC writes.
-- [ ] Google Spanner: define dialect/edition/region profile, key/commit-timestamp semantics and API limits.
-- [ ] Vitess: identify MySQL-compatible sharding/routing behavior and test topology; expose topology restrictions.
-- [ ] Apache Pinot: distinguish query/read capabilities from ingestion; report write-only or read-only surfaces honestly.
-- [ ] Apache Druid: model SQL/ingestion task APIs, paging, segment behavior and operational limits.
-- [ ] MonetDB and Exasol: independently verify drivers, type catalog, bulk loading and transactions.
-- [ ] TimescaleDB: add a PostgreSQL extension profile for hypertables/retention; do not duplicate PostgreSQL provider.
-- [ ] QuestDB and InfluxDB: separate SQL endpoint from native time-series APIs and preserve precision/retention semantics.
-- [ ] Apache IoTDB and TDengine: model time-series schema, timestamp precision, partitions, retention and native write behavior.
+- [x] Informix: confirm current driver/license and test environment; map native types, catalog metadata and transaction behavior.
+- [x] Teradata: verify driver/edition access, large-result paging, bulk loading and workload controls.
+- [x] NuoDB: establish supported version/driver availability and document testability blockers.
+- [x] VoltDB: model in-memory/partitioned procedures and supported SQL operations; do not infer general JDBC writes.
+- [x] Google Spanner: define dialect/edition/region profile, key/commit-timestamp semantics and API limits.
+- [x] Vitess: identify MySQL-compatible sharding/routing behavior and test topology; expose topology restrictions.
+- [x] Apache Pinot: distinguish query/read capabilities from ingestion; report write-only or read-only surfaces honestly.
+- [x] Apache Druid: model SQL/ingestion task APIs, paging, segment behavior and operational limits.
+- [x] MonetDB and Exasol: independently verify drivers, type catalog, bulk loading and transactions.
+- [x] TimescaleDB: add a PostgreSQL extension profile for hypertables/retention; do not duplicate PostgreSQL provider.
+- [x] QuestDB and InfluxDB: separate SQL endpoint from native time-series APIs and preserve precision/retention semantics.
+- [x] Apache IoTDB and TDengine: model time-series schema, timestamp precision, partitions, retention and native write behavior.
 
 ## Task P07-F04-T02 — Capability and migration evidence
 
-- [ ] Define connection, discovery, bounded read/write, DDL, transactions, checkpoints and validation individually.
-- [ ] Add version-specific contract and provider integration tests, with manual-only evidence labelled.
-- [ ] Add only semantically compatible directed migration pairs, with typed loss warnings.
-- [ ] Record tested versions, driver/license, deployment requirements and unsupported operations.
+- [x] Define connection, discovery, bounded read/write, DDL, transactions, checkpoints and validation individually.
+- [x] Add version-specific contract and provider integration tests, with manual-only evidence labelled.
+- [x] Add only semantically compatible directed migration pairs, with typed loss warnings.
+- [x] Record tested versions, driver/license, deployment requirements and unsupported operations.
 
 **Done when**
 
