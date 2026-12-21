@@ -1,6 +1,6 @@
 # Feature 02 — Normalization, loading and SQL target pairs
 
-**Status:** Not started  
+**Status:** Completed (unit tests and Docker-backed MongoDB -> PostgreSQL/MySQL/SQLite integration tests passed)  
 **Phase:** [Phase 05](README.md)
 
 ## Task P05-F02-T01 — Implement nested normalization strategies
@@ -14,9 +14,9 @@
 
 **Subtasks**
 
-- [ ] Define normalization config and target capability checks.
-- [ ] Generate DDL with correct FK/key ordering and cycle behavior.
-- [ ] Include field origin/source path metadata in generated mapping.
+- [x] Define normalization config and target capability checks.
+- [x] Generate DDL with correct FK/key ordering and cycle behavior.
+- [x] Include field origin/source path metadata in generated mapping.
 
 **Test**
 
@@ -34,9 +34,9 @@
 
 **Subtasks**
 
-- [ ] Add PostgreSQL, MySQL and SQLite target writer support.
-- [ ] Implement failure classification and bounded retry.
-- [ ] Add count/key/value validation and conversion report.
+- [x] Add PostgreSQL, MySQL and SQLite target writer support.
+- [x] Implement failure classification and bounded retry.
+- [x] Add count/key/value validation and conversion report.
 
 **Test**
 
@@ -47,10 +47,10 @@
 
 **Subtasks**
 
-- [ ] API returns profile, warnings and decision-required fields before execution.
-- [ ] CLI accepts versioned mapping config and prints machine-readable warnings.
-- [ ] Web/Electron allow per-field strategy and show exact excluded/quarantined count.
-- [ ] Docs describe inference coverage and tested target profiles.
+- [x] API returns profile, warnings and decision-required fields before execution.
+- [x] CLI accepts versioned mapping config and prints machine-readable warnings.
+- [x] Web/Electron allow per-field strategy and show exact excluded/quarantined count.
+- [x] Docs describe inference coverage and tested target profiles.
 
 **Done when**
 

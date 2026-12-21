@@ -1,6 +1,6 @@
 # Phase 04 — SQL-to-NoSQL
 
-**Status:** Not started. Child feature files split mapping, relationships and execution work.
+**Status:** Completed. Both feature checklists and Docker-backed SQL-to-MongoDB pair integration tests passed.
 
 ## 01. What we will do
 

@@ -12,7 +12,10 @@ export const ipcChannels = [
   "migrations:list",
   "migrations:timing",
   "migrations:events",
-  "migrations:cancel"
+  "migrations:cancel",
+  "catalog:list",
+  "compatibility:check",
+  "sql2nosql:validation-report"
 ] as const;
 
 export interface DesktopApi {
@@ -66,6 +69,12 @@ export interface DesktopApi {
     username: string,
     password: string,
     jobId: string
+  ) => Promise<unknown>;
+  listCatalog: (family?: string) => Promise<unknown>;
+  checkCompatibility: (request: Record<string, unknown>) => Promise<unknown>;
+  exportValidationReport: (
+    report: Record<string, unknown>,
+    format?: "json" | "csv"
   ) => Promise<unknown>;
 }
 
@@ -150,6 +159,19 @@ export function createDesktopApi(invoke: Invoke): DesktopApi {
     cancelMigrationJob: (username, password, jobId) => {
       requireCredentials(username, password);
       return invoke("migrations:cancel", { username, password, jobId });
+    },
+    listCatalog: (family) => invoke("catalog:list", family),
+    checkCompatibility: (request) => {
+      if (!request || typeof request !== "object" || Array.isArray(request)) {
+        throw new Error("Compatibility request must be an object");
+      }
+      return invoke("compatibility:check", request);
+    },
+    exportValidationReport: (report, format = "json") => {
+      if (!report || typeof report !== "object" || Array.isArray(report)) {
+        throw new Error("Validation report must be an object");
+      }
+      return invoke("sql2nosql:validation-report", { report, format });
     }
   };
   return Object.freeze(api);

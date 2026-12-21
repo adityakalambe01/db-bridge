@@ -1,6 +1,6 @@
 # Feature 02 — Document loading, validation and pair completion
 
-**Status:** Not started  
+**Status:** Completed (unit tests and Docker-backed PostgreSQL/MySQL/SQLite -> MongoDB integration tests passed)  
 **Phase:** [Phase 04](README.md)
 
 ## Task P04-F02-T01 — Transform and bulk-write documents
@@ -14,10 +14,10 @@
 
 **Subtasks**
 
-- [ ] Add BSON conversion for SQL scalars, decimals, temporal values, binary, nulls and large values.
-- [ ] Add bulk writer backpressure and cancellation.
-- [ ] Redact row values from exception/log output.
-- [ ] Persist retry/checkpoint state only after committed writes.
+- [x] Add BSON conversion for SQL scalars, decimals, temporal values, binary, nulls and large values.
+- [x] Add bulk writer backpressure and cancellation.
+- [x] Redact row values from exception/log output.
+- [x] Persist retry/checkpoint state only after committed writes.
 
 **Test**
 
@@ -34,9 +34,9 @@
 
 **Subtasks**
 
-- [ ] Add validation levels and consistent report schema.
-- [ ] Add JSON/CSV export with escaping and size bounds.
-- [ ] Display the same report through API, CLI, web and Electron.
+- [x] Add validation levels and consistent report schema.
+- [x] Add JSON/CSV export with escaping and size bounds.
+- [x] Display the same report through API, CLI, web and Electron.
 
 **Test**
 
@@ -47,11 +47,11 @@
 
 **Subtasks**
 
-- [ ] PostgreSQL -> MongoDB container integration fixture.
-- [ ] MySQL -> MongoDB container integration fixture.
-- [ ] SQLite -> MongoDB fixture.
-- [ ] For each: test mapped values/IDs, chosen relationship policy, validation, interruption/retry and docs.
-- [ ] Enable UI/CLI pair only after that pair's test suite passes.
+- [x] PostgreSQL -> MongoDB container integration fixture.
+- [x] MySQL -> MongoDB container integration fixture.
+- [x] SQLite -> MongoDB fixture.
+- [x] For each: test mapped values/IDs, chosen relationship policy, validation, interruption/retry and docs.
+- [x] Enable UI/CLI pair only after that pair's test suite passes.
 
 **Done when**
 

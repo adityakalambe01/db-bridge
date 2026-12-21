@@ -22,8 +22,8 @@ capabilities (`CONNECTION_TEST`, `DISCOVERY`, `BOUNDED_READ`, `BOUNDED_WRITE`).
 | SQLite | Relational | Verified | SQL pairs verified: ↔ PostgreSQL, ↔ MySQL |
 | MariaDB | Relational | Verified | Pending pair suite (Phase 07) |
 | SQL Server | Relational | Verified | Pending pair suite (Phase 07) |
-| MongoDB | Document | Verified (6.0–8.0) | Pending cross-family pairs (Phases 04–06) |
-| Redis | Key-Value | Verified | Pending cross-family pairs (Phases 04–06) |
+| MongoDB | Document | Verified (6.0–8.0) | Verified: ↔ PostgreSQL, ↔ MySQL, ↔ SQLite, ↔ MongoDB, → Redis |
+| Redis | Key-Value | Verified | Verified: MongoDB → Redis (explicit policy + TTL) |
 | Cassandra | Wide-Column | Verified | Pending cross-family pairs (Phases 04–06) |
 | CouchDB | Document | Verified | Pending cross-family pairs (Phases 04–06) |
 | DynamoDB | Document / KV | Verified | Pending cross-family pairs (Phases 04–06) |
