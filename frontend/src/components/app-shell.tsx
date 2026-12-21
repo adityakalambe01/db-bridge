@@ -71,7 +71,13 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="min-h-screen bg-app text-primary">
-      <aside className="fixed inset-y-0 left-0 flex w-64 flex-col justify-between border-r border-subtle bg-card p-5">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-accent focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-white focus:outline-none focus:ring-2 focus:ring-white"
+      >
+        Skip to main content
+      </a>
+      <aside className="flex w-full flex-col justify-between border-b border-subtle bg-card p-5 md:fixed md:inset-y-0 md:left-0 md:w-64 md:border-r md:border-b-0">
         <div>
           <div className="mb-8 flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-accent text-white shadow-sm">
@@ -151,7 +157,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           </span>
         </button>
       </aside>
-      <main className="ml-64 px-8 py-6">{children}</main>
+      <main id="main-content" tabIndex={-1} className="px-4 py-6 focus:outline-none md:ml-64 md:px-8">
+        {children}
+      </main>
     </div>
   );
 }

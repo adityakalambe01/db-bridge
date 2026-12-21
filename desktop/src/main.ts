@@ -1,10 +1,14 @@
 import { app, BrowserWindow, ipcMain, IpcMainInvokeEvent } from "electron";
 import * as path from "node:path";
 import { registerCatalogIpc } from "./catalog-ipc";
+import { validateApiEndpoint } from "./config-validation";
+import { registerMigrationsIpc } from "./migrations-ipc";
 import { sameOrigin, validateHttpUrl } from "./security";
 import { secureWebPreferences } from "./window-options";
 
-const apiBaseUrl = process.env.DB_BRIDGE_API_URL ?? "http://127.0.0.1:8080";
+const apiBaseUrl = validateApiEndpoint(
+  process.env.DB_BRIDGE_API_URL ?? "http://127.0.0.1:8080"
+).toString().replace(/\/$/, "");
 const desktopUrl = process.env.DB_BRIDGE_DESKTOP_URL ?? "http://127.0.0.1:3000";
 
 function createWindow(): void {
@@ -191,6 +195,7 @@ function validateId(id: unknown): string {
 }
 
 registerCatalogIpc(apiBaseUrl, authorizeSender);
+registerMigrationsIpc(apiBaseUrl, authorizeSender);
 
 app.whenReady().then(createWindow);
 app.on("activate", () => {

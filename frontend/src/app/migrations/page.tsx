@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Activity, Clock, Loader2, Play, RefreshCw, Square, XCircle } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Activity, Clock, Download, Loader2, Play, RefreshCw, Square, XCircle } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -9,17 +9,9 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { listConnections, type ConnectionProfile } from "../connections/connection-client";
 import {
-  cancelMigrationJob,
-  getMigrationTiming,
-  listMigrationDefinitions,
-  listMigrationEvents,
-  listMigrationJobs,
-  startMigrationJob,
-  type MigrationDefinition,
-  type MigrationEvent,
-  type MigrationJob,
-  type MigrationJobStatus,
-  type MigrationTiming,
+  cancelMigrationJob, downloadMigrationReport, getMigrationTiming, listMigrationDefinitions,
+  listMigrationEvents, listMigrationJobs, startMigrationJob, type MigrationDefinition,
+  type MigrationEvent, type MigrationJob, type MigrationJobStatus, type MigrationTiming,
 } from "./migration-client";
 import { MigrationWizard } from "./migration-wizard";
 
@@ -44,6 +36,17 @@ export default function MigrationsPage() {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [autoRefresh, setAutoRefresh] = useState(false);
+
+  const hasActiveJob = jobs.some((job) => !terminalStatuses.includes(job.status));
+
+  useEffect(() => {
+    if (!autoRefresh || !hasActiveJob || !username || !password) return;
+    const timer = window.setInterval(() => {
+      void listMigrationJobs(username, password).then(setJobs).catch(() => undefined);
+    }, 5000);
+    return () => window.clearInterval(timer);
+  }, [autoRefresh, hasActiveJob, username, password]);
 
   async function refreshAll() {
     setError("");
@@ -119,27 +122,19 @@ export default function MigrationsPage() {
               {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
               {loading ? "Loading..." : "Load connections & jobs"}
             </Button>
+            <label className="flex items-center gap-2 text-xs text-secondary">
+              <input type="checkbox" checked={autoRefresh} onChange={(e) => setAutoRefresh(e.target.checked)} />
+              Auto-refresh active jobs (5s)
+            </label>
           </CardContent>
         </Card>
 
-        {error && (
-          <p role="alert" className="rounded-md border border-red-800/50 bg-red-950/20 px-4 py-2 text-sm text-red-500">
-            {error}
-          </p>
-        )}
-        {message && (
-          <p className="rounded-md border border-emerald-800/50 bg-emerald-950/20 px-4 py-2 text-sm text-emerald-500">
-            {message}
-          </p>
-        )}
+        {error && <p role="alert" className="rounded-md border border-red-800/50 bg-red-950/20 px-4 py-2 text-sm text-red-500">{error}</p>}
+        {message && <p className="rounded-md border border-emerald-800/50 bg-emerald-950/20 px-4 py-2 text-sm text-emerald-500">{message}</p>}
 
         <MigrationWizard
-          username={username}
-          password={password}
-          profiles={profiles}
-          onCreated={refreshAll}
-          onMessage={setMessage}
-          onError={setError}
+          username={username} password={password} profiles={profiles}
+          onCreated={refreshAll} onMessage={setMessage} onError={setError}
         />
 
         <Card>
@@ -208,10 +203,18 @@ export default function MigrationsPage() {
 
         {selectedTiming && (
           <Card>
-            <CardHeader>
+            <CardHeader className="flex flex-row items-center justify-between gap-2">
               <CardTitle className="flex items-center gap-2">
                 <Clock className="h-4 w-4 text-accent-text" /> Timing ({selectedTiming.jobId})
               </CardTitle>
+              <div className="flex gap-1.5">
+                <Button size="sm" variant="outline" onClick={() => void downloadMigrationReport(username, password, selectedTiming.jobId, "json").catch((e) => setError(e instanceof Error ? e.message : "Report download failed."))}>
+                  <Download className="h-3.5 w-3.5" /> JSON
+                </Button>
+                <Button size="sm" variant="outline" onClick={() => void downloadMigrationReport(username, password, selectedTiming.jobId, "csv").catch((e) => setError(e instanceof Error ? e.message : "Report download failed."))}>
+                  <Download className="h-3.5 w-3.5" /> CSV
+                </Button>
+              </div>
             </CardHeader>
             <CardContent className="text-sm text-secondary">
               Elapsed: {selectedTiming.elapsedMillis} ms | Rate: {selectedTiming.recordsPerSecond ?? "N/A"} rec/s | ETA:{" "}

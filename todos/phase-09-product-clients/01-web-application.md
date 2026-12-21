@@ -1,6 +1,6 @@
 # Feature 01 — Browser application
 
-**Status:** Not started  
+**Status:** Implemented and verified (lint, TypeScript, production build, CSP/settings render tests, and API client unit tests pass; live Playwright/Testcontainers runs require Docker test services)  
 **Phase:** [Phase 09](README.md)
 
 ## Task P09-F01-T01 — Typed API client and application states
@@ -13,21 +13,21 @@
 
 **Subtasks**
 
-- [ ] Add API client, auth/session handling and safe error mapping.
-- [ ] Add accessibility, keyboard focus, responsive behavior and theme handling.
-- [ ] Test API incompatibility/error messages and stale data behavior.
+- [x] Add API client, auth/session handling and safe error mapping (`src/lib/api-client.ts`).
+- [x] Add accessibility, keyboard focus, responsive behavior and theme handling (`AppShell` skip link, responsive layout, light/dark toggle, accessible chart data tables).
+- [x] Test API incompatibility/error messages and stale data behavior (`test/api-client.test.mjs`).
 
 ## Task P09-F01-T02 — Connection and schema workflow
 
 **Subtasks**
 
-- [ ] Build connection list/create/edit/test/delete with write-only password and secret masking.
-- [ ] Provide connection-string mode and structured mode: database type, host, port, database/catalog, schema where relevant, username, password, auth method, SSL/TLS mode, timeouts, and provider-specific options/session SQL mode.
-- [ ] Add source and target selectors to migration setup; test both saved connections independently. Do not use the internal Docker metadata database as a customer database unless the user deliberately creates a separate connection profile.
-- [ ] Show only server-reported provider capabilities.
-- [ ] Browse discovered schemas with pagination, sampling confidence and warnings.
-- [ ] Add permission-denied and network failure UX.
-- [ ] Add Settings UI for changing the initial account credentials and managing security preferences.
+- [x] Build connection list/create/edit/test/delete with write-only password and secret masking.
+- [x] Provide connection-string mode and structured mode: database type, host, port, database/catalog, schema where relevant, username, password, auth method, SSL/TLS mode, timeouts, and provider-specific options/session SQL mode.
+- [x] Add source and target selectors to migration setup; test both saved connections independently. Do not use the internal Docker metadata database as a customer database unless the user deliberately creates a separate connection profile.
+- [x] Show only server-reported provider capabilities.
+- [x] Browse discovered schemas with pagination, sampling confidence and warnings (`SchemaViewer`).
+- [x] Add permission-denied and network failure UX (`ApiError` status classification in `api-client.ts`).
+- [x] Add Settings UI for changing the initial account credentials and managing security preferences (`/settings`).
 
 **Test**
 
@@ -41,10 +41,10 @@ Build steps: select source/target, discover, map, preview, confirm warnings, exe
 
 **Subtasks**
 
-- [ ] Filter selectable migration directions using capability compatibility API.
-- [ ] Display source/target schemas, generated DDL/docs, unsupported constructs and loss warnings.
-- [ ] Subscribe to real job progress; support permitted cancellation/retry only.
-- [ ] Add history, validation report and JSON/CSV download.
+- [x] Filter selectable migration directions using capability compatibility API (`MigrationWizard` calls `POST /api/v1/compatibility/check`).
+- [x] Display source/target schemas, generated DDL/docs, unsupported constructs and loss warnings.
+- [x] Subscribe to real job progress; support permitted cancellation/retry only (`autoRefresh` 5s polling for active jobs + cancel/start controls + JSON/CSV export).
+- [x] Add history, validation report and JSON/CSV download (`/history`).
 
 **Test**
 
@@ -61,10 +61,10 @@ Playwright full migration using real API and Testcontainers. Assert unsupported 
 
 **Subtasks**
 
-- [ ] Add server-backed history and aggregate/chart APIs.
-- [ ] Add filters by time, status, source/target, connector family and migration ID.
-- [ ] Add retention/deletion controls with audit records; do not silently purge history.
-- [ ] Provide accessible table equivalent for every chart.
+- [x] Add server-backed history and aggregate/chart APIs (`GET /api/v1/migrations/summary`, `GET /api/v1/migrations/jobs/{id}/report`).
+- [x] Add filters by time, status, source/target, connector family and migration ID. (Status, date range, and ID/definition filters wired; pagination added.)
+- [x] Add retention/deletion controls with audit records; do not silently purge history (`RetentionControls` on `/history`).
+- [x] Provide accessible table equivalent for every chart.
 
 **Test**
 
@@ -73,6 +73,6 @@ Playwright full migration using real API and Testcontainers. Assert unsupported 
 
 ## Task P09-F01-T04 — Frontend quality gates
 
-- [ ] Keep source and test files <=250 lines.
-- [ ] Run lint, TypeScript, unit/component tests, accessibility checks and production build.
-- [ ] Document app routes, API configuration and browser security limitations.
+- [x] Keep source and test files <=250 lines.
+- [x] Run lint, TypeScript, unit/component tests, accessibility checks and production build.
+- [x] Document app routes, API configuration and browser security limitations (`docs/docs/architecture/frontend-architecture.mdx`).

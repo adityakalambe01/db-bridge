@@ -2,6 +2,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const {
   browserSecurity,
+  isAllowedExternalUrl,
   sameOrigin,
   validateHttpUrl
 } = require("../dist/security.js");
@@ -31,6 +32,9 @@ test("allows only HTTP and HTTPS external values", () => {
   assert.equal(validateHttpUrl("https://example.com")?.protocol, "https:");
   assert.equal(validateHttpUrl("file:///tmp/private") , null);
   assert.equal(validateHttpUrl("javascript:alert(1)") , null);
+  assert.equal(isAllowedExternalUrl("https://docs.example.com/guide", ["docs.example.com"]), true);
+  assert.equal(isAllowedExternalUrl("https://evil.example.com/guide", ["docs.example.com"]), false);
+  assert.equal(isAllowedExternalUrl("javascript:alert(1)", ["docs.example.com"]), false);
 });
 
 test("normalizes root frame URLs to the configured origin", () => {
@@ -75,6 +79,9 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "00000000-0000-0000-0000-000000000002");
   await api.cancelMigrationJob("admin", "secret",
     "00000000-0000-0000-0000-000000000002");
+  await api.getMigrationSummary("admin", "secret", { status: "COMPLETED" });
+  await api.getMigrationReport("admin", "secret",
+    "00000000-0000-0000-0000-000000000002", "csv");
   await api.listCatalog("SQL");
   await api.listSqlProfiles("SQL-P2");
   await api.listNoSqlProfiles("NOSQL-P2", "DOCUMENT");
@@ -95,6 +102,8 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "migrations:timing",
     "migrations:events",
     "migrations:cancel",
+    "migrations:summary",
+    "migrations:report",
     "catalog:list",
     "sql:profiles",
     "nosql:profiles",
@@ -116,6 +125,8 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "migrations:timing",
     "migrations:events",
     "migrations:cancel",
+    "migrations:summary",
+    "migrations:report",
     "catalog:list",
     "sql:profiles",
     "nosql:profiles",

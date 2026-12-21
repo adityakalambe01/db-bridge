@@ -29,7 +29,7 @@ export function StatusBarChart({ data }: { data: ChartDatum[] }) {
     );
   }
   return (
-    <div className="h-56 w-full">
+    <div className="h-56 w-full" role="img" aria-label="Migration jobs by status bar chart">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
           <CartesianGrid strokeDasharray="3 3" stroke="var(--border-subtle)" />
@@ -51,6 +51,7 @@ export function StatusBarChart({ data }: { data: ChartDatum[] }) {
           </Bar>
         </BarChart>
       </ResponsiveContainer>
+      <ChartDataTable caption="Migration jobs by status" data={data} />
     </div>
   );
 }
@@ -65,7 +66,7 @@ export function RecordsDonutChart({ data }: { data: ChartDatum[] }) {
     );
   }
   return (
-    <div className="h-56 w-full">
+    <div className="h-56 w-full" role="img" aria-label="Processed records breakdown donut chart">
       <ResponsiveContainer width="100%" height="100%">
         <PieChart>
           <Pie
@@ -93,6 +94,29 @@ export function RecordsDonutChart({ data }: { data: ChartDatum[] }) {
           />
         </PieChart>
       </ResponsiveContainer>
+      <ChartDataTable caption="Processed records breakdown" data={data} />
     </div>
+  );
+}
+
+function ChartDataTable({ caption, data }: { caption: string; data: ChartDatum[] }) {
+  return (
+    <table className="sr-only">
+      <caption>{caption}</caption>
+      <thead>
+        <tr>
+          <th scope="col">Category</th>
+          <th scope="col">Count</th>
+        </tr>
+      </thead>
+      <tbody>
+        {data.map((entry) => (
+          <tr key={entry.label}>
+            <td>{entry.label}</td>
+            <td>{entry.count}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
   );
 }

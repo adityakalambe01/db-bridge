@@ -29,15 +29,16 @@ export default function SqlCoveragePage() {
   useEffect(() => {
     const query = phase ? `?phase=${encodeURIComponent(phase)}` : "";
     let cancelled = false;
-    setLoading(true);
-    setError(null);
     fetch(`/api/v1/sql/profiles${query}`)
       .then(async (res) => {
         if (!res.ok) throw new Error(`SQL profiles request failed (${res.status})`);
         return (await res.json()) as SqlDialectProfile[];
       })
       .then((data) => {
-        if (!cancelled) setProfiles(data);
+        if (!cancelled) {
+          setProfiles(data);
+          setError(null);
+        }
       })
       .catch((err: Error) => {
         if (!cancelled) setError(err.message);

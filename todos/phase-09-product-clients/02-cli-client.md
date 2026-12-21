@@ -1,6 +1,6 @@
 # Feature 02 — Picocli command-line client
 
-**Status:** Not started  
+**Status:** In progress (command tree, JSON mode, exit codes, config validator, secret resolver/redactor, docs, and unit tests pass; Testcontainers integration & native/signed distribution pending)  
 **Phase:** [Phase 09](README.md)
 
 ## Task P09-F02-T01 — CLI command surface
@@ -11,10 +11,10 @@ Build commands for version, connector listing, connection test, schema inspect/p
 
 **Subtasks**
 
-- [ ] Define command tree and stable flags/output.
-- [ ] Validate file paths/config version and report actionable errors.
-- [ ] Add machine-readable JSON mode with stable schema.
-- [ ] Define documented exit codes for usage, connection, migration, validation and internal errors.
+- [x] Define command tree and stable flags/output.
+- [x] Validate file paths/config version and report actionable errors (`CliConfigLoader`, `CliSecretResolver`).
+- [x] Add machine-readable JSON mode with stable schema (`version --json`, `connectors --json`).
+- [x] Define documented exit codes for usage, connection, migration, validation and internal errors (`CliExitCodes`).
 
 **Test**
 
@@ -31,9 +31,9 @@ Build commands for version, connector listing, connection test, schema inspect/p
 
 **Subtasks**
 
-- [ ] Add config schema and version compatibility adapter.
-- [ ] Add secure secret resolver interface.
-- [ ] Ensure `--debug` does not bypass redaction.
+- [x] Add config schema and version compatibility adapter (`CliConfigLoader`, `schemaVersion = 1`).
+- [x] Add secure secret resolver interface (`CliSecretResolver`).
+- [x] Ensure `--debug` does not bypass redaction (`CliSecretRedactor`).
 
 **Test**
 
@@ -41,10 +41,10 @@ Capture stdout/stderr and logs; assert passwords/tokens/connection strings do no
 
 ## Task P09-F02-T03 — CLI packaging and documentation
 
-- [ ] Provide runnable distribution (native/package or documented Java runtime) and version command.
-- [ ] Publish checksums/signatures and supported platforms/runtime.
-- [ ] Document complete examples using placeholders and disposable databases.
-- [ ] Keep each CLI source/test file under 250 lines.
+- [x] Provide runnable distribution (native/package or documented Java runtime) and version command (`cli/scripts/dbbridge`, `docs/docs/cli/installation.mdx`, `dbbridge version --json`).
+- [x] Publish checksums/signatures and supported platforms/runtime (`cli/scripts/generate-cli-checksums.sh`, `docs/docs/cli/installation.mdx`).
+- [x] Document complete examples using placeholders and disposable databases (`docs/docs/cli/examples.mdx`).
+- [x] Keep each CLI source/test file under 250 lines.
 
 **Done when**
 

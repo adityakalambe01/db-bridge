@@ -5,12 +5,24 @@ title: Frontend architecture
 
 # Frontend architecture
 
-The frontend is a Next.js application using:
+The frontend is a Next.js App Router application (React, TypeScript, Tailwind CSS) backed by the Spring Boot API (`/api/v1/*`).
 
-- React
-- TypeScript
-- Tailwind CSS
-- App Router
-- Server-rendered static shell
+## Application routes
 
-The current dashboard has sidebar navigation and status cards. It does not fetch live backend metrics and does not contain working migration controls.
+| Route | Purpose |
+|---|---|
+| `/` | Server-backed overview dashboard |
+| `/connections` | Saved connection profiles (URI and structured modes), independent source/target test, discovery |
+| `/schema` | Bounded schema discovery, entity search/pagination, sampling confidence, snapshots |
+| `/migrations` | Compatibility-checked migration wizard, job lifecycle controls, live auto-refresh, JSON/CSV report export |
+| `/history` | Persisted job history, status/date/search filters, pagination, server-backed charts with accessible table equivalents, report downloads |
+| `/catalog` | Connector coverage catalog (`/catalog/sql-coverage`, `/catalog/nosql-coverage`) |
+| `/settings` | Account credential rotation, security status check, local credential clearing |
+
+## API configuration and security
+
+- All authenticated requests use `src/lib/api-client.ts` with UTF-8-safe HTTP Basic authentication, typed `ApiError` status classification (`UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `VALIDATION`, `SERVER`, `NETWORK`), and automatic redaction of credential-like strings from error messages.
+- Passwords and database secrets are never persisted in `localStorage` or rendered back from the API.
+- Basic auth is stateless; clearing local credentials in Settings clears browser component state without revoking server credentials.
+- In production, serve the web app and API behind TLS.
+- The `AppShell` provides a skip-to-main-content link, responsive navigation, and light/dark theme persistence (`dbbridge-theme`).

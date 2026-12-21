@@ -13,6 +13,8 @@ export const ipcChannels = [
   "migrations:timing",
   "migrations:events",
   "migrations:cancel",
+  "migrations:summary",
+  "migrations:report",
   "catalog:list",
   "sql:profiles",
   "nosql:profiles",
@@ -71,6 +73,17 @@ export interface DesktopApi {
     username: string,
     password: string,
     jobId: string
+  ) => Promise<unknown>;
+  getMigrationSummary: (
+    username: string,
+    password: string,
+    filters?: { status?: string; from?: string; to?: string; query?: string }
+  ) => Promise<unknown>;
+  getMigrationReport: (
+    username: string,
+    password: string,
+    jobId: string,
+    format?: "json" | "csv"
   ) => Promise<unknown>;
   listCatalog: (family?: string) => Promise<unknown>;
   listSqlProfiles: (phase?: string) => Promise<unknown>;
@@ -163,6 +176,14 @@ export function createDesktopApi(invoke: Invoke): DesktopApi {
     cancelMigrationJob: (username, password, jobId) => {
       requireCredentials(username, password);
       return invoke("migrations:cancel", { username, password, jobId });
+    },
+    getMigrationSummary: (username, password, filters = {}) => {
+      requireCredentials(username, password);
+      return invoke("migrations:summary", { username, password, ...filters });
+    },
+    getMigrationReport: (username, password, jobId, format = "json") => {
+      requireCredentials(username, password);
+      return invoke("migrations:report", { username, password, jobId, format });
     },
     listCatalog: (family) => invoke("catalog:list", family),
     listSqlProfiles: (phase) => invoke("sql:profiles", phase),
