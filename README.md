@@ -1,4 +1,4 @@
-# InnoDareDevil DB Bridge 
+# InnoDareDevil DB Bridge
 
 **Connect. Transform. Migrate. Validate.**
 
