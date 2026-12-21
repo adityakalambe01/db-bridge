@@ -6,12 +6,12 @@
 
 ## Implementation tasks
 
-- [ ] **NoSQLNoSQL-01 — Define database-neutral document/record envelope.** Preserve nested structures, missing vs null, binary values, IDs, source metadata, TTL/expiry, and vendor extensions without imposing relational tables.
-- [ ] **NoSQLNoSQL-02 — Define collection/key mapping.** Map database, namespace, collection, or key-prefix rules. Validate names and prevent accidental overwrite of unrelated target data.
-- [ ] **NoSQLNoSQL-03 — Provide transform policies.** Support field rename, include/exclude, nested paths, ID remapping, type conversion, and explicit handling for target-only/source-only fields.
-- [ ] **NoSQLNoSQL-04 — Implement bounded cursor-to-bulk pipeline.** Preserve ordering only when required/configured; apply backpressure, partial-write reporting, idempotency, and retry limits.
-- [ ] **NoSQLNoSQL-05 — Preserve database-specific semantics.** Define per-connector handling for MongoDB ObjectId/indexes, Redis key types/TTL, Cassandra partition keys/TTL, and CouchDB revisions/attachments. Mark unsupported features in preview.
-- [ ] **NoSQLNoSQL-06 — Validate and resume.** Verify record coverage, identifiers, selected field hashes, TTL policy, and target conflicts. Persist safe source cursor/checkpoint and target idempotency strategy.
+- [x] **NoSQLNoSQL-01 — Define database-neutral document/record envelope.** Preserve nested structures, missing vs null, binary values, IDs, source metadata, TTL/expiry, and vendor extensions without imposing relational tables.
+- [x] **NoSQLNoSQL-02 — Define collection/key mapping.** Map database, namespace, collection, or key-prefix rules. Validate names and prevent accidental overwrite of unrelated target data.
+- [x] **NoSQLNoSQL-03 — Provide transform policies.** Support field rename, include/exclude, nested paths, ID remapping, type conversion, and explicit handling for target-only/source-only fields.
+- [x] **NoSQLNoSQL-04 — Implement bounded cursor-to-bulk pipeline.** Preserve ordering only when required/configured; apply backpressure, partial-write reporting, idempotency, and retry limits.
+- [x] **NoSQLNoSQL-05 — Preserve database-specific semantics.** Define per-connector handling for MongoDB ObjectId/indexes, Redis key types/TTL, Cassandra partition keys/TTL, and CouchDB revisions/attachments. Mark unsupported features in preview.
+- [x] **NoSQLNoSQL-06 — Validate and resume.** Verify record coverage, identifiers, selected field hashes, TTL policy, and target conflicts. Persist safe source cursor/checkpoint and target idempotency strategy.
 
 ## Tests
 

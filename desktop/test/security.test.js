@@ -75,6 +75,9 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "00000000-0000-0000-0000-000000000002");
   await api.cancelMigrationJob("admin", "secret",
     "00000000-0000-0000-0000-000000000002");
+  await api.listCatalog("SQL");
+  await api.checkCompatibility({ sourceFamily: "SQL", targetFamily: "DOCUMENT" });
+  await api.exportValidationReport({ passed: true }, "csv");
   assert.deepEqual(calls.map(([channel]) => channel), [
     "api:get-status",
     "account:status",
@@ -89,7 +92,10 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "migrations:list",
     "migrations:timing",
     "migrations:events",
-    "migrations:cancel"
+    "migrations:cancel",
+    "catalog:list",
+    "compatibility:check",
+    "sql2nosql:validation-report"
   ]);
   assert.deepEqual([...ipcChannels], [
     "api:get-status",
@@ -105,7 +111,10 @@ test("preload exposes only approved, validated IPC calls", async () => {
     "migrations:list",
     "migrations:timing",
     "migrations:events",
-    "migrations:cancel"
+    "migrations:cancel",
+    "catalog:list",
+    "compatibility:check",
+    "sql2nosql:validation-report"
   ]);
   assert.throws(() => api.getAccountStatus("", "secret"));
   assert.throws(() =>

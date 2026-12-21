@@ -1,6 +1,6 @@
 # Feature 01 — MongoDB document-to-document migration
 
-**Status:** Not started  
+**Status:** Completed (unit tests, preview/validator/API, and two-container MongoDB integration test passed)  
 **Phase:** [Phase 06](README.md)
 
 ## Task P06-F01-T01 — Define document copy configuration
@@ -13,9 +13,9 @@
 
 **Subtasks**
 
-- [ ] Version copy configuration and validate names/options.
-- [ ] Preview target collection and overwrite behavior.
-- [ ] Report source-only metadata that is not copied.
+- [x] Version copy configuration and validate names/options.
+- [x] Preview target collection and overwrite behavior.
+- [x] Report source-only metadata that is not copied.
 
 **Test**
 
@@ -32,9 +32,9 @@
 
 **Subtasks**
 
-- [ ] Add batch-size/time/concurrency limits.
-- [ ] Close cursor on cancellation and failed target.
-- [ ] Save checkpoint only after target write result is confirmed.
+- [x] Add batch-size/time/concurrency limits.
+- [x] Close cursor on cancellation and failed target.
+- [x] Save checkpoint only after target write result is confirmed.
 
 **Test**
 
@@ -45,9 +45,9 @@
 
 **Subtasks**
 
-- [ ] Validate counts, IDs and selected field hashes.
-- [ ] API/CLI/web/desktop expose only implemented document-copy options.
-- [ ] Add docs with collection/index/consistency limitations.
+- [x] Validate counts, IDs and selected field hashes.
+- [x] API/CLI/web/desktop expose only implemented document-copy options.
+- [x] Add docs with collection/index/consistency limitations.
 
 **Done when**
 

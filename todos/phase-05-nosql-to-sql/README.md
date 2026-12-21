@@ -1,6 +1,6 @@
 # Phase 05 — NoSQL-to-SQL
 
-**Status:** Not started. Child feature files split profiling, normalization, loading and validation.
+**Status:** Completed. Profiling, conservative inference, normalization, parameterized SQL loader, API, and Docker-backed MongoDB -> PostgreSQL/MySQL/SQLite integration tests passed.
 
 ## 01. What we will do
 

@@ -4,6 +4,16 @@ title: NoSQL to SQL
 ---
 # NoSQL to SQL
 
-**Status:** Planned.
+**Status:** Implemented and verified for MongoDB 7 -> PostgreSQL 16, MySQL 8.4, and SQLite (Docker Testcontainers suite passing).
 
-There is no NoSQL connector or heterogeneous-field discovery. Heterogeneous structures must not be silently discarded; a future implementation should expose normalization, JSON, nullable-column, and entity-splitting choices.
+## Key components
+
+- **Shape profiling:** `DocumentShapeProfiler` performs bounded scans, distinguishes absent fields from explicit `null`, tracks nested objects/arrays/mixed types, and marks sampled scans as `approximate`. Persisted via `DocumentProfileSnapshot` with SHA-256 integrity checking.
+- **Conservative type inference:** `TypeInferenceLattice` widens numeric widths safely and requires explicit user decisions on conflicting types, null-only fields, and nested structures.
+- **Normalization planning:** `NormalizationPlanner` generates canonical SQL `TableDefinition`s for `JSON_COLUMN`, `FLATTEN`, and `CHILD_TABLE` strategies while preserving `_id` as `source_id` (`POST /api/v1/nosql-to-sql/normalize-plan`).
+- **Shape evolution & safe loading:** `ShapeEvolutionGuard` enforces `FAIL_JOB`, `QUARANTINE_RECORD`, or `JSON_OVERFLOW_COLUMN` so unseen fields are never silently dropped. `DocumentToSqlLoader` streams parameterized batches using `DialectQuoter`.
+- **Client parity:** Available via backend API (`/api/v1/nosql-to-sql/*`), CLI (`dbbridge nosql-profile`), and web component (`ShapeProfileCard`).
+
+## Verified Docker integration pairs
+
+- `MongoToSqlPairIntegrationTest` (MongoDB 7 -> PostgreSQL 16, MySQL 8.4, SQLite) — **PASS**

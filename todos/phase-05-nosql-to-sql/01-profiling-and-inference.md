@@ -1,6 +1,6 @@
 # Feature 01 — Document profiling and schema inference
 
-**Status:** Not started  
+**Status:** Completed (unit tests and snapshot/CLI verification passing)  
 **Phase:** [Phase 05](README.md)
 
 ## Task P05-F01-T01 — Profile heterogeneous document shapes
@@ -14,10 +14,10 @@
 
 **Subtasks**
 
-- [ ] Define profile data model and versioning.
-- [ ] Implement Mongo cursor profile with cancellation and timeout.
-- [ ] Persist profile provenance and migration association.
-- [ ] Add UI/CLI summary of incomplete scans and unseen-shape risk.
+- [x] Define profile data model and versioning.
+- [x] Implement Mongo cursor profile with cancellation and timeout.
+- [x] Persist profile provenance and migration association.
+- [x] Add UI/CLI summary of incomplete scans and unseen-shape risk.
 
 **Test**
 
@@ -34,9 +34,9 @@
 
 **Subtasks**
 
-- [ ] Define inference lattice and conflict results.
-- [ ] Add target-specific available type choices.
-- [ ] Persist selected inference/mapping so resume never silently re-infers differently.
+- [x] Define inference lattice and conflict results.
+- [x] Add target-specific available type choices.
+- [x] Persist selected inference/mapping so resume never silently re-infers differently.
 
 **Test**
 

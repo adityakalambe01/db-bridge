@@ -6,12 +6,12 @@
 
 ## Implementation tasks
 
-- [ ] **SQLNoSQL-01 — Define target entity and document mapping.** Map tables to collections and columns to document fields. Support rename, exclusion, generated IDs, explicit conversion rules, and collection naming.
-- [ ] **SQLNoSQL-02 — Define relationship policy per relation.** Offer reference, embed-one, embed-many, and junction/relationship collection options where appropriate. Require users to select strategy; do not auto-embed all foreign keys.
-- [ ] **SQLNoSQL-03 — Plan bounded relationship loading.** Avoid N+1 queries with bounded/preloaded relation batches. Detect cycles, fan-out and document-size risk; require a policy when output may exceed target document constraints.
-- [ ] **SQLNoSQL-04 — Convert relational types and keys.** Define stable identifier mapping, composite-key encoding, Decimal128/string choices, timestamps/timezones, binary, nulls, defaults, and generated values. Preserve source keys or persist an auditable key map when necessary.
-- [ ] **SQLNoSQL-05 — Write documents safely.** Use bounded bulk writes, selected duplicate policy, deterministic `_id` strategy, and idempotent retry behavior. Do not partially report a bulk write as successful if individual operations failed.
-- [ ] **SQLNoSQL-06 — Validate source-to-document result.** Validate source row coverage, mapped field values, relationship/reference integrity, embedded child counts, and skipped/excluded data with explicit reason codes.
+- [x] **SQLNoSQL-01 — Define target entity and document mapping.** Map tables to collections and columns to document fields. Support rename, exclusion, generated IDs, explicit conversion rules, and collection naming.
+- [x] **SQLNoSQL-02 — Define relationship policy per relation.** Offer reference, embed-one, embed-many, and junction/relationship collection options where appropriate. Require users to select strategy; do not auto-embed all foreign keys.
+- [x] **SQLNoSQL-03 — Plan bounded relationship loading.** Avoid N+1 queries with bounded/preloaded relation batches. Detect cycles, fan-out and document-size risk; require a policy when output may exceed target document constraints.
+- [x] **SQLNoSQL-04 — Convert relational types and keys.** Define stable identifier mapping, composite-key encoding, Decimal128/string choices, timestamps/timezones, binary, nulls, defaults, and generated values. Preserve source keys or persist an auditable key map when necessary.
+- [x] **SQLNoSQL-05 — Write documents safely.** Use bounded bulk writes, selected duplicate policy, deterministic `_id` strategy, and idempotent retry behavior. Do not partially report a bulk write as successful if individual operations failed.
+- [x] **SQLNoSQL-06 — Validate source-to-document result.** Validate source row coverage, mapped field values, relationship/reference integrity, embedded child counts, and skipped/excluded data with explicit reason codes.
 
 ## Tests
 

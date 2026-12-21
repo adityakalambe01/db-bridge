@@ -1,6 +1,6 @@
 # Phase 06 — NoSQL-to-NoSQL
 
-**Status:** Not started. Child files separate document migration from model-specific cross-family support.
+**Status:** Completed. Non-relational envelope, pair compatibility planner, MongoDB-to-MongoDB copy executor, and Docker-backed two-instance integration tests passed.
 
 ## 01. What we will do
 

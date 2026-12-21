@@ -1,5 +1,6 @@
 import { app, BrowserWindow, ipcMain, IpcMainInvokeEvent } from "electron";
 import * as path from "node:path";
+import { registerCatalogIpc } from "./catalog-ipc";
 import { sameOrigin, validateHttpUrl } from "./security";
 import { secureWebPreferences } from "./window-options";
 
@@ -188,6 +189,8 @@ function validateId(id: unknown): string {
   }
   return id;
 }
+
+registerCatalogIpc(apiBaseUrl, authorizeSender);
 
 app.whenReady().then(createWindow);
 app.on("activate", () => {

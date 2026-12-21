@@ -4,13 +4,12 @@ title: CLI commands
 ---
 # CLI commands
 
-The proposed command set is documented in the project roadmap, but the commands are not available:
+Implemented Picocli commands in `cli/`:
 
-- `dbbridge --version`
-- `dbbridge connectors list`
-- `dbbridge connection test`
-- `dbbridge schema inspect`
-- `dbbridge migration create`
-- `dbbridge migration run`
-- `dbbridge migration status`
-- `dbbridge migration report`
+- `dbbridge connectors` — list registered engine connectors.
+- `dbbridge catalog [--family=<FAMILY>] [--status=<STATUS>] [--phase=<PHASE>]` — query the SQL and NoSQL connector coverage catalog and honest verification statuses.
+- `dbbridge connection-test --id=<connector> [--uri=<uri>] [--secret=<ref>]` — test a connector configuration.
+- `dbbridge schema-inspect --id=<connector> --uri=<uri> [--secret=<ref>]` — discover schema metadata.
+- `dbbridge validation-report --file=<report.json> [--format=json|csv] [--max-chars=<n>]` — render or export a SQL-to-NoSQL `DocumentValidationReport` with formula-safe CSV escaping.
+- `dbbridge nosql-profile --file=<docs.json> [--collection=<name>] [--max-docs=<n>]` — profile heterogeneous JSON documents and print approximate-scan warnings.
+- `dbbridge migration validate|preview|run|status|cancel|report` — SQL migration validation, DDL preview, and API lifecycle commands.

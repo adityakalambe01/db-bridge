@@ -1,6 +1,6 @@
 # Feature 01 — Relational mapping and relationship transformation
 
-**Status:** Not started  
+**Status:** Completed (unit tests passing)  
 **Phase:** [Phase 04](README.md)
 
 ## Task P04-F01-T01 — Table, field and identifier mapping
@@ -14,10 +14,10 @@
 
 **Subtasks**
 
-- [ ] Add engine mapping model and validation.
-- [ ] Define deterministic ID strategy for scalar and composite source keys.
-- [ ] Add API DTOs and schema-compatibility check.
-- [ ] Show excluded columns and mapping warnings in preview.
+- [x] Add engine mapping model and validation.
+- [x] Define deterministic ID strategy for scalar and composite source keys.
+- [x] Add API DTOs and schema-compatibility check.
+- [x] Show excluded columns and mapping warnings in preview.
 
 **Test**
 
@@ -35,10 +35,10 @@
 
 **Subtasks**
 
-- [ ] Implement planner and relationship policy validation.
-- [ ] Define ordering for source reads and target writes.
-- [ ] Add warnings for duplicated embedded values and referential consistency changes.
-- [ ] Preserve mapping configuration with migration snapshot for resume.
+- [x] Implement planner and relationship policy validation.
+- [x] Define ordering for source reads and target writes.
+- [x] Add warnings for duplicated embedded values and referential consistency changes.
+- [x] Preserve mapping configuration with migration snapshot for resume.
 
 **Test**
 

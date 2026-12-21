@@ -10,6 +10,9 @@ import picocli.CommandLine.Option;
     description = "DB Bridge command-line client",
     subcommands = {
         DbBridgeCommand.ConnectorsCommand.class,
+        CatalogCommand.class,
+        ValidationReportCommand.class,
+        NoSqlProfileCommand.class,
         DbBridgeCommand.ConnectionTestCommand.class,
         DbBridgeCommand.SchemaInspectCommand.class,
         MigrationCommands.class
