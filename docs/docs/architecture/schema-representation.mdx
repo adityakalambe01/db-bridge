@@ -5,6 +5,23 @@ title: Schema representation
 
 # Schema representation
 
-The target design is a canonical schema that represents databases, schemas, tables or collections, fields, types, keys, relationships, constraints, and database-specific metadata.
+DB Bridge uses an immutable, JDBC-free and Spring-free canonical relational schema in `engine/src/main/java/com/innodaredevil/dbbridge/engine/schema/` to decouple source discovery from target conversion and DDL planning.
 
-Conversion results should preserve unsupported features and report warnings instead of silently discarding data. This model has not been implemented.
+## Core types
+
+- **`RelationalSchema`** — versioned snapshot (`schemaVersion = 1`), `providerId`, `providerVersion`, `databaseName`, `namespaces`, `relationships`, and sorted `vendorMetadata`.
+- **`NamespaceDefinition`** & **`TableDefinition`** — namespaces containing tables, ordered `ColumnDefinition` entries, optional composite `PrimaryKey`, `UniqueConstraint`, `ForeignKey`, `Index`, comments, and `vendorMetadata`.
+- **`ColumnType`** & **`LogicalType`** — normalized logical type paired with the original `nativeType`, length, precision, scale, timezone flag, array `elementType`, `enumValues`, and `vendorMetadata`.
+- **`RelationshipDefinition`** — explicit directional relationships with cardinality (`ONE_TO_ONE`, `ONE_TO_MANY`, `MANY_TO_ONE`, `MANY_TO_MANY`) and `identifying` flag.
+
+## Validation and serialization
+
+- **`SchemaValidator`** checks structural invariants (duplicate namespaces/tables/columns/ordinals/constraints, missing PK/UK/FK/Index column references, missing FK target tables/columns) and returns all errors at once.
+- **`SchemaJsonCodec`** performs deterministic JSON serialization and deserialization using alphabetically sorted properties and map keys.
+- **`SchemaCompatibility`** compares two schema snapshots and classifies removals, type changes, nullability tightening, and new required columns without defaults as breaking changes.
+
+## Conversion and extension policy
+
+- **`TypeMappingRegistry`** maps `(sourceProvider, ColumnType, targetProvider)` to a structured `TypeMappingResult` with outcome `EXACT`, `COMPATIBLE`, `LOSSY_CONFIRMATION_REQUIRED`, or `UNSUPPORTED`.
+- **`ConversionPolicy.STRICT`** blocks both `UNSUPPORTED` and unconfirmed `LOSSY_CONFIRMATION_REQUIRED` mappings; explicit **`TypeOverride`** rules let operators resolve vendor-specific types and record those choices in configuration snapshots.
+- To add a new SQL dialect or vendor type, extend the provider mapper and dialect quoting rules in `engine/` without adding provider branches to the migration orchestrator, and preserve original metadata whenever canonical fields are insufficient.

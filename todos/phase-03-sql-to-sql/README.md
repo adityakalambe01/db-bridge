@@ -1,6 +1,6 @@
 # Phase 03 — Canonical engine and SQL-to-SQL
 
-**Status:** Not started. Detailed SQL migration work is split into feature files.
+**Status:** In progress (`P03-F01` engine schema, type mapping, and DDL planning unit-tested). Detailed SQL migration work is split into feature files.
 
 ## 01. What we will do
 

@@ -1,6 +1,6 @@
 # Feature 03 — Metadata, migration history and timing
 
-**Status:** Not started  
+**Status:** In progress (Flyway V5 schema, lifecycle service/API, ETA estimator, and H2/PostgreSQL-mode tests pass; real PostgreSQL container test and backup/upgrade doc pending)  
 **Phase:** [Phase 03](README.md)
 
 ## Feature goal
@@ -19,9 +19,9 @@ Persist migration definitions, schemas, mapping versions, progress and outcomes 
 
 **Subtasks**
 
-- [ ] Create schema migration(s), indexes, ownership constraints, and safe deletion rules.
-- [ ] Version migration config/mapping snapshots so old reports remain interpretable.
-- [ ] Store redacted lifecycle events and typed error codes; avoid raw SQL, row values or credentials.
+- [x] Create schema migration(s), indexes, ownership constraints, and safe deletion rules.
+- [x] Version migration config/mapping snapshots so old reports remain interpretable.
+- [x] Store redacted lifecycle events and typed error codes; avoid raw SQL, row values or credentials.
 - [ ] Document backup requirements and schema upgrade strategy.
 
 **Test**
@@ -42,10 +42,10 @@ Persist migration definitions, schemas, mapping versions, progress and outcomes 
 
 **Subtasks**
 
-- [ ] Implement transaction-safe state transition service and indexes for history queries.
-- [ ] Emit events after persisted state update to avoid client progress outrunning database.
-- [ ] Compute elapsed time from server timestamps with UTC and monotonic timers for stage measurement.
-- [ ] Add idempotent finalization for worker restart/retry.
+- [x] Implement transaction-safe state transition service and indexes for history queries.
+- [x] Emit events after persisted state update to avoid client progress outrunning database.
+- [x] Compute elapsed time from server timestamps with UTC and monotonic timers for stage measurement.
+- [x] Add idempotent finalization for worker restart/retry.
 
 **Test**
 
@@ -63,9 +63,9 @@ Persist migration definitions, schemas, mapping versions, progress and outcomes 
 
 **Subtasks**
 
-- [ ] Define shared API timing DTO with elapsed, stage durations, throughput, ETA and confidence/availability.
-- [ ] Smooth noisy rate without hiding stalls or failures.
-- [ ] Ensure retries, pauses, and connector throttling are reflected in ETA.
+- [x] Define shared API timing DTO with elapsed, stage durations, throughput, ETA and confidence/availability.
+- [x] Smooth noisy rate without hiding stalls or failures.
+- [x] Ensure retries, pauses, and connector throttling are reflected in ETA.
 
 **Test**
 

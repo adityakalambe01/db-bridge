@@ -8,7 +8,11 @@ export const ipcChannels = [
   "connections:test",
   "connections:discover",
   "connections:update",
-  "connections:delete"
+  "connections:delete",
+  "migrations:list",
+  "migrations:timing",
+  "migrations:events",
+  "migrations:cancel"
 ] as const;
 
 export interface DesktopApi {
@@ -46,6 +50,22 @@ export interface DesktopApi {
     username: string,
     password: string,
     id: string
+  ) => Promise<unknown>;
+  listMigrationJobs: (username: string, password: string) => Promise<unknown>;
+  getMigrationTiming: (
+    username: string,
+    password: string,
+    jobId: string
+  ) => Promise<unknown>;
+  listMigrationEvents: (
+    username: string,
+    password: string,
+    jobId: string
+  ) => Promise<unknown>;
+  cancelMigrationJob: (
+    username: string,
+    password: string,
+    jobId: string
   ) => Promise<unknown>;
 }
 
@@ -114,6 +134,22 @@ export function createDesktopApi(invoke: Invoke): DesktopApi {
     deleteConnection: (username, password, id) => {
       requireCredentials(username, password);
       return invoke("connections:delete", { username, password, id });
+    },
+    listMigrationJobs: (username, password) => {
+      requireCredentials(username, password);
+      return invoke("migrations:list", { username, password });
+    },
+    getMigrationTiming: (username, password, jobId) => {
+      requireCredentials(username, password);
+      return invoke("migrations:timing", { username, password, jobId });
+    },
+    listMigrationEvents: (username, password, jobId) => {
+      requireCredentials(username, password);
+      return invoke("migrations:events", { username, password, jobId });
+    },
+    cancelMigrationJob: (username, password, jobId) => {
+      requireCredentials(username, password);
+      return invoke("migrations:cancel", { username, password, jobId });
     }
   };
   return Object.freeze(api);
