@@ -67,6 +67,8 @@ public abstract class ConnectorProviderContractTest<TDiscovery, TRecord> {
 
     protected abstract void invokeFailureScenario();
 
+    protected boolean orderedReads() { return true; }
+
     @Test
     void registersMetadataAndCapabilitiesConsistently() {
         ConnectorRegistry registry = ConnectorRegistry.of(List.of(connector()));
@@ -111,7 +113,8 @@ public abstract class ConnectorProviderContractTest<TDiscovery, TRecord> {
                         "Reader returned more records than expected");
                 }
             }
-            assertEquals(expected, actual);
+            if (orderedReads()) assertEquals(expected, actual);
+            else assertEquals(new java.util.HashSet<>(expected), new java.util.HashSet<>(actual));
             assertReaderReleased();
         }
         if (metadata.capabilities().boundedWrite()) {

@@ -4,3 +4,8 @@ com.innodaredevil.dbbridge.engine.connector.mariadb.MariaDbConnector
 com.innodaredevil.dbbridge.engine.connector.sqlite.SqliteConnector
 com.innodaredevil.dbbridge.engine.connector.sqlserver.SqlServerConnector
 com.innodaredevil.dbbridge.engine.connector.mongodb.MongoDbConnector
+com.innodaredevil.dbbridge.engine.connector.redis.RedisConnector
+com.innodaredevil.dbbridge.engine.connector.couchdb.CouchDbConnector
+com.innodaredevil.dbbridge.engine.connector.cassandra.CassandraConnector
+com.innodaredevil.dbbridge.engine.connector.dynamodb.DynamoDbConnector
+com.innodaredevil.dbbridge.engine.connector.couchbase.CouchbaseConnector

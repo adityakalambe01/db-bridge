@@ -40,9 +40,24 @@ final class ConnectionRequestNormalizer {
             .toLowerCase(Locale.ROOT);
         ConnectorRegistry.load().findById(connectorId).orElseThrow(
             () -> new IllegalArgumentException("Unknown connector: " + connectorId));
-        if (!"sqlite".equals(connectorId)) {
-            ConnectionConfigNormalizer.validateHost(
-                connectorId, options.get("host"));
+        if (!"sqlite".equals(connectorId) && !"dynamodb".equals(connectorId)) {
+            if ("cassandra".equals(connectorId)) {
+                String raw = options.getOrDefault("contactPoints", options.get("host"));
+                if (raw == null || raw.isBlank()) {
+                    throw new IllegalArgumentException("Cassandra contactPoints is required");
+                }
+                for (String cp : raw.split(",")) {
+                    ConnectionConfigNormalizer.validateHost(connectorId, cp.trim());
+                }
+            } else if ("couchbase".equals(connectorId)) {
+                String connStr = options.get("connectionString");
+                if (connStr == null || connStr.isBlank()) {
+                    throw new IllegalArgumentException("Couchbase connectionString is required");
+                }
+            } else {
+                ConnectionConfigNormalizer.validateHost(
+                    connectorId, options.get("host"));
+            }
         }
         return new ConnectorConfig(
             connectorId,

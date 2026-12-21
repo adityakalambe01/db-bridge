@@ -61,6 +61,45 @@ class ConnectorRegistryTest {
         assertTrue(registry.byFamilyAndCapability(
             ConnectorFamily.DOCUMENT,
             ConnectorCapability.DISCOVERY).contains(mongo));
+        ConnectorRegistration redis =
+            registry.findById("redis").orElseThrow();
+        assertEquals(ConnectorFamily.KEY_VALUE, redis.metadata().family());
+        assertTrue(redis.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_READ));
+        assertTrue(redis.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_WRITE));
+        assertFalse(redis.implementedCapabilities()
+            .contains(ConnectorCapability.CHECKPOINTING));
+        ConnectorRegistration couchdb =
+            registry.findById("couchdb").orElseThrow();
+        assertEquals(ConnectorFamily.DOCUMENT, couchdb.metadata().family());
+        assertTrue(couchdb.implementedCapabilities()
+            .contains(ConnectorCapability.BULK_OPERATIONS));
+        assertFalse(couchdb.implementedCapabilities()
+            .contains(ConnectorCapability.SCHEMA_DDL));
+        ConnectorRegistration cassandra =
+            registry.findById("cassandra").orElseThrow();
+        assertEquals(ConnectorFamily.WIDE_COLUMN, cassandra.metadata().family());
+        assertTrue(cassandra.implementedCapabilities()
+            .contains(ConnectorCapability.DISCOVERY));
+        assertFalse(cassandra.implementedCapabilities()
+            .contains(ConnectorCapability.CHECKPOINTING));
+        ConnectorRegistration dynamodb =
+            registry.findById("dynamodb").orElseThrow();
+        assertEquals(ConnectorFamily.DOCUMENT, dynamodb.metadata().family());
+        assertTrue(dynamodb.implementedCapabilities()
+            .contains(ConnectorCapability.BULK_OPERATIONS));
+        assertFalse(dynamodb.implementedCapabilities()
+            .contains(ConnectorCapability.SCHEMA_DDL));
+        ConnectorRegistration couchbase =
+            registry.findById("couchbase").orElseThrow();
+        assertEquals(ConnectorFamily.DOCUMENT, couchbase.metadata().family());
+        assertTrue(couchbase.implementedCapabilities()
+            .contains(ConnectorCapability.BOUNDED_READ));
+        assertFalse(couchbase.implementedCapabilities()
+            .contains(ConnectorCapability.TRANSACTIONS));
+        assertFalse(couchbase.implementedCapabilities()
+            .contains(ConnectorCapability.INDEXES));
         assertFalse(registry.findById("missing-provider").isPresent());
     }
 
