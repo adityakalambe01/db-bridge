@@ -5,28 +5,38 @@ title: Architecture overview
 
 # Architecture overview
 
-DB Bridge is a modular monorepo with strict separation between the framework-independent migration engine, the Spring Boot API, and the user clients (web dashboard, CLI, and Electron desktop shell).
+DB Bridge is a modular monorepo that separates the **framework-independent migration engine**, the **Spring Boot API**, and all **user clients**.
 
 ```mermaid
 flowchart LR
-    U[User] --> F[Next.js dashboard]
-    U --> D[Electron desktop]
-    U --> CLI[dbbridge CLI]
-    F -->|REST / SSE| B[Spring Boot API]
+    U[User / Operator] --> F["Next.js Web Dashboard"]
+    U --> D["Electron Desktop Shell"]
+    U --> CLI["dbbridge CLI"]
+    F -->|REST & SSE| B["Spring Boot API"]
     D --> F
     CLI -->|REST| B
-    CLI --> E[Migration engine]
-    B --> P[(PostgreSQL metadata)]
+    CLI --> E["Migration Engine"]
+    B --> P[("Internal PostgreSQL")]
     B --> E
-    E --> C[SQL & NoSQL connectors]
-    C --> S[(Source database)]
-    C --> T[(Target database)]
+    E --> C["SQL & NoSQL Connectors"]
+    C --> S[("Source Database")]
+    C --> T[("Target Database")]
 ```
 
 ## Module responsibilities
 
-- **`engine/`** — Canonical schema models, connector SDK, SQL & NoSQL connectors, compatibility planners, streaming executors, checkpoints, and validation reports.
-- **`backend/`** — Spring Boot REST API, authentication, encrypted credential storage (`DBBRIDGE_CREDENTIAL_KEY`), Flyway metadata persistence, rate limiting, CORS, HTTPS validation, and SSE job events.
-- **`frontend/`** — Next.js web dashboard using `NEXT_PUBLIC_API_BASE_URL`, `DBBRIDGE_API_BASE_URL`, and `NEXT_PUBLIC_TEST_MODE`.
-- **`cli/`** — Picocli client (`dbbridge`) for catalogs, compatibility checks, profiling, inspection, and migrations.
-- **`desktop/`** — Hardened Electron shell with context isolation, sandboxing, disabled Node integration, and a narrow allowlisted preload bridge.
+| Module | Directory | Responsibility |
+|---|---|---|
+| **Migration engine** | `engine/` | Canonical schema model, connector SDK, SQL & NoSQL connectors, compatibility planners, cross-model transformers, streaming batch executor, checkpoints, and validation reports. |
+| **Backend API** | `backend/` | Spring Boot 4 REST API, authentication & bootstrap, AES-256-GCM credential encryption, Flyway metadata persistence, rate limiting, CORS, HTTPS validation, destination allowlisting, and SSE job events. |
+| **Web dashboard** | `frontend/` | Next.js App Router UI for connections, schema discovery, migration wizard, mapping previews, live job timing, history, reports, catalog, and settings. |
+| **CLI client** | `cli/` | Picocli command-line tool (`dbbridge`) for catalogs, pair compatibility checks, profiling, connection tests, schema inspection, validation reports, and migration commands. |
+| **Desktop shell** | `desktop/` | Hardened Electron client with context isolation, sandboxing, disabled Node integration, and a narrow allowlisted preload bridge. |
+
+## Core design principles
+
+1. **Engine independence** — Migration and connector logic lives exclusively in `engine/`.
+2. **Explicit capabilities** — Every connector declares what it supports via `ConnectorCapabilities`.
+3. **Bounded streaming** — Reads and writes run in bounded batches with checkpoints; full datasets are never loaded into memory.
+4. **No silent loss** — Lossy or unsupported conversions surface explicit warnings before execution.
+5. **Credential safety** — Customer database passwords are encrypted with `DBBRIDGE_CREDENTIAL_KEY` and never exposed to renderers or logs.

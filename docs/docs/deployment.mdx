@@ -1,0 +1,60 @@
+---
+id: deployment
+title: Deployment & operations
+---
+
+# Deployment & operations
+
+Deploy DB Bridge with Docker Compose locally, with disposable test databases for testing, or with the hardened `docker-compose.prod.yml` overlay in production.
+
+```mermaid
+flowchart LR
+    Internet["HTTPS Traffic"] --> Proxy["Reverse Proxy (Caddy / Nginx / Traefik)"]
+    Proxy --> FE["frontend (:3000, read-only, non-root)"]
+    Proxy --> BE["backend (:8080, read-only, non-root)"]
+    subgraph Internal["Internal metadata network (no host port)"]
+        PG[("postgres (postgres-data volume)")]
+    end
+    BE --> PG
+    FE -->|DBBRIDGE_API_BASE_URL=http://backend:8080| BE
+```
+
+## Production startup
+
+1. Copy `.env.example` to `.env` outside version control and replace every secret:
+   - `POSTGRES_PASSWORD` (12+ chars, non-default)
+   - `DBBRIDGE_CREDENTIAL_KEY` (`openssl rand -base64 32`)
+   - `DBBRIDGE_BOOTSTRAP_PASSWORD` (16+ chars, must not contain `admin`)
+   - `PUBLIC_API_BASE_URL` (your `https://...` API origin)
+   - `DBBRIDGE_CORS_ALLOWED_ORIGINS` (your `https://...` frontend origin)
+2. Launch with the hardened overlay (excludes all `test-*` containers):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+## Hardening in `docker-compose.prod.yml`
+
+- Non-root runtime users (`dbbridge` and `node`)
+- `read_only: true` root filesystems with minimal `tmpfs` mounts
+- `cap_drop: [ALL]` and `no-new-privileges:true`
+- Resource limits: PostgreSQL (`1g` RAM / `1.0` CPU), backend (`2g` RAM / `2.0` CPU), frontend (`512m` RAM / `1.0` CPU)
+- Internal-only `metadata` network so PostgreSQL is never exposed on host ports
+- Graceful backend shutdown (`30s` phase timeout) and health-gated startup
+
+## Backups & upgrades
+
+```bash
+# Back up and test-restore internal PostgreSQL metadata
+bash scripts/backup_restore_postgres.sh
+
+# Check running services and logs
+docker compose ps
+docker compose logs -f backend frontend
+
+# Upgrade stack (preserves postgres-data volume)
+git pull
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+After every upgrade, verify `GET /actuator/health` reports `UP` and Flyway migrations succeeded.

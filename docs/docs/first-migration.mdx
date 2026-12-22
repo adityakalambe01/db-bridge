@@ -1,0 +1,79 @@
+---
+id: first-migration
+title: Your first migration
+---
+
+# Your first migration
+
+Walk through your first end-to-end migration from sign-in to validation report.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Web Dashboard
+    participant API as Spring Boot API
+    participant Src as Source DB
+    participant Dst as Target DB
+    User->>UI: 1. Sign in (/login)
+    User->>UI: 2. Add & test connections (/connections)
+    UI->>API: POST /api/v1/connections/{id}/test
+    API->>Src: Test connectivity
+    API->>Dst: Test connectivity
+    User->>UI: 3. Discover schemas (/schema)
+    UI->>API: POST /api/v1/connections/{id}/discover
+    User->>UI: 4. Start migration (/migrations)
+    API->>Src: Stream batches
+    API->>Dst: Write batches
+    API-->>UI: Live SSE progress & timing
+    User->>UI: 5. Inspect report (/reports & /history)
+```
+
+## 1. Confirm DB Bridge is healthy
+
+```bash
+curl http://localhost:8080/actuator/health
+curl http://localhost:8080/api/v1/status
+```
+
+## 2. Sign in
+
+Open `http://localhost:3000`:
+
+- **Local mode** (`DBBRIDGE_BOOTSTRAP_MODE=local`): sign in with `admin` / `admin` or register at `/signup`.
+- **Production mode** (`DBBRIDGE_BOOTSTRAP_MODE=production`): sign in using `DBBRIDGE_BOOTSTRAP_PASSWORD`.
+
+## 3. Add source and target connections
+
+Go to **Connections** (`/connections`):
+
+1. Add your **source** database (URI or structured host/port/database/user/password fields).
+2. Click **Test** to verify connectivity.
+3. Click **Discover** to capture its schema snapshot.
+4. Repeat for your **target** database.
+
+:::tip Local or Docker test databases blocked?
+By default `DBBRIDGE_DESTINATION_ALLOWLIST` is empty, which allows public destinations only. Add local/Docker hosts to `.env` and restart the backend:
+
+```dotenv
+DBBRIDGE_DESTINATION_ALLOWLIST=127.0.0.1,localhost,test-postgres,test-mysql,test-mariadb,test-mongodb,test-redis
+```
+:::
+
+## 4. Check compatibility
+
+Open **Catalog** (`/catalog`) or run the CLI:
+
+```bash
+./cli/scripts/dbbridge pair-matrix
+```
+
+Review any conversion warnings or unsupported features before running.
+
+## 5. Run and monitor your migration
+
+Go to **Migrations** (`/migrations`):
+
+1. Select your source and target profiles in the wizard.
+2. Review column/field mappings and relationship options.
+3. Launch the job and watch live progress and timing updates.
+4. Open **Reports** (`/reports`) and **History** (`/history`) to verify counts and review warnings.

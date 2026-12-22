@@ -5,24 +5,38 @@ title: Frontend architecture
 
 # Frontend architecture
 
-The frontend is a Next.js App Router application (React, TypeScript, Tailwind CSS) backed by the Spring Boot API (`/api/v1/*`).
+The frontend (`frontend/`) is a **Next.js App Router** application (React, TypeScript, Tailwind CSS) backed by the Spring Boot API.
 
-## Application routes
+```mermaid
+flowchart LR
+    B["Browser"] --> Proxy["Next.js CSP & Route Proxy (src/proxy.ts)"]
+    Proxy --> Pages["App Router Pages"]
+    Pages --> APIProxy["/api/v1/[...path] Route Handler"]
+    APIProxy -->|DBBRIDGE_API_BASE_URL| BE["Spring Boot API"]
+    B -.->|CSP connect-src NEXT_PUBLIC_API_BASE_URL| BE
+```
+
+## Routes
 
 | Route | Purpose |
 |---|---|
-| `/` | Server-backed overview dashboard |
-| `/connections` | Saved connection profiles (URI and structured modes), independent source/target test, discovery |
-| `/schema` | Bounded schema discovery, entity search/pagination, sampling confidence, snapshots |
-| `/migrations` | Compatibility-checked migration wizard, job lifecycle controls, live auto-refresh, JSON/CSV report export |
-| `/history` | Persisted job history, status/date/search filters, pagination, server-backed charts with accessible table equivalents, report downloads |
-| `/catalog` | Connector coverage catalog (`/catalog/sql-coverage`, `/catalog/nosql-coverage`) |
-| `/settings` | Account credential rotation, security status check, local credential clearing |
+| `/` | Overview dashboard |
+| `/login`, `/signup` | Authentication & account registration |
+| `/connections` | Saved connection profiles, tests, and schema discovery |
+| `/schema` | Schema snapshot browser and search |
+| `/migrations` | Migration wizard, mapping/relationship panels, live jobs & timing |
+| `/history` | Job history, filters, summaries, and retention controls |
+| `/reports` | Validation reports |
+| `/catalog` | Connector catalog & compatibility checks |
+| `/settings` | Password rotation, user management, security status |
 
-## API configuration and security
+## Environment variables
 
-- All authenticated requests use `src/lib/api-client.ts` with UTF-8-safe HTTP Basic authentication, typed `ApiError` status classification (`UNAUTHORIZED`, `FORBIDDEN`, `NOT_FOUND`, `CONFLICT`, `VALIDATION`, `SERVER`, `NETWORK`), and automatic redaction of credential-like strings from error messages.
-- Passwords and database secrets are never persisted in `localStorage` or rendered back from the API.
-- Basic auth is stateless; clearing local credentials in Settings clears browser component state without revoking server credentials.
-- In production, serve the web app and API behind TLS.
-- The `AppShell` provides a skip-to-main-content link, responsive navigation, and light/dark theme persistence (`dbbridge-theme`).
+| Variable | Default in `.env.example` | Purpose |
+|---|---|---|
+| `PUBLIC_API_BASE_URL` | `http://localhost:8080` | Used by `docker-compose.prod.yml` to populate `NEXT_PUBLIC_API_BASE_URL` |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8080` | Browser-facing backend origin (CSP `connect-src` & account client) |
+| `DBBRIDGE_API_BASE_URL` | `http://127.0.0.1:8080` | Server-side `/api/v1/*` proxy target (Compose sets `http://backend:8080`) |
+| `NEXT_PUBLIC_TEST_MODE` | `false` | Displays test-mode indicator in `AppShell` when `true` |
+
+Database secrets are never stored in `localStorage` or returned to the browser.

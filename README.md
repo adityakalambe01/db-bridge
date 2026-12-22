@@ -41,7 +41,7 @@ flowchart LR
 
 ## Supported database families
 
-DB Bridge ships with connector implementations and coverage profiles across relational, document, key-value, wide-column, graph, search, time-series, and vector systems. Check the live catalog in the web app (`/catalog`), via the CLI (`dbbridge catalog`), or in the [connector documentation](docs/docs/databases/overview.mdx) for exact capability and pair compatibility status.
+DB Bridge ships with connector implementations and coverage profiles across relational, document, key-value, wide-column, graph, search, time-series, and vector systems. Check the live catalog in the web app (`/catalog`), via the CLI (`dbbridge catalog`), or in the [supported databases guide](docs/docs/databases.mdx) for exact capability and pair compatibility status.
 
 Core Docker-tested connectors include **PostgreSQL**, **MySQL**, **MariaDB**, **SQLite**, **H2**, **MongoDB**, and **Redis**, with additional connectors/profiles for SQL Server, Oracle, DB2, CockroachDB, DuckDB, Firebird, HSQLDB, Derby, Cassandra, CouchDB, Couchbase, DynamoDB, Neo4j, Elasticsearch, InfluxDB, TimescaleDB, and more.
 
@@ -136,7 +136,7 @@ NEXT_PUBLIC_TEST_MODE=false
 docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 ```
 
-See the [Production Deployment Guide](docs/docs/deployment/production-deployment.mdx) and [Environment Variables Reference](docs/docs/deployment/environment-variables.mdx) for TLS, reverse-proxy headers, key rotation, rate limiting, and destination allowlists.
+See the [Deployment Guide](docs/docs/deployment.mdx) and [Configuration & `.env` Reference](docs/docs/configuration.mdx) for TLS, reverse-proxy headers, key rotation, rate limiting, and destination allowlists.
 
 ## Local development
 
@@ -160,7 +160,7 @@ npm run build   # production static build
 - Destination allowlist (`DBBRIDGE_DESTINATION_ALLOWLIST`) for SSRF protection
 - Secret redaction in CLI and error responses
 
-See [Security documentation](docs/docs/security/overview.mdx) for details.
+See [Security documentation](docs/docs/security.mdx) for details.
 
 ## Documentation & roadmap
 

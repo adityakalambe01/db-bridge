@@ -5,21 +5,37 @@ title: System architecture
 
 # System architecture
 
+DB Bridge runs three core services (`postgres`, `backend`, `frontend`) plus optional Docker test databases when `TEST_MODE=true` and `COMPOSE_PROFILES=test`.
+
 ```mermaid
 flowchart TD
-    Browser[Browser] --> Next[Next.js frontend]
-    Desktop[Electron desktop] --> Next
-    Next -->|REST / SSE via /api/v1/*| API[Spring Boot API]
-    API --> Security[Spring Security, rate limit, CORS, headers]
-    API --> Flyway[Flyway + PostgreSQL metadata]
-    API --> Secrets[AES-256-GCM CredentialCipher]
-    API --> Engine[Migration engine]
-    Engine --> Registry[ConnectorRegistry]
-    Registry --> Connectors[SQL & NoSQL connectors]
+    Browser[Web Browser] --> Next["Next.js Frontend (:3000)"]
+    Desktop["Electron Desktop"] --> Next
+    CLI["dbbridge CLI"] -->|HTTP Basic| API
+    Next -->|Proxy /api/v1/*| API["Spring Boot API (:8080)"]
+    API --> Security["Security Filters (Auth, Rate Limit, CORS, Headers)"]
+    API --> Secrets["CredentialCipher (AES-256-GCM)"]
+    API --> Flyway["Flyway + Internal PostgreSQL (:5432)"]
+    API --> Engine["Migration Engine"]
+    Engine --> Registry["ConnectorRegistry"]
+    Registry --> Connectors["SQL & NoSQL Connectors"]
+    Connectors --> Source[("Source DB")]
+    Connectors --> Target[("Target DB")]
 ```
 
-## Runtime configuration boundaries
+## Runtime layers
 
-- **Internal metadata DB:** Configured with `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` (or `SPRING_DATASOURCE_*`).
-- **Frontend routing:** `NEXT_PUBLIC_API_BASE_URL` sets the browser-facing API origin/CSP; `DBBRIDGE_API_BASE_URL` sets the Next.js server-side rewrite target.
-- **Test isolation:** `TEST_MODE=true` restricts test-mode database usage to Docker-managed containers (`COMPOSE_PROFILES=test`).
+- **Client layer:**
+  - `frontend/` uses `NEXT_PUBLIC_API_BASE_URL` for browser-facing API origin/CSP and `DBBRIDGE_API_BASE_URL` for server-side `/api/v1/*` proxying (Docker Compose sets `http://backend:8080`). Shows a test-mode banner when `NEXT_PUBLIC_TEST_MODE=true`.
+  - `desktop/` loads `DB_BRIDGE_DESKTOP_URL` and only allows requests to `DB_BRIDGE_API_URL`.
+  - `cli/` authenticates via `DBBRIDGE_USERNAME` and `DBBRIDGE_PASSWORD`.
+- **API & security layer (`backend/`):**
+  - Bootstrap mode: `DBBRIDGE_BOOTSTRAP_MODE` (`local` or `production`) and `DBBRIDGE_BOOTSTRAP_PASSWORD`.
+  - Secrets: `DBBRIDGE_CREDENTIAL_KEY` and optional `DBBRIDGE_CREDENTIAL_PREVIOUS_KEY`.
+  - Edge controls: `DBBRIDGE_REQUIRE_HTTPS`, `SERVER_SSL_*`, `SERVER_FORWARD_HEADERS_STRATEGY`, `DBBRIDGE_TRUST_FORWARDED_PROTO`, `DBBRIDGE_CORS_ALLOWED_ORIGINS`, `DBBRIDGE_RATE_LIMIT_*`, and `DBBRIDGE_DESTINATION_ALLOWLIST`.
+- **Metadata storage (`postgres`):**
+  - Configured via `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD`.
+  - Managed by Flyway migrations `V1`–`V6`.
+  - In `docker-compose.prod.yml`, PostgreSQL stays on an internal-only `metadata` network with no host port.
+- **Test isolation:**
+  - `TEST_MODE=true` restricts test-mode database usage to Docker containers (`COMPOSE_PROFILES=test`). Set `TEST_MODE=false` for production.

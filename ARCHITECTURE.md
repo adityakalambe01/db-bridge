@@ -60,7 +60,7 @@ Connectors explicitly declare capabilities and implement:
 - bounded data writing
 - database-specific metadata conversion and quoting
 
-New databases enter through the connector SDK, capability profile, catalog registration, and container-backed integration tests. See [`docs/docs/databases/overview.mdx`](docs/docs/databases/overview.mdx) and [`docs/docs/development/adding-connectors.mdx`](docs/docs/development/adding-connectors.mdx).
+New databases enter through the connector SDK, capability profile, catalog registration, and container-backed integration tests. See [`docs/docs/databases.mdx`](docs/docs/databases.mdx) and [`docs/docs/architecture/connector-architecture.mdx`](docs/docs/architecture/connector-architecture.mdx).
 
 ## Data model and execution
 

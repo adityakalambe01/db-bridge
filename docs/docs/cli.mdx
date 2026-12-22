@@ -1,0 +1,76 @@
+---
+id: cli
+title: CLI guide (dbbridge)
+---
+
+# CLI guide (`dbbridge`)
+
+The Picocli CLI lets you inspect catalogs, check pair compatibility, profile documents, test connections, and manage migrations from your terminal or CI pipeline.
+
+```mermaid
+flowchart LR
+    Term["Terminal / CI"] --> CLI["dbbridge CLI"]
+    CLI -->|Local mode| Eng["Migration Engine"]
+    CLI -->|API mode with DBBRIDGE_USERNAME / PASSWORD| API["Spring Boot API"]
+    CLI --> Redact["Secret Redactor"]
+    Redact --> Out["Safe stdout / JSON / CSV"]
+```
+
+## Build from source
+
+Requires Java 21+ and Maven 3.9+:
+
+```bash
+mvn -pl cli -am package
+chmod +x cli/scripts/dbbridge
+./cli/scripts/dbbridge version --json
+```
+
+## Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `DBBRIDGE_USERNAME` | Username for authenticated API commands |
+| `DBBRIDGE_PASSWORD` | Password for authenticated API commands |
+| `DBBRIDGE_CLI_JAR` | Override path to `dbbridge-cli-0.0.1-SNAPSHOT.jar` |
+
+## Common commands
+
+```bash
+# Version & registered connectors
+./cli/scripts/dbbridge version --json
+./cli/scripts/dbbridge connectors --json
+
+# Browse catalog & pair compatibility
+./cli/scripts/dbbridge catalog --family=SQL
+./cli/scripts/dbbridge pair-matrix
+
+# Test connection & inspect schema
+./cli/scripts/dbbridge connection-test --id=postgresql --uri=jdbc:postgresql://localhost:5432/mydb --secret=env:DB_PASSWORD
+./cli/scripts/dbbridge schema-inspect --id=postgresql --uri=jdbc:postgresql://localhost:5432/mydb --secret=env:DB_PASSWORD
+
+# Document profiling & validation report
+./cli/scripts/dbbridge nosql-profile --file=./docs.json --collection=orders
+./cli/scripts/dbbridge validation-report --file=./report.json --format=csv
+
+# Migration lifecycle (API mode)
+export DBBRIDGE_USERNAME=admin
+export DBBRIDGE_PASSWORD='<your-password>'
+./cli/scripts/dbbridge migration run --api https://api.example.com --definition <uuid> --dry-run
+./cli/scripts/dbbridge migration status --api https://api.example.com --job <uuid>
+./cli/scripts/dbbridge migration report --api https://api.example.com --job <uuid>
+./cli/scripts/dbbridge migration cancel --api https://api.example.com --job <uuid>
+```
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| `0` | Success |
+| `1` | Internal/runtime error |
+| `2` | Invalid arguments / usage error |
+| `3` | Connection error |
+| `4` | Migration error |
+| `5` | Validation error |
+
+Always pass secrets via `env:VARIABLE_NAME` references or environment variables—never inline on the command line. Error output is automatically redacted.

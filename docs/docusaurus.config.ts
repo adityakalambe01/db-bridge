@@ -15,6 +15,7 @@ const config: Config = {
   baseUrl: process.env.DOCS_BASE_URL ?? (process.env.VERCEL ? '/' : '/db-bridge/'),
   organizationName: 'adityakalambe01',
   projectName: 'db-bridge',
+  markdown: {mermaid: true},
   themes: ['@docusaurus/theme-mermaid'],
   onBrokenLinks: 'throw',
   i18n: {defaultLocale: 'en', locales: ['en']},
@@ -38,20 +39,46 @@ const config: Config = {
       title: 'DB Bridge',
       logo: {alt: 'DB Bridge', src: 'img/logo.svg'},
       items: [
-        {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Documentation'},
+        {type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs'},
+        {to: '/docs/quick-start', label: 'Quick Start', position: 'left'},
+        {to: '/docs/architecture/overview', label: 'Architecture', position: 'left'},
+        {to: '/docs/troubleshooting', label: 'Troubleshooting', position: 'left'},
         {href: 'https://github.com/adityakalambe01/db-bridge', label: 'GitHub', position: 'right'},
       ],
     },
     footer: {
       style: 'dark',
       links: [
-        {title: 'Docs', items: [{label: 'Introduction', to: '/docs/intro/introduction'}, {label: 'Getting started', to: '/docs/getting-started/prerequisites'}]},
-        {title: 'Community', items: [{label: 'GitHub Discussions', href: 'https://github.com/adityakalambe01/db-bridge/discussions'}, {label: 'Issue Tracker', href: 'https://github.com/adityakalambe01/db-bridge/issues'}]},
-        {title: 'Project', items: [{label: 'Contributing', to: '/docs/development/contributing'}, {label: 'License', to: '/docs/reference/license'}]},
+        {
+          title: 'Docs',
+          items: [
+            {label: 'Quick Start', to: '/docs/quick-start'},
+            {label: 'Configuration & .env', to: '/docs/configuration'},
+            {label: 'Troubleshooting', to: '/docs/troubleshooting'},
+          ],
+        },
+        {
+          title: 'Architecture',
+          items: [
+            {label: 'Overview', to: '/docs/architecture/overview'},
+            {label: 'Migration Engine', to: '/docs/architecture/migration-engine'},
+            {label: 'Data Flow', to: '/docs/architecture/data-flow'},
+          ],
+        },
+        {
+          title: 'Project',
+          items: [
+            {label: 'GitHub', href: 'https://github.com/adityakalambe01/db-bridge'},
+            {label: 'Issue Tracker', href: 'https://github.com/adityakalambe01/db-bridge/issues'},
+          ],
+        },
       ],
       copyright: `Copyright © ${new Date().getFullYear()} InnoDareDevil. Apache License 2.0.`,
     },
     prism: {theme: prismThemes.github, darkTheme: prismThemes.dracula},
+    mermaid: {
+      theme: {light: 'neutral', dark: 'dark'},
+    },
   } satisfies Preset.ThemeConfig,
 };
 
