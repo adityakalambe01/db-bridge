@@ -4,7 +4,7 @@ title: Compatibility
 ---
 # Compatibility
 
-Verified foundations:
+Verified platform foundations:
 
 - Java 21
 - Spring Boot 4.0.1
@@ -12,4 +12,22 @@ Verified foundations:
 - PostgreSQL 17 in Docker
 - Node.js 24 in frontend Docker build
 
-Database migration compatibility is not yet verified.
+## Verified migration pairs (`MIG-05`)
+
+Migration pair support is gated by `DatabasePairMatrix` and `DatabasePairMatrixTest`,
+and exposed via `GET /api/v1/compatibility/matrix` and `dbbridge pair-matrix`:
+
+- **SQL → SQL (6 initial pairs + H2):** PostgreSQL ↔ MySQL, PostgreSQL ↔ SQLite,
+  MySQL ↔ SQLite (`SqlPairIntegrationTest`), and H2 → H2 (`H2ConnectorIntegrationTest`).
+- **SQL → NoSQL (3 initial pairs):** PostgreSQL → MongoDB, MySQL → MongoDB,
+  and SQLite → MongoDB (`PostgreSqlToMongoDbIntegrationTest`, `MySqlToMongoDbIntegrationTest`,
+  `SqliteToMongoDbIntegrationTest`) with explicit table-to-collection and relationship policies.
+- **NoSQL → SQL (3 initial pairs):** MongoDB → PostgreSQL, MySQL, and SQLite
+  (`MongoToSqlPairIntegrationTest`) with explicit normalization and unknown-field policies.
+- **NoSQL → NoSQL (2 pairs):** MongoDB → MongoDB (`MongoToMongoIntegrationTest`)
+  across separate instances, and MongoDB → Redis (`MongoToRedisIntegrationTest`)
+  with explicit `key_encoding`, `ttl_policy`, and `collision_policy`.
+
+Expanded providers (MariaDB, SQL Server, Cassandra, CouchDB, DynamoDB, Couchbase,
+and SQL → Redis) remain gated as `PENDING_INTEGRATION` until their live
+container-backed pair suites pass.

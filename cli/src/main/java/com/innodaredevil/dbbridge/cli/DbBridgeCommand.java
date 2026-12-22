@@ -14,6 +14,7 @@ import picocli.CommandLine.Option;
         DbBridgeCommand.VersionCommand.class,
         DbBridgeCommand.ConnectorsCommand.class,
         CatalogCommand.class,
+        PairMatrixCommand.class,
         SqlProfilesCommand.class,
         NoSqlProfilesCommand.class,
         NoSqlPhase2Command.class,
