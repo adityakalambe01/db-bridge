@@ -4,6 +4,33 @@ title: Production deployment
 ---
 # Production deployment
 
-Production deployment is not complete. The Compose file is suitable for local evaluation, not a production security posture.
+Use the hardened production Compose overlay alongside the base Compose file so all secrets are required, metadata PostgreSQL stays on an internal network, and containers run as non-root users with resource limits.
 
-Before production use, add TLS termination, application authentication, secret injection, persistent backup operations, network restrictions, resource limits, log collection, and image pinning.
+## Quick start
+
+1. Copy `.env.example` to a protected `.env` outside version control and replace every secret:
+   - `POSTGRES_PASSWORD` (at least 12 characters, non-default)
+   - `DBBRIDGE_CREDENTIAL_KEY` (at least 32 characters, random)
+   - `DBBRIDGE_BOOTSTRAP_PASSWORD` (at least 16 characters, must not contain `admin`)
+   - `PUBLIC_API_BASE_URL` (your HTTPS API origin)
+2. Start the production stack (excludes all `test-*` services):
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+3. Terminate TLS in front of the frontend and backend using a reverse proxy (Caddy, Nginx, Traefik, or cloud load balancer) or configure Spring Boot `server.ssl.*` directly. `DBBRIDGE_REQUIRE_HTTPS=true` blocks plain HTTP startup in production mode.
+
+## Hardening included in `docker-compose.prod.yml`
+
+- Non-root runtime users (`dbbridge` in `backend/Dockerfile`, `node` in `frontend/Dockerfile`).
+- `read_only: true` root filesystems with `/tmp` tmpfs mounts, `cap_drop: [ALL]`, and `no-new-privileges:true`.
+- Resource limits for PostgreSQL (`1g` RAM / `1.0` CPU), backend (`2g` RAM / `2.0` CPU), and frontend (`512m` RAM / `1.0` CPU).
+- Internal-only `metadata` network so PostgreSQL is not exposed on host ports.
+- Graceful backend shutdown (`server.shutdown=graceful`, `30s` phase timeout) and container health checks.
+
+## Verification
+
+- Confirm `/actuator/health` reports `UP`.
+- Confirm `flyway_schema_history` shows all migrations with `success = true`.
+- Rehearse metadata backups and restores using `scripts/backup_restore_postgres.sh` before running customer migrations.

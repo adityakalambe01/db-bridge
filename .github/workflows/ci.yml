@@ -92,6 +92,10 @@ jobs:
         run: PYTHONPATH=scripts python3 scripts/test_check_source_size.py
       - name: Check engine dependency boundary
         run: sh scripts/check_engine_dependencies.sh
+      - name: Verify production Compose and backup script invariants
+        run: |
+          sh scripts/verify_prod_compose.sh
+          sh scripts/test_backup_restore_script.sh
 
   desktop-tests:
     name: Desktop security tests

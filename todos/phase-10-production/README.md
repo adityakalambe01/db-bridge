@@ -1,6 +1,6 @@
 # Phase 10 — Production hardening and releases
 
-**Status:** Not started. Security, reliability and release work are split by feature below.
+**Status:** In progress (in-repo hardening, live 3-service `docker-compose.prod.yml` TLS startup, PostgreSQL 17 backup/restore & Flyway drills, and docs verified; external pen-test, container CVE scan, and binary code signing/notarization `SEC-006` remain pending per `AGENTS.md`).
 
 ## 01. What we will do
 
