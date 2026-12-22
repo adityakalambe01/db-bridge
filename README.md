@@ -4,6 +4,8 @@
 
 InnoDareDevil DB Bridge is an open-source, self-hostable database migration platform under Apache License 2.0. It helps you connect to SQL and NoSQL databases, discover schemas, preview and plan migrations, move data in bounded streaming batches, inspect validation reports, and track job history from a **Web dashboard**, **CLI**, or **Electron desktop app**.
 
+**Website:** [innodaredevil.com](https://innodaredevil.com/)
+
 ## What is included
 
 - **Migration Engine (`engine/`)** — Framework-independent Java library with canonical schema models, connector SDK, SQL/NoSQL connectors, compatibility planners, transformation pipelines, streaming execution, checkpoints, and validation reports.
@@ -169,6 +171,14 @@ See [Security documentation](docs/docs/security.mdx) for details.
 - Developer guide: [DEVELOPMENT.md](DEVELOPMENT.md)
 - Project roadmap: [ROADMAP.md](ROADMAP.md)
 - Repository rules: [AGENTS.md](AGENTS.md)
+
+## Collaboration, issues & feature requests
+
+For collaboration, questions, bug reports, feature requests, or anything else related to DB Bridge:
+
+- **GitHub Issues:** [Raise an issue or feature request on GitHub](https://github.com/adityakalambe01/db-bridge/issues)
+- **Email:** [admin@innodaredevil.com](mailto:admin@innodaredevil.com)
+- **Website:** [https://innodaredevil.com/](https://innodaredevil.com/)
 
 ## License
 
