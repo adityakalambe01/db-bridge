@@ -1,4 +1,5 @@
 import { apiRequest, encodeBasicAuth } from "@/lib/api-client";
+import { connectorFamilyFor } from "@/lib/connector-family";
 
 export type MigrationJobStatus =
   | "CREATED"
@@ -204,21 +205,31 @@ export async function downloadMigrationReport(
 }
 
 export type CompatibilityResult = {
-  allowed?: boolean;
-  supported?: boolean;
-  warnings?: string[];
-  reason?: string;
-  [key: string]: unknown;
+  status: string;
+  requiredPolicies: string[];
+  warnings: string[];
+  reason: string;
 };
 
 export function checkPairCompatibility(
+  username: string,
+  password: string,
   sourceProvider: string,
   targetProvider: string
 ) {
-  return apiRequest<CompatibilityResult>("/api/v1/compatibility/check", {
-    method: "POST",
-    body: { sourceProvider, targetProvider },
-  });
+  return request<CompatibilityResult>(
+    "/api/v1/compatibility/check",
+    username,
+    password,
+    "POST",
+    {
+      sourceFamily: connectorFamilyFor(sourceProvider),
+      sourceBoundedRead: true,
+      targetFamily: connectorFamilyFor(targetProvider),
+      targetBoundedWrite: true,
+      suppliedPolicies: [],
+    }
+  );
 }
 
 function request<T>(

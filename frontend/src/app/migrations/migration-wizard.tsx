@@ -19,6 +19,7 @@ import {
   createMigrationJob,
   startMigrationJob,
 } from "./migration-client";
+import { MigrationMappingPanel } from "./migration-mapping-panel";
 
 type Props = {
   username: string;
@@ -47,9 +48,14 @@ export function MigrationWizard({
   const targetProfile = profiles.find((p) => p.id === targetProfileId);
 
   useEffect(() => {
-    if (!sourceProfile || !targetProfile) return;
+    if (!sourceProfile || !targetProfile || !username || !password) return;
     let cancelled = false;
-    checkPairCompatibility(sourceProfile.connectorId, targetProfile.connectorId)
+    checkPairCompatibility(
+      username,
+      password,
+      sourceProfile.connectorId,
+      targetProfile.connectorId
+    )
       .then((res) => {
         if (!cancelled) setCompatibility(res);
       })
@@ -59,12 +65,12 @@ export function MigrationWizard({
     return () => {
       cancelled = true;
     };
-  }, [sourceProfile, targetProfile]);
+  }, [username, password, sourceProfile, targetProfile]);
 
   const hasWarnings = Boolean(
     sourceProfile && targetProfile && (
-      compatibility?.allowed === false
-      || compatibility?.supported === false
+      compatibility?.status === "BLOCKED"
+      || compatibility?.status === "NEEDS_USER_DECISION"
       || (compatibility?.warnings?.length ?? 0) > 0
       || sourceProfile.connectorId !== targetProfile.connectorId
     )
@@ -168,8 +174,15 @@ export function MigrationWizard({
               </Select>
             </label>
           </div>
+          <MigrationMappingPanel
+            username={username}
+            password={password}
+            sourceProfile={sourceProfile}
+            targetProfile={targetProfile}
+            onConfigChange={setConfigJson}
+          />
           <label className="block space-y-1 text-sm text-secondary">
-            <span>Mapping config JSON</span>
+            <span>Mapping config JSON (auto-generated or edit manually)</span>
             <Textarea rows={3} className="font-mono text-xs" value={configJson} onChange={(e) => setConfigJson(e.target.value)} />
           </label>
           <div className="flex flex-wrap items-center gap-6 text-sm text-secondary">

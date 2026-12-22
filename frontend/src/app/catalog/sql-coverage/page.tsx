@@ -1,8 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import { AppShell } from "@/components/app-shell";
+import { AuthBar } from "@/components/auth-bar";
+import { useCredentials } from "@/components/credentials-context";
 import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Select } from "@/components/ui/input";
+import { apiRequest } from "@/lib/api-client";
 
 type SqlDialectProfile = {
   id: string;
@@ -21,88 +26,87 @@ type SqlDialectProfile = {
 const PHASES = ["", "SQL-P2", "SQL-P3", "SQL-P4", "SQL-P5"];
 
 export default function SqlCoveragePage() {
+  const { username, password } = useCredentials();
   const [profiles, setProfiles] = useState<SqlDialectProfile[]>([]);
   const [phase, setPhase] = useState("");
-  const [error, setError] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  useEffect(() => {
-    const query = phase ? `?phase=${encodeURIComponent(phase)}` : "";
-    let cancelled = false;
-    fetch(`/api/v1/sql/profiles${query}`)
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`SQL profiles request failed (${res.status})`);
-        return (await res.json()) as SqlDialectProfile[];
-      })
-      .then((data) => {
-        if (!cancelled) {
-          setProfiles(data);
-          setError(null);
-        }
-      })
-      .catch((err: Error) => {
-        if (!cancelled) setError(err.message);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
+  async function loadProfiles(nextPhase = phase) {
+    setError("");
+    setLoading(true);
+    try {
+      const query = nextPhase ? `?phase=${encodeURIComponent(nextPhase)}` : "";
+      const data = await apiRequest<SqlDialectProfile[]>(`/api/v1/sql/profiles${query}`, {
+        username,
+        password,
       });
-    return () => {
-      cancelled = true;
-    };
-  }, [phase]);
+      setProfiles(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load SQL dialect profiles.");
+    } finally {
+      setLoading(false);
+    }
+  }
 
   return (
-    <main className="mx-auto max-w-6xl space-y-6 p-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-semibold">SQL Dialect Profiles (Phase 07)</h1>
-          <p className="text-sm text-muted-foreground">
-            Wire compatibility or JDBC connectivity never grants DDL or migration-pair support.
-          </p>
-        </div>
-        <select
-          className="rounded border px-3 py-1.5 text-sm"
-          value={phase}
-          onChange={(e) => setPhase(e.target.value)}
-          aria-label="Filter SQL phase"
-        >
-          {PHASES.map((p) => (
-            <option key={p || "ALL"} value={p}>
-              {p || "All SQL Phases (2–5)"}
-            </option>
+    <AppShell>
+      <div className="space-y-6">
+        <header className="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 className="text-2xl font-semibold tracking-tight">SQL Dialect Profiles</h1>
+            <p className="mt-1 text-sm text-muted-text">
+              Wire compatibility or JDBC connectivity never grants DDL or migration-pair support.
+            </p>
+          </div>
+          <Select
+            className="w-[210px]"
+            value={phase}
+            onChange={(e) => {
+              setPhase(e.target.value);
+              if (password) void loadProfiles(e.target.value);
+            }}
+            aria-label="Filter SQL phase"
+          >
+            {PHASES.map((p) => (
+              <option key={p || "ALL"} value={p}>
+                {p || "All SQL Phases (2–5)"}
+              </option>
+            ))}
+          </Select>
+        </header>
+
+        <AuthBar actionLabel="Load SQL profiles" loading={loading} onLoad={() => void loadProfiles()} error={error} />
+
+        <div className="grid gap-4 md:grid-cols-2">
+          {profiles.map((p) => (
+            <Card key={p.id}>
+              <CardHeader className="pb-2">
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-base">{p.displayName}</CardTitle>
+                  <Badge variant="outline">{p.phase}</Badge>
+                </div>
+                <div className="flex flex-wrap gap-2 text-xs">
+                  <Badge variant="secondary">{p.testAccess}</Badge>
+                  {p.requiresStaging && <Badge variant="outline">Requires staging</Badge>}
+                  {p.serializationRetryRequired && <Badge variant="outline">40001 retry</Badge>}
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-2 text-sm text-secondary">
+                <p>{p.wireCompatibilityCaveat}</p>
+                <p className="text-xs text-muted-text">License: {p.licenseNote}</p>
+                {p.limitations.length > 0 && (
+                  <ul className="list-disc pl-4 text-xs text-muted-text">
+                    {p.limitations.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
           ))}
-        </select>
+        </div>
       </div>
-      {error && <p className="text-sm text-destructive">{error}</p>}
-      {loading && <p className="text-sm text-muted-foreground">Loading SQL dialect profiles…</p>}
-      <div className="grid gap-4 md:grid-cols-2">
-        {profiles.map((p) => (
-          <Card key={p.id}>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between gap-2">
-                <CardTitle className="text-base">{p.displayName}</CardTitle>
-                <Badge variant="outline">{p.phase}</Badge>
-              </div>
-              <div className="flex flex-wrap gap-2 text-xs">
-                <Badge variant="secondary">{p.testAccess}</Badge>
-                {p.requiresStaging && <Badge variant="outline">Requires staging</Badge>}
-                {p.serializationRetryRequired && <Badge variant="outline">40001 retry</Badge>}
-              </div>
-            </CardHeader>
-            <CardContent className="space-y-2 text-sm">
-              <p>{p.wireCompatibilityCaveat}</p>
-              <p className="text-xs text-muted-foreground">License: {p.licenseNote}</p>
-              {p.limitations.length > 0 && (
-                <ul className="list-disc pl-4 text-xs text-muted-foreground">
-                  {p.limitations.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </main>
+    </AppShell>
   );
 }
