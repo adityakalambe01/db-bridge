@@ -4,12 +4,18 @@ import com.innodaredevil.dbbridge.engine.connector.ConnectorCapabilities;
 import com.innodaredevil.dbbridge.engine.connector.ConnectorFamily;
 import com.innodaredevil.dbbridge.engine.nosql2nosql.NoSqlPairCompatibilityPlanner;
 import com.innodaredevil.dbbridge.engine.nosql2nosql.NoSqlPairCompatibilityPlanner.CompatibilityResult;
+import com.innodaredevil.dbbridge.engine.planning.DatabasePairMatrix;
+import com.innodaredevil.dbbridge.engine.planning.DatabasePairMatrix.DatabasePairEntry;
+import com.innodaredevil.dbbridge.engine.planning.DatabasePairMatrix.PairDirection;
 import com.innodaredevil.dbbridge.engine.sql2nosql.SqlToKeyValueBoundary;
 import com.innodaredevil.dbbridge.engine.sql2nosql.SqlToKeyValueBoundary.KeyValuePolicy;
+import java.util.List;
 import java.util.Set;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
@@ -27,6 +33,17 @@ public class CompatibilityController {
         Set<String> suppliedPolicies,
         KeyValuePolicy keyValuePolicy
     ) {}
+
+    @GetMapping("/matrix")
+    public List<DatabasePairEntry> matrix(
+        @RequestParam(defaultValue = "true") boolean supportedOnly,
+        @RequestParam(required = false) PairDirection direction
+    ) {
+        if (direction != null) {
+            return DatabasePairMatrix.byDirection(direction, supportedOnly);
+        }
+        return supportedOnly ? DatabasePairMatrix.supportedOnly() : DatabasePairMatrix.all();
+    }
 
     @PostMapping("/check")
     public CompatibilityResult check(@RequestBody CompatibilityRequest request) {
