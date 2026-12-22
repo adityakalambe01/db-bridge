@@ -2,13 +2,17 @@
 id: release-notes
 title: Release notes
 ---
+
 # Release notes
 
-## Foundation
+## Current platform highlights
 
-- Initial monorepo
-- Spring Boot API
-- Next.js dashboard shell
-- PostgreSQL Compose service
-- Dockerfiles and health checks
-- Initial documentation
+- Modular monorepo: `engine/`, `backend/`, `frontend/`, `cli/`, `desktop/`, and `docs/`
+- Flyway-managed internal PostgreSQL metadata schema (`V1`–`V6`)
+- Encrypted customer database credential storage (`DBBRIDGE_CREDENTIAL_KEY` + rotation via `DBBRIDGE_CREDENTIAL_PREVIOUS_KEY`)
+- Explicit bootstrap modes (`DBBRIDGE_BOOTSTRAP_MODE=local|production`) with mandatory strong secrets in production
+- HTTPS enforcement (`DBBRIDGE_REQUIRE_HTTPS`), SSL keystore settings (`SERVER_SSL_*`), CORS allowlist (`DBBRIDGE_CORS_ALLOWED_ORIGINS`), proxy header settings (`SERVER_FORWARD_HEADERS_STRATEGY`, `DBBRIDGE_TRUST_FORWARDED_PROTO`), rate limiting (`DBBRIDGE_RATE_LIMIT_*`), and SSRF destination allowlist (`DBBRIDGE_DESTINATION_ALLOWLIST`)
+- Connector SDK, SQL & NoSQL connectors, coverage profiles, and pair compatibility matrix
+- Streaming migration engine with checkpoints, SSE events, job timing breakdowns, history, and validation reports
+- Picocli CLI (`dbbridge`) and hardened Electron desktop shell
+- Hardened production Docker Compose overlay (`docker-compose.prod.yml`)

@@ -2,8 +2,18 @@
 id: schemas
 title: Schemas API
 ---
+
 # Schemas API
 
-**Status:** Not implemented.
+Schema discovery and snapshot retrieval are exposed through the Connections API:
 
-No schema discovery endpoint exists.
+- `POST /api/v1/connections/{id}/discover` — run connector discovery and capture a canonical schema snapshot
+- `GET /api/v1/connections/{id}/snapshots` — list captured schema snapshots
+
+For compatibility analysis and shape profiling:
+
+- `POST /api/v1/compatibility/check` — check compatibility between a source and target pair
+- `POST /api/v1/nosql-to-sql/profile` — profile document shapes from a NoSQL source
+- `POST /api/v1/nosql-to-sql/normalize-plan` — generate a relational normalization plan
+- `POST /api/v1/sql-to-nosql/preview` — preview document mapping from SQL tables
+- `POST /api/v1/nosql-to-nosql/copy-preview` — preview non-relational document copies

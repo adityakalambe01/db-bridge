@@ -1,26 +1,26 @@
 ---
 id: introduction
 title: Introduction
-sidebar_position: 1
 ---
 
-# InnoDareDevil DB Bridge
+# Introduction
 
-DB Bridge is an open-source database migration platform for SQL and NoSQL systems. It aims to provide connection management, schema discovery, visual mapping, transformations, migration execution, validation, reporting, and a self-hosted workflow.
+**InnoDareDevil DB Bridge** is an open-source, self-hostable database migration platform built for moving data reliably across SQL and NoSQL databases.
 
-## Project goals
+**Connect. Transform. Migrate. Validate.**
 
-- Work for relational and document/key-value database models
-- Keep migration orchestration separate from HTTP controllers
-- Support streaming, bounded batches, and resumable work
-- Preserve source metadata and report unsupported transformations
-- Run with Docker Compose without mandatory cloud services
-- Publish source under Apache License 2.0
+## What DB Bridge includes
 
-## Current status
+- **Migration engine (`engine/`)** — Framework-independent Java library with canonical schema models, connector SDK, SQL and NoSQL connectors, compatibility planners, streaming batch executors, checkpoints, and validation reports.
+- **Backend API (`backend/`)** — Spring Boot REST API with Flyway-managed internal PostgreSQL metadata, encrypted credential storage, account bootstrap and RBAC, rate limiting, CORS, HTTPS validation, destination allowlisting, and SSE job events.
+- **Web dashboard (`frontend/`)** — Next.js UI for connection management, schema discovery, migration wizard, mapping previews, live job timing, history & retention controls, SQL/NoSQL coverage catalogs, reports, and account settings.
+- **CLI client (`cli/`)** — Picocli command-line tool (`dbbridge`) for catalogs, pair compatibility checks, profiles, connection testing, schema inspection, validation reports, and migrations.
+- **Electron desktop shell (`desktop/`)** — Hardened desktop client using context isolation, sandboxing, disabled Node integration, and an allowlisted preload bridge.
 
-The repository currently contains the foundation: Next.js dashboard, Spring Boot API, PostgreSQL configuration, Docker Compose, health checks, and a public status endpoint. Migration connectors and migration execution are not implemented.
+## Where to go next
 
-:::warning
-Do not use the current build for production database migration. It cannot yet connect to or transfer customer databases.
-:::
+- [Prerequisites](../getting-started/prerequisites.mdx) & [Docker installation](../getting-started/docker-installation.mdx)
+- [Configuration](../getting-started/configuration.mdx) & [Environment variables](../deployment/environment-variables.mdx)
+- [First migration walkthrough](../getting-started/first-migration.mdx)
+- [Security overview](../security/overview.mdx)
+- [API overview](../api/overview.mdx) & [CLI overview](../cli/overview.mdx)

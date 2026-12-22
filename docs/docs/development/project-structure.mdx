@@ -2,14 +2,23 @@
 id: project-structure
 title: Project structure
 ---
+
 # Project structure
 
 ```text
-backend/    Spring Boot API
-frontend/   Next.js dashboard
-engine/     Placeholder for framework-independent engine
-cli/        Placeholder for Picocli CLI
-docs/       Docusaurus documentation
+engine/     Framework-independent migration engine & SQL/NoSQL connectors
+backend/    Spring Boot REST API, security, Flyway migrations, metadata persistence
+frontend/   Next.js web dashboard
+cli/        Picocli command-line client (dbbridge)
+desktop/    Electron desktop shell with hardened preload boundary
+docs/       Docusaurus user & developer documentation
+scripts/    Verification, source-size checks, and PostgreSQL backup/restore scripts
 ```
 
-The top-level Maven reactor currently includes only `backend`.
+## Key root files
+
+- `.env.example` — environment variable template for Docker Compose and local services
+- `docker-compose.yml` — base stack + optional `test` profile databases
+- `docker-compose.prod.yml` — hardened production Compose overlay
+- `pom.xml` — multi-module Maven reactor (`engine`, `backend`, `cli`)
+- `AGENTS.md` — repository engineering rules (including the 250-line source file limit)

@@ -2,154 +2,173 @@
 
 **Connect. Transform. Migrate. Validate.**
 
-InnoDareDevil DB Bridge is an open-source, self-hostable database migration platform under Apache License 2.0. The repository is being built as a monorepo for SQL and NoSQL migration workflows. PostgreSQL, MySQL, and SQLite engine providers support connection testing, discovery, and bounded data operations; migration orchestration and source-to-target pairs are not implemented yet.
+InnoDareDevil DB Bridge is an open-source, self-hostable database migration platform under Apache License 2.0. It helps you connect to SQL and NoSQL databases, discover schemas, preview and plan migrations, move data in bounded streaming batches, inspect validation reports, and track job history from a **Web dashboard**, **CLI**, or **Electron desktop app**.
 
-## Project status
+## What is included
 
-Foundation implemented:
+- **Migration Engine (`engine/`)** — Framework-independent Java library with canonical schema models, connector SDK, SQL/NoSQL connectors, compatibility planners, transformation pipelines, streaming execution, checkpoints, and validation reports.
+- **Backend API (`backend/`)** — Spring Boot REST API with Flyway-managed PostgreSQL metadata, encrypted credential storage, account bootstrap and roles, rate limiting, CORS, HTTPS enforcement, destination allowlisting, and SSE job events.
+- **Web Dashboard (`frontend/`)** — Next.js UI for connections, schema discovery, migration wizard, mapping/relationship previews, live job timing, history & retention controls, SQL/NoSQL coverage catalogs, reports, and account settings.
+- **CLI Client (`cli/`)** — Picocli command-line client (`dbbridge`) for version checks, connector catalogs, pair compatibility checks, SQL/NoSQL profiles, connection tests, schema inspection, validation reports, and migrations.
+- **Desktop Shell (`desktop/`)** — Electron desktop shell with context isolation, sandboxing, disabled Node integration, and a narrow allowlisted preload bridge.
+- **Documentation (`docs/`)** — Docusaurus documentation site covering setup, architecture, databases, migrations, API, CLI, security, deployment, and troubleshooting.
 
-- Next.js dashboard shell
-- Spring Boot 4 API
-- Spring Security filter chain
-- PostgreSQL metadata configuration
-- Docker Compose deployment
-- Health and system-status endpoints
-- Docusaurus documentation application
-
-Not yet implemented:
-
-- Most database connectors (PostgreSQL, MySQL, and SQLite are currently implemented)
-- Migration engine
-- Product-level connection and schema discovery APIs
-- Migration configuration or execution
-- Validation and reports
-- Picocli CLI
-- Credential encryption
-- Migration metrics
-
-## Repository
+## Repository layout
 
 ```text
-backend/    Spring Boot API
-frontend/   Next.js dashboard
-engine/     Reserved for the migration engine
-cli/        Reserved for Picocli
-desktop/    Planned Electron desktop client
-docs/       Docusaurus documentation
-todos/      Master tracker and phased implementation plans
+engine/     Framework-independent migration engine & database connectors
+backend/    Spring Boot REST API, security, metadata persistence, Flyway migrations
+frontend/   Next.js web dashboard
+cli/        Picocli command-line client
+desktop/    Electron desktop shell
+docs/       Docusaurus user & developer documentation
+scripts/    Repository verification, backup/restore, and helper scripts
 ```
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-    Browser[Browser] --> Frontend[Next.js]
-    Frontend --> API[Spring Boot]
+    Browser[Web Browser] --> Frontend[Next.js Frontend]
+    Desktop[Electron Desktop] --> Frontend
+    CLI[dbbridge CLI] --> API[Spring Boot API]
+    CLI --> Engine[Migration Engine]
+    Frontend --> API
     API --> Postgres[(Internal PostgreSQL)]
-    API -. future .-> Engine[Migration Engine]
-    Engine -. future .-> Connectors[Database Connectors]
+    API --> Engine
+    Engine --> Connectors[SQL & NoSQL Connectors]
 ```
 
-## Supported databases
+## Supported database families
 
-The [phased connector roadmap](docs/docs/databases/connector-roadmap.mdx) and [connector coverage catalog](todos/CONNECTOR-CATALOG.md) list relational, warehouse, document, key-value, wide-column, graph, search, time-series, and vector systems. PostgreSQL and SQLite providers are implemented for connection testing, discovery, and bounded reads/writes; no source-target migration pair is supported yet.
+DB Bridge ships with connector implementations and coverage profiles across relational, document, key-value, wide-column, graph, search, time-series, and vector systems. Check the live catalog in the web app (`/catalog`), via the CLI (`dbbridge catalog`), or in the [connector documentation](docs/docs/databases/overview.mdx) for exact capability and pair compatibility status.
 
-| Database | Current status |
-|---|---|
-| PostgreSQL | Engine provider implemented; migration pairs unsupported (also used for internal metadata) |
-| MySQL | Engine provider implemented; migration pairs unsupported |
-| SQLite | Engine provider implemented; migration pairs unsupported |
-| MongoDB | Planned |
-| MariaDB | Planned |
-| SQL Server | Planned |
-| Redis | Planned |
-| Oracle | Planned |
-| Cassandra | Planned |
-| CouchDB | Planned |
+Core Docker-tested connectors include **PostgreSQL**, **MySQL**, **MariaDB**, **SQLite**, **H2**, **MongoDB**, and **Redis**, with additional connectors/profiles for SQL Server, Oracle, DB2, CockroachDB, DuckDB, Firebird, HSQLDB, Derby, Cassandra, CouchDB, Couchbase, DynamoDB, Neo4j, Elasticsearch, InfluxDB, TimescaleDB, and more.
 
-## Quick installation
+> **Important:** Always verify exact pair compatibility and capability flags in `/api/v1/compatibility/matrix` or `dbbridge pair-matrix` before running a migration.
 
-Requirements:
+## Quick start with Docker Compose
+
+### Prerequisites
 
 - Docker with Docker Compose v2
-- Ports 3000, 8080, and 5432 available
+- Ports `3000`, `8080`, and `5432` available (configurable in `.env`)
+
+### 1. Create your `.env` file
 
 ```bash
 git clone https://github.com/adityakalambe01/db-bridge.git
 cd db-bridge
 cp .env.example .env
+```
+
+For **local development**, open `.env` and review these key settings:
+
+```dotenv
+POSTGRES_DB=dbbridge
+POSTGRES_USER=dbbridge
+POSTGRES_PASSWORD=password
+
+API_PORT=8080
+FRONTEND_PORT=3000
+
+DBBRIDGE_CREDENTIAL_KEY=replace-with-a-strong-random-key
+DBBRIDGE_BOOTSTRAP_MODE=local
+DBBRIDGE_REQUIRE_HTTPS=false
+SERVER_SSL_ENABLED=false
+DBBRIDGE_CORS_ALLOWED_ORIGINS=http://127.0.0.1:3000,http://localhost:3000
+
+PUBLIC_API_BASE_URL=http://localhost:8080
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
+DBBRIDGE_API_BASE_URL=http://127.0.0.1:8080
+
+TEST_MODE=false
+NEXT_PUBLIC_TEST_MODE=false
+```
+
+> **Note:** Your **customer source and target databases** are configured inside the web or desktop app under **Connections**—never in `.env`.
+
+### 2. Start the stack
+
+Standard stack (internal PostgreSQL + backend + frontend):
+
+```bash
 docker compose up --build -d
 ```
 
-The root `.env.example` configures only the Docker Compose stack and DB Bridge's internal metadata PostgreSQL. Customer source and target database connections will be created separately in the web/desktop application; do not put those credentials in `.env`.
+Optional: enable Docker-managed test databases (`test-postgres`, `test-mysql`, `test-mariadb`, `test-mongodb`, `test-redis`):
 
-Open:
+```dotenv
+TEST_MODE=true
+NEXT_PUBLIC_TEST_MODE=true
+COMPOSE_PROFILES=test
+```
 
-- Frontend: `http://localhost:3000`
-- API: `http://localhost:8080`
-- Health: `http://localhost:8080/actuator/health`
-- Status: `http://localhost:8080/api/v1/status`
+```bash
+COMPOSE_PROFILES=test docker compose up --build -d
+```
 
-Change the default passwords before using the stack outside a trusted local environment.
+### 3. Open DB Bridge
 
-GitHub Actions runs a staged pipeline on pushes and pull requests: environment checks, parallel backend/frontend/database tests, full-stack connectivity checks, documentation build, then Docker image pulls/build/deployment and a second frontend/backend/database smoke test before the final CI result gate.
+- **Web Dashboard:** `http://localhost:3000`
+- **API Base URL:** `http://localhost:8080`
+- **Health Check:** `http://localhost:8080/actuator/health`
+- **System Status:** `http://localhost:8080/api/v1/status`
+
+In `local` bootstrap mode (`DBBRIDGE_BOOTSTRAP_MODE=local`), you can sign in locally with `admin` / `admin` or create a new account from `/signup`. Change all secrets before exposing DB Bridge outside your machine.
+
+## Production deployment
+
+Use the hardened overlay `docker-compose.prod.yml` with strong secrets:
+
+```dotenv
+POSTGRES_PASSWORD=<at-least-12-chars-non-default>
+DBBRIDGE_CREDENTIAL_KEY=<at-least-32-chars-random>   # openssl rand -base64 32
+DBBRIDGE_BOOTSTRAP_MODE=production
+DBBRIDGE_BOOTSTRAP_PASSWORD=<at-least-16-chars-no-admin>
+DBBRIDGE_REQUIRE_HTTPS=true
+PUBLIC_API_BASE_URL=https://api.example.com
+TEST_MODE=false
+NEXT_PUBLIC_TEST_MODE=false
+```
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+```
+
+See the [Production Deployment Guide](docs/docs/deployment/production-deployment.mdx) and [Environment Variables Reference](docs/docs/deployment/environment-variables.mdx) for TLS, reverse-proxy headers, key rotation, rate limiting, and destination allowlists.
 
 ## Local development
 
-Backend:
+See [DEVELOPMENT.md](DEVELOPMENT.md) for Java/Maven, Node/Next.js, CLI, Electron desktop, and documentation development commands.
 
 ```bash
-cd backend
-mvn test
-mvn spring-boot:run
-```
-
-Frontend:
-
-```bash
-cd frontend
-npm install
-npm run lint
-npm run build
-npm run dev
-```
-
-Documentation:
-
-```bash
+# Docs site
 cd docs
 npm install
-npm start
+npm start       # local dev server
+npm run build   # production static build
 ```
 
-Production documentation build:
+## Security highlights
 
-```bash
-cd docs
-npm run build
-```
+- Encrypted saved connection secrets using `DBBRIDGE_CREDENTIAL_KEY` with zero-downtime rotation via `DBBRIDGE_CREDENTIAL_PREVIOUS_KEY`
+- Explicit bootstrap modes (`local` vs `production`) and role-based accounts
+- HTTPS enforcement (`DBBRIDGE_REQUIRE_HTTPS=true`) and SSL keystore configuration
+- Configurable CORS origins (`DBBRIDGE_CORS_ALLOWED_ORIGINS`) and trusted proxy forwarding
+- Built-in API rate limiting (`DBBRIDGE_RATE_LIMIT_*`)
+- Destination allowlist (`DBBRIDGE_DESTINATION_ALLOWLIST`) for SSRF protection
+- Secret redaction in CLI and error responses
 
-## Security status
+See [Security documentation](docs/docs/security/overview.mdx) for details.
 
-The API uses Spring Security HTTP Basic. Public routes are `/actuator/health`, `/actuator/info`, and `/api/v1/status`. Credential encryption, role provisioning, RBAC, rate limiting, audit logging, SSRF protection, and secret redaction are not implemented.
+## Documentation & roadmap
 
-## Documentation
-
-The documentation source is maintained in [`docs/`](docs/). A public documentation URL is not yet configured.
-
-The detailed guides cover the current architecture and clearly label unimplemented functionality as planned or unsupported.
-
-## Phased implementation plan
-
-See [`todos/README.md`](todos/README.md) for the master tracker, ten project phases, broad SQL/NoSQL connector catalog, Electron desktop-client plan, testing and deployment tasks. See [`AGENTS.md`](AGENTS.md) for repository contribution and code-size rules.
-
-## Implementation tracker
-
-See [`todos/README.md`](todos/README.md) for the master implementation checklist and detailed plans for the migration engine, connectors, SQL/NoSQL migration directions, database-pair test matrix, platform security, and delivery.
-
-## Contributing
-
-See [DEVELOPMENT.md](DEVELOPMENT.md). Verify the repository before claiming a connector or migration feature is complete, and add focused tests for changes.
+- Full documentation source lives in [`docs/`](docs/)
+- System architecture overview: [ARCHITECTURE.md](ARCHITECTURE.md)
+- Developer guide: [DEVELOPMENT.md](DEVELOPMENT.md)
+- Project roadmap: [ROADMAP.md](ROADMAP.md)
+- Repository rules: [AGENTS.md](AGENTS.md)
 
 ## License
 

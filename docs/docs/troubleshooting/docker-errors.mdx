@@ -2,17 +2,38 @@
 id: docker-errors
 title: Docker errors
 ---
+
 # Docker errors
+
+Inspect service health, resolved environment variables, and container logs:
 
 ```bash
 docker compose ps
-docker compose logs
+docker compose logs -f backend frontend postgres
 docker compose config
 ```
 
-For a clean local rebuild, preserve or intentionally remove volumes:
+## Production overlay complains about missing variables
+
+`docker-compose.prod.yml` intentionally fails fast when required secrets are missing. Ensure `.env` defines:
+
+- `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`
+- `DBBRIDGE_CREDENTIAL_KEY`
+- `DBBRIDGE_BOOTSTRAP_PASSWORD`
+- `PUBLIC_API_BASE_URL`
+
+## Clean rebuild
+
+Rebuild images while keeping your metadata volume (`postgres-data`):
 
 ```bash
 docker compose down
+docker compose up --build -d
+```
+
+To wipe local state completely (**destructive**):
+
+```bash
+docker compose down -v
 docker compose up --build -d
 ```

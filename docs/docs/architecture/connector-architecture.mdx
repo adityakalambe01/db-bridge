@@ -5,18 +5,24 @@ title: Connector architecture
 
 # Connector architecture
 
-Database connectors implement a shared contract independent of Spring Web. The registry discovers providers through Java `ServiceLoader`.
+Database connectors implement a shared contract independent of Spring Web and declare their capabilities explicitly via `ConnectorCapabilities` and `ConnectorCapability`.
 
 ```mermaid
 flowchart LR
-    Registry[Connector Registry] --> PG[PostgreSQL connector]
-    Registry --> MY[MySQL connector]
-    Registry --> SQ[SQLite connector]
-    Registry --> MO[MongoDB connector planned]
-    PG --> Contract[Connector contract and capabilities]
+    Registry[ConnectorRegistry] --> PG[PostgreSQL]
+    Registry --> MY[MySQL]
+    Registry --> MA[MariaDB]
+    Registry --> SQ[SQLite / H2]
+    Registry --> MO[MongoDB]
+    Registry --> RD[Redis]
+    Registry --> EX[Extended SQL & NoSQL providers]
+    PG --> Contract[Connector contract & capabilities]
     MY --> Contract
+    MA --> Contract
     SQ --> Contract
     MO --> Contract
+    RD --> Contract
+    EX --> Contract
 ```
 
-PostgreSQL and SQLite providers implement connection testing, discovery, and bounded data operations. Migration orchestration and source-to-target pair support remain unimplemented.
+All connectors enforce parameterized data access, vendor-owned identifier quoting, secret redaction (`ConnectionSecretRedactor`), and outbound destination policy validation (`DestinationPolicy` / `DBBRIDGE_DESTINATION_ALLOWLIST`).

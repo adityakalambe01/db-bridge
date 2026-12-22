@@ -2,14 +2,51 @@
 id: docker-compose
 title: Docker Compose
 ---
+
 # Docker Compose
 
-The stack contains `postgres`, `backend`, and `frontend`.
+`docker-compose.yml` defines the core DB Bridge stack plus an optional `test` profile for disposable database containers.
+
+## Core services
+
+| Service | Image / Build | Default Host Port | Purpose |
+|---|---|---|---|
+| `postgres` | `postgres:17-alpine` | `5432` | Internal metadata database (persisted in `postgres-data` volume) |
+| `backend` | `backend/Dockerfile` | `${API_PORT:-8080}` | Spring Boot API and migration engine |
+| `frontend` | `./frontend` | `${FRONTEND_PORT:-3000}` | Next.js web dashboard |
+
+Startup order is health-gated: `backend` waits for `postgres` to be healthy, and `frontend` waits for `backend` to be healthy.
+
+## Optional test databases (`COMPOSE_PROFILES=test`)
+
+When `TEST_MODE=true` and `COMPOSE_PROFILES=test`, Compose also starts:
+
+| Service | Image | Host Port |
+|---|---|---|
+| `test-postgres` | `postgres:17-alpine` | `5433` |
+| `test-mysql` | `mysql:8.4` | `3307` |
+| `test-mariadb` | `mariadb:11` | `3308` |
+| `test-mongodb` | `mongo:8.0` | `27018` |
+| `test-redis` | `redis:7-alpine` | `6380` |
+
+These test containers use `TEST_DB_PASSWORD` (default `test-only-change-me`).
+
+## Common commands
 
 ```bash
+# Start core stack
 cp .env.example .env
 docker compose up --build -d
+
+# Start core stack + Docker test databases
+COMPOSE_PROFILES=test TEST_MODE=true NEXT_PUBLIC_TEST_MODE=true docker compose up --build -d
+
+# Start hardened production stack (excludes all test-* services)
+docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+# Check service health and follow logs
 docker compose ps
+docker compose logs -f backend frontend
 ```
 
-The Compose service waits for PostgreSQL health before starting the backend, and waits for backend health before declaring the frontend dependency ready.
+See [Environment variables](./environment-variables.mdx) for every `.env` option used by Compose.

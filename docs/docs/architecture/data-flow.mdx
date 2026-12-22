@@ -7,18 +7,18 @@ title: Data flow
 
 ```mermaid
 sequenceDiagram
-    participant UI as Dashboard
-    participant API as Spring API
+    participant UI as Web Dashboard / CLI
+    participant API as Spring Boot API
     participant Engine as Migration Engine
     participant Source as Source DB
     participant Target as Target DB
-    UI->>API: Future migration request
-    API->>Engine: Future orchestration call
-    Engine->>Source: Future bounded read
-    Engine->>Engine: Future transformation
-    Engine->>Target: Future bounded write
-    Engine->>API: Future progress
-    API-->>UI: Future SSE updates
+    UI->>API: Create definition / start job (POST /api/v1/migrations/jobs)
+    API->>Engine: Plan & execute in bounded batches
+    Engine->>Source: Parameterized streaming read
+    Engine->>Engine: Transform & track checkpoints
+    Engine->>Target: Bounded batch write
+    Engine->>API: Progress & timing updates
+    API-->>UI: Live SSE stream (/api/v1/migrations/jobs/{id}/events)
 ```
 
-There is currently no frontend API call and no server-sent-events endpoint.
+Credentials are decrypted strictly in backend/engine memory for connector execution and are never sent back to browser or Electron renderer processes.

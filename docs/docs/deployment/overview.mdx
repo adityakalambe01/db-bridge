@@ -2,6 +2,15 @@
 id: overview
 title: Deployment overview
 ---
+
 # Deployment overview
 
-Docker Compose is the only complete deployment configuration.
+Choose the deployment path that fits your environment:
+
+- **[Docker Compose](./docker-compose.mdx)** — fastest setup for local development and optional Docker test databases (`COMPOSE_PROFILES=test`, `TEST_MODE=true`).
+- **[Production deployment](./production-deployment.mdx)** — hardened `docker-compose.prod.yml` overlay with required secrets, internal metadata network, non-root users, read-only filesystems, and resource limits.
+- **[Environment variables](./environment-variables.mdx)** — full reference for every `.env` option.
+- **[Volumes and storage](./volumes-and-storage.mdx)** — PostgreSQL persistence and Flyway migrations.
+- **[Backups](./backups.mdx)** & **[Upgrades](./upgrades.mdx)** — protecting metadata and rolling forward safely.
+- **[Operations runbook](./operations-runbook.mdx)** — day-to-day checks and incident response.
+- **[Desktop packaging](./desktop-packaging.mdx)** — building and shipping the Electron shell.

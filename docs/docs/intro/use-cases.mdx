@@ -5,14 +5,11 @@ title: Use cases
 
 # Use cases
 
-Planned use cases include:
+DB Bridge is designed for teams that need repeatable, auditable migrations across diverse databases:
 
-- SQL engine migrations such as PostgreSQL to MySQL
-- SQL to MongoDB document migration
-- MongoDB to PostgreSQL normalization
-- SQLite to PostgreSQL migration
-- Schema preview and conversion reporting
-- Batch migration with validation
-- Self-hosted migration in controlled networks
-
-These workflows are roadmap targets. The repository does not yet implement a migration use case.
+- **SQL-to-SQL migrations** — move schemas and rows between relational databases (for example PostgreSQL, MySQL, MariaDB, SQLite, H2) with dialect-aware quoting and dependency ordering.
+- **SQL-to-NoSQL migrations** — map relational tables and relationships into document structures with deterministic IDs, previews, and validation reports.
+- **NoSQL-to-SQL migrations** — profile document shapes, infer types, generate normalization plans, and load relational targets.
+- **NoSQL-to-NoSQL transfers** — preview and copy non-relational envelopes across supported document/key-value pairs.
+- **Pre-migration assessment** — inspect schemas, test endpoints, check pair compatibility matrices, and surface lossy conversions before touching production data.
+- **Self-hosted automation** — drive workflows through the web dashboard, Electron desktop app, REST API, or `dbbridge` CLI.

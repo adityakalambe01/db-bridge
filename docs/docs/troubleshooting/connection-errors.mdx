@@ -2,11 +2,38 @@
 id: connection-errors
 title: Connection errors
 ---
+
 # Connection errors
 
-Database connection testing is not implemented. Internal PostgreSQL connection failures should be checked with:
+## Internal metadata PostgreSQL
+
+Check that the internal metadata database is healthy:
 
 ```bash
 docker compose logs postgres
 docker compose exec postgres pg_isready -U dbbridge -d dbbridge
+```
+
+Verify that `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` in `.env` match your running volume.
+
+## Source / target database blocked by destination policy
+
+By default, `DBBRIDGE_DESTINATION_ALLOWLIST` is empty, which allows public destinations only. If you are connecting to a local, Docker, or private VPC database (for example `test-postgres` or `127.0.0.1`), add its hostname, IP, or CIDR to `DBBRIDGE_DESTINATION_ALLOWLIST` in `.env`:
+
+```dotenv
+DBBRIDGE_DESTINATION_ALLOWLIST=127.0.0.1,localhost,test-postgres,test-mysql,test-mariadb,test-mongodb,test-redis
+```
+
+Then restart the backend container.
+
+## Saving a connection fails with credential key error
+
+Storing database passwords requires `DBBRIDGE_CREDENTIAL_KEY` to be at least 16 characters in local dev (and 32+ characters in production). Set it in `.env` and restart the backend.
+
+## Test-mode database connectivity
+
+When `TEST_MODE=true`, start the Docker test databases with:
+
+```bash
+COMPOSE_PROFILES=test docker compose up -d
 ```

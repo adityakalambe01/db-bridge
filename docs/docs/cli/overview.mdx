@@ -2,8 +2,37 @@
 id: overview
 title: CLI overview
 ---
+
 # CLI overview
 
-**Status:** Not implemented.
+DB Bridge ships with a Picocli command-line client (`dbbridge`) in `cli/`.
 
-No Picocli dependency or executable module exists.
+## Build and run
+
+```bash
+mvn -pl cli -am package
+./cli/scripts/dbbridge --help
+```
+
+## Main command groups
+
+- `version` — print CLI version and engine identity (`--json` supported)
+- `connectors` — list registered connectors
+- `catalog` — browse the SQL/NoSQL connector catalog
+- `pair-matrix` — inspect source-to-target pair compatibility
+- `sql-profiles` / `nosql-profiles` — inspect provider coverage profiles
+- `nosql-phase2`, `nosql-phase345`, `nosql-phase67` — inspect extended NoSQL provider semantics
+- `nosql-profile` — profile document shapes
+- `connection-test` / `schema-inspect` — test connectivity and inspect schemas
+- `validation-report` — inspect migration validation reports
+- `migration` — create, inspect, and manage migration workflows
+
+## Environment variables
+
+| Variable | Purpose |
+|---|---|
+| `DBBRIDGE_USERNAME` | Username for authenticated backend API calls |
+| `DBBRIDGE_PASSWORD` | Password for authenticated backend API calls |
+| `DBBRIDGE_CLI_JAR` | Optional path override for `dbbridge-cli-*.jar` |
+
+All CLI error output passes through secret redaction before printing.

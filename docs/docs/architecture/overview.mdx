@@ -5,17 +5,28 @@ title: Architecture overview
 
 # Architecture overview
 
-The repository is a monorepo with separate frontend and backend applications.
+DB Bridge is a modular monorepo with strict separation between the framework-independent migration engine, the Spring Boot API, and the user clients (web dashboard, CLI, and Electron desktop shell).
 
 ```mermaid
 flowchart LR
-    U[Developer] --> F[Next.js dashboard]
-    F -->|Future REST/SSE| B[Spring Boot API]
+    U[User] --> F[Next.js dashboard]
+    U --> D[Electron desktop]
+    U --> CLI[dbbridge CLI]
+    F -->|REST / SSE| B[Spring Boot API]
+    D --> F
+    CLI -->|REST| B
+    CLI --> E[Migration engine]
     B --> P[(PostgreSQL metadata)]
-    B --> E[Migration orchestration planned]
-    E --> C[PostgreSQL, MySQL, SQLite providers]
+    B --> E
+    E --> C[SQL & NoSQL connectors]
     C --> S[(Source database)]
     C --> T[(Target database)]
 ```
 
-The connector SDK and PostgreSQL, MySQL, and SQLite providers support connection testing, discovery, and bounded operations. Migration orchestration and source-to-target pairs are not implemented yet. Spring controllers must remain thin and delegate migration work to engine APIs once those use cases exist.
+## Module responsibilities
+
+- **`engine/`** — Canonical schema models, connector SDK, SQL & NoSQL connectors, compatibility planners, streaming executors, checkpoints, and validation reports.
+- **`backend/`** — Spring Boot REST API, authentication, encrypted credential storage (`DBBRIDGE_CREDENTIAL_KEY`), Flyway metadata persistence, rate limiting, CORS, HTTPS validation, and SSE job events.
+- **`frontend/`** — Next.js web dashboard using `NEXT_PUBLIC_API_BASE_URL`, `DBBRIDGE_API_BASE_URL`, and `NEXT_PUBLIC_TEST_MODE`.
+- **`cli/`** — Picocli client (`dbbridge`) for catalogs, compatibility checks, profiling, inspection, and migrations.
+- **`desktop/`** — Hardened Electron shell with context isolation, sandboxing, disabled Node integration, and a narrow allowlisted preload bridge.

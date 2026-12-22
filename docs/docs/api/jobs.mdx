@@ -2,8 +2,15 @@
 id: jobs
 title: Jobs API
 ---
+
 # Jobs API
 
-**Status:** Not implemented.
+Migration jobs are managed through `/api/v1/migrations/jobs`.
 
-Spring Batch is not installed and no job controller exists.
+- `POST /api/v1/migrations/jobs` — start a migration job from a saved definition
+- `GET /api/v1/migrations/jobs` — list jobs
+- `GET /api/v1/migrations/jobs/{id}` — inspect a single job
+- `GET /api/v1/migrations/jobs/{id}/events` — subscribe to Server-Sent Events (SSE) progress updates
+- `GET /api/v1/migrations/jobs/{id}/timing` — retrieve phase timing breakdowns
+
+All job metadata is persisted in DB Bridge's internal PostgreSQL database managed by Flyway.

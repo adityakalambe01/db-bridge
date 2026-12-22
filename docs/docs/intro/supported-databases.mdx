@@ -5,17 +5,30 @@ title: Supported databases
 
 # Supported databases
 
-| Database | Status | Evidence |
-|---|---|---|
-| PostgreSQL | Provider implemented; migration pairs unsupported | Engine provider has connection, discovery, bounded read/write, and PostgreSQL integration tests |
-| MySQL | Provider implemented; migration pairs unsupported | Engine provider has connection, discovery, bounded read/write, and MySQL metadata tests |
-| Microsoft SQL Server | Planned | No implementation |
-| MariaDB | Planned | No implementation |
-| SQLite | Provider implemented; migration pairs unsupported | Engine provider has connection, discovery, bounded read/write, and edge-case tests |
-| MongoDB | Planned | No implementation |
-| Redis | Planned | No implementation |
-| Cassandra | Planned | No implementation |
-| CouchDB | Planned | No implementation |
-| Other roadmap databases | Planned/candidate | See the [phased connector roadmap](../databases/connector-roadmap) |
+DB Bridge ships with connector implementations, coverage profiles, and pair compatibility checks across SQL and NoSQL database families.
 
-The PostgreSQL service is the internal metadata database. It must not be confused with a PostgreSQL migration connector.
+## Core Docker-tested databases
+
+| Database | Family | Status |
+|---|---|---|
+| PostgreSQL | Relational (SQL) | Implemented (also used for internal metadata) |
+| MySQL | Relational (SQL) | Implemented |
+| MariaDB | Relational (SQL) | Implemented |
+| SQLite | Embedded (SQL) | Implemented |
+| H2 | Embedded (SQL) | Implemented |
+| MongoDB | Document (NoSQL) | Implemented |
+| Redis | Key-Value (NoSQL) | Implemented |
+
+## Extended connectors & coverage profiles
+
+Additional connectors and provider profiles exist across relational, distributed SQL, analytical, document, key-value, wide-column, graph, search, time-series, multi-model, and vector systems—including CockroachDB, DB2, DuckDB, Firebird, HSQLDB, Cassandra, CouchDB, Couchbase, DynamoDB, and more.
+
+:::tip Verify before migrating
+A successful connection test alone does not guarantee every pair feature is supported. Always check the live compatibility matrix in the **Catalog** page (`/catalog`), `GET /api/v1/compatibility/matrix`, or `./cli/scripts/dbbridge pair-matrix`.
+:::
+
+For details by track, see:
+
+- [SQL coverage](../databases/sql-coverage.mdx)
+- [NoSQL coverage](../databases/nosql-coverage.mdx)
+- [Connector roadmap](../databases/connector-roadmap.mdx)

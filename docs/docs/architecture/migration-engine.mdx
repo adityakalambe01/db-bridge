@@ -5,20 +5,27 @@ title: Migration engine
 
 # Migration engine
 
-## Planned lifecycle
+The `engine/` module is a framework-independent Java library containing DB Bridge's migration and connector logic.
 
 ```mermaid
 flowchart TD
     A[Migration configuration] --> B[Source schema discovery]
     B --> C[Canonical schema]
-    C --> D[Schema mapping]
-    D --> E[Preview / dry run]
-    E --> F[Batch extraction]
+    C --> D[Compatibility check & mapping]
+    D --> E[Preview / validation report]
+    E --> F[Bounded batch extraction]
     F --> G[Transformation]
-    G --> H[Batch loading]
+    G --> H[Bounded batch loading]
     H --> I[Checkpoint]
-    I --> J[Validation]
-    J --> K[Report]
+    I --> J[Validation & report]
 ```
 
-This architecture is documented as a design target. The `engine/` directory is currently only a placeholder and has no Java module or classes.
+## Key packages in `engine/`
+
+- `catalog/` — SQL and NoSQL connector catalog entries
+- `connector/` — `Connector`, `ConnectorRegistry`, `ConnectorCapabilities`, `DestinationPolicy`, `ConnectionSecretRedactor`, and provider implementations
+- `schema/` — Canonical relational schema model, validators, and JSON codec
+- `planning/` — `DatabasePairMatrix`, SQL/NoSQL compatibility planners, DDL planning, dialect quoting, dependency ordering
+- `sql2nosql/`, `nosql2sql/`, `nosql2nosql/` — Cross-model mapping, profiling, normalization, and copy executors
+- `execution/` — `StreamingTableExecutor`, checkpoints, conflict policies, and reliability budgets
+- `validation/` — `MigrationValidationReport`
