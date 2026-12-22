@@ -5,18 +5,18 @@ title: Connector architecture
 
 # Connector architecture
 
-Database connectors implement a shared contract independent of Spring Web and declare their capabilities explicitly via `ConnectorCapabilities` and `ConnectorCapability`.
+Every database integration implements the shared connector contract in `engine/connector/` and declares its exact capabilities explicitly via `ConnectorCapabilities`.
 
 ```mermaid
 flowchart LR
-    Registry[ConnectorRegistry] --> PG[PostgreSQL]
-    Registry --> MY[MySQL]
-    Registry --> MA[MariaDB]
-    Registry --> SQ[SQLite / H2]
-    Registry --> MO[MongoDB]
-    Registry --> RD[Redis]
-    Registry --> EX[Extended SQL & NoSQL providers]
-    PG --> Contract[Connector contract & capabilities]
+    Registry["ConnectorRegistry"] --> PG["PostgreSQL"]
+    Registry --> MY["MySQL"]
+    Registry --> MA["MariaDB"]
+    Registry --> SQ["SQLite / H2"]
+    Registry --> MO["MongoDB"]
+    Registry --> RD["Redis"]
+    Registry --> EX["Extended SQL & NoSQL Providers"]
+    PG --> Contract["Connector Contract & Capabilities"]
     MY --> Contract
     MA --> Contract
     SQ --> Contract
@@ -25,4 +25,15 @@ flowchart LR
     EX --> Contract
 ```
 
-All connectors enforce parameterized data access, vendor-owned identifier quoting, secret redaction (`ConnectionSecretRedactor`), and outbound destination policy validation (`DestinationPolicy` / `DBBRIDGE_DESTINATION_ALLOWLIST`).
+## What every connector provides
+
+- **Metadata & family (`ConnectorMetadata`, `ConnectorFamily`)** — SQL, document, key-value, wide-column, graph, search, time-series, or vector.
+- **Explicit capabilities (`ConnectorCapabilities`)** — declares support for testing, discovery, bounded reads/writes, transactions, indexes, and constraints.
+- **Lifecycle (`ConnectorLifecycle`)** — clean initialization, testing, and resource teardown.
+- **Vendor-safe I/O** — parameterized queries, connector-owned identifier quoting, and bounded streaming.
+
+## Built-in guardrails
+
+- **`DestinationPolicy`** validates outbound targets against `DBBRIDGE_DESTINATION_ALLOWLIST` (empty = public destinations only).
+- **`ConnectionSecretRedactor`** strips credentials, passwords, and tokens from errors and logs.
+- **`EmbeddedPathPolicy`** restricts filesystem paths for SQLite and H2.

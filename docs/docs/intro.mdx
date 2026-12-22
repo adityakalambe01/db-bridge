@@ -1,0 +1,46 @@
+---
+id: intro
+title: Welcome to DB Bridge
+slug: /
+---
+
+# InnoDareDevil DB Bridge
+
+**Connect. Transform. Migrate. Validate.**
+
+InnoDareDevil DB Bridge is an open-source, self-hostable database migration platform (Apache License 2.0) for moving schemas and data across SQL and NoSQL databases.
+
+Use it through the **Web Dashboard**, the **CLI (`dbbridge`)**, or the **Electron Desktop Shell** — all powered by the same framework-independent migration engine.
+
+```mermaid
+flowchart LR
+    U[You] --> Web["Web Dashboard (:3000)"]
+    U --> Desk["Electron Desktop"]
+    U --> CLI["dbbridge CLI"]
+    Web --> API["Spring Boot API (:8080)"]
+    Desk --> Web
+    CLI --> API
+    CLI --> Engine["Migration Engine"]
+    API --> Meta[("Internal PostgreSQL")]
+    API --> Engine
+    Engine --> Src[("Source DB")]
+    Engine --> Dst[("Target DB")]
+```
+
+## What you can do
+
+- **Connect safely** — Save source and target profiles with AES-256-GCM encrypted passwords (`DBBRIDGE_CREDENTIAL_KEY`).
+- **Discover schemas** — Capture snapshots of tables, collections, columns, types, keys, indexes, and relationships.
+- **Check compatibility first** — Preview conversions and spot lossy or unsupported mappings before moving a single row.
+- **Migrate in bounded batches** — Stream data directly from source to target with checkpoints, live SSE progress, and timing breakdowns.
+- **Validate & audit** — Review validation reports and persisted job history in one place.
+
+## Quick jump
+
+| I want to… | Go to |
+|---|---|
+| Run DB Bridge locally with Docker | [Quick start](./quick-start.mdx) |
+| Understand every `.env` variable | [Configuration & `.env`](./configuration.mdx) |
+| Run my first migration step by step | [Your first migration](./first-migration.mdx) |
+| Learn how the system is built | [Architecture overview](./architecture/overview.mdx) |
+| Fix an error or connection issue | [Troubleshooting](./troubleshooting.mdx) |

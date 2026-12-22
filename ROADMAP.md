@@ -1,6 +1,6 @@
 # Roadmap
 
-InnoDareDevil DB Bridge is developed across ten progressive areas, documented in detail under [`docs/`](docs/docs/intro/introduction.mdx).
+InnoDareDevil DB Bridge is developed across ten progressive areas, documented in detail under [`docs/`](docs/docs/intro.mdx).
 
 1. **Platform foundation and secure architecture** — Modular monorepo (`engine/`, `backend/`, `frontend/`, `cli/`, `desktop/`), Flyway metadata schema, account bootstrap, and Electron preload security.
 2. **Connector SDK and core database connectivity** — Unified connector contract, capability declarations, secret redaction, connection discovery, and core SQL/NoSQL connectors.
@@ -13,4 +13,4 @@ InnoDareDevil DB Bridge is developed across ten progressive areas, documented in
 9. **Web, CLI, and Electron product clients** — Full Next.js dashboard workflows, Picocli CLI commands, and hardened Electron desktop shell.
 10. **Production hardening and releases** — Hardened `docker-compose.prod.yml`, TLS/HTTPS enforcement, credential key rotation, rate limiting, destination allowlists, backups, and operations runbook.
 
-The connector catalog is intentionally extensible. New databases enter through the connector SDK, capability profile, and container-backed integration tests. See [`docs/docs/databases/connector-roadmap.mdx`](docs/docs/databases/connector-roadmap.mdx) for details.
+The connector catalog is intentionally extensible. New databases enter through the connector SDK, capability profile, and container-backed integration tests. See [`docs/docs/databases.mdx`](docs/docs/databases.mdx) for details.

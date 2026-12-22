@@ -1,0 +1,50 @@
+---
+id: security
+title: Security
+---
+
+# Security
+
+DB Bridge applies defense-in-depth controls across storage, transport, API access, outbound connections, and desktop isolation.
+
+```mermaid
+flowchart TD
+    Ext["External Request"] --> TLS["HTTPS / Reverse Proxy (DBBRIDGE_REQUIRE_HTTPS)"]
+    TLS --> Edge["CORS, Security Headers & Rate Limit"]
+    Edge --> Auth["HTTP Basic + BCrypt(12) + Bootstrap Policy"]
+    Auth --> App["Backend API"]
+    App --> Cipher["AES-256-GCM (DBBRIDGE_CREDENTIAL_KEY)"]
+    App --> Allow["Destination Allowlist (DBBRIDGE_DESTINATION_ALLOWLIST)"]
+    Cipher --> PG[("Internal PostgreSQL")]
+    Allow --> DBs[("Source / Target DBs")]
+```
+
+## Credential encryption & zero-downtime rotation
+
+Saved customer database passwords are encrypted with **AES-256-GCM** before storing in internal PostgreSQL.
+
+```dotenv
+# Generate a strong key:
+# openssl rand -base64 32
+DBBRIDGE_CREDENTIAL_KEY=<at-least-32-random-chars>
+DBBRIDGE_CREDENTIAL_PREVIOUS_KEY=
+```
+
+To rotate without downtime:
+
+1. Move the current `DBBRIDGE_CREDENTIAL_KEY` value into `DBBRIDGE_CREDENTIAL_PREVIOUS_KEY`.
+2. Generate and set a new `DBBRIDGE_CREDENTIAL_KEY`.
+3. Restart the backend — existing secrets still decrypt via the previous key while new/updated secrets use the new key.
+4. Once all connections have been re-saved, clear `DBBRIDGE_CREDENTIAL_PREVIOUS_KEY`.
+
+## Production security checklist
+
+- Set `DBBRIDGE_BOOTSTRAP_MODE=production` and a unique `DBBRIDGE_BOOTSTRAP_PASSWORD` (16+ chars, must not contain `admin`).
+- Set `POSTGRES_PASSWORD` (12+ chars, non-default).
+- Set `DBBRIDGE_REQUIRE_HTTPS=true` and configure native SSL (`SERVER_SSL_*`) or a trusted proxy (`SERVER_FORWARD_HEADERS_STRATEGY=framework`, `DBBRIDGE_TRUST_FORWARDED_PROTO=true`).
+- Restrict `DBBRIDGE_CORS_ALLOWED_ORIGINS` to your real frontend domain(s).
+- Keep `DBBRIDGE_RATE_LIMIT_ENABLED=true`.
+- Use `DBBRIDGE_DESTINATION_ALLOWLIST` only for known private/VPC databases; leave empty to require public destinations.
+- Disable test mode: `TEST_MODE=false` and `NEXT_PUBLIC_TEST_MODE=false`.
+- Use least-privilege database users for source and target connections.
+- Never commit `.env`.

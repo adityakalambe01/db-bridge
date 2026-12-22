@@ -1,0 +1,49 @@
+---
+id: web-dashboard
+title: Web dashboard guide
+---
+
+# Web dashboard guide
+
+The Next.js web dashboard gives you a guided UI for every step of a database migration.
+
+```mermaid
+flowchart LR
+    Login["/login or /signup"] --> Home["/ Overview"]
+    Home --> Conn["/connections"]
+    Conn --> Schema["/schema"]
+    Schema --> Cat["/catalog"]
+    Cat --> Mig["/migrations"]
+    Mig --> Rep["/reports"]
+    Mig --> Hist["/history"]
+    Home --> Set["/settings"]
+```
+
+## Pages at a glance
+
+| Route | What you do here |
+|---|---|
+| `/` | Overview dashboard with server-backed status and navigation |
+| `/login` / `/signup` | Sign in or register a new account |
+| `/connections` | Create, edit, delete, test, and discover source/target database profiles |
+| `/schema` | Search and browse discovered schema snapshots and entity details |
+| `/catalog` | Check supported connectors, SQL/NoSQL coverage, and pair compatibility |
+| `/migrations` | Configure mappings, preview relationships, launch jobs, and monitor live progress & timing |
+| `/reports` | Inspect validation reports and conversion warnings |
+| `/history` | Filter past jobs by status/date/search, review summaries, and manage retention |
+| `/settings` | Rotate passwords, manage users (admin), inspect security status, and clear local state |
+
+## Environment variables that affect the UI
+
+```dotenv
+# Browser-facing API origin (used for CSP connect-src)
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8080
+
+# Server-side Next.js rewrite target for /api/v1/*
+DBBRIDGE_API_BASE_URL=http://127.0.0.1:8080
+
+# Show the test-mode banner when true
+NEXT_PUBLIC_TEST_MODE=false
+```
+
+Saved database passwords are never returned to the browser or stored in `localStorage`.

@@ -1,0 +1,100 @@
+---
+id: troubleshooting
+title: Troubleshooting
+---
+
+# Troubleshooting
+
+Use this decision flow to quickly find and fix the most common setup, connection, Docker, and migration issues.
+
+```mermaid
+flowchart TD
+    Issue["Something is not working"] --> Type{"Where does it happen?"}
+    Type -->|Container won't start| Start["Check logs & .env secrets"]
+    Type -->|UI can't reach API| Cors["Check API URLs, CORS & HTTPS"]
+    Type -->|Can't connect to DB| Conn["Check Allowlist, Key & Test DB profile"]
+    Type -->|Migration fails| Mig["Check Compatibility, Schema Snapshot & Job Report"]
+```
+
+## 1. Backend won't start (secret or HTTPS validation error)
+
+When `DBBRIDGE_BOOTSTRAP_MODE=production`, DB Bridge refuses to start if secrets are weak or HTTPS is missing.
+
+- **`POSTGRES_PASSWORD`:** must be 12+ chars and not contain weak defaults (`password`, `change-me`, `postgres`, `dbbridge`, `admin`, `secret`).
+- **`DBBRIDGE_CREDENTIAL_KEY`:** must be 32+ chars with no placeholder markers (`replace-with`, `change-me`, `example`, `default`). Generate one with `openssl rand -base64 32`.
+- **`DBBRIDGE_BOOTSTRAP_PASSWORD`:** must be 16+ chars and must not contain `admin`.
+- **`DBBRIDGE_REQUIRE_HTTPS=true`:** enable native SSL (`SERVER_SSL_ENABLED=true` + `SERVER_SSL_KEY_STORE*`) or terminate TLS behind a trusted reverse proxy (`SERVER_FORWARD_HEADERS_STRATEGY=framework`, `DBBRIDGE_TRUST_FORWARDED_PROTO=true`).
+
+For local development only, set:
+
+```dotenv
+DBBRIDGE_BOOTSTRAP_MODE=local
+DBBRIDGE_REQUIRE_HTTPS=false
+SERVER_SSL_ENABLED=false
+```
+
+## 2. Port already in use
+
+Change `API_PORT` or `FRONTEND_PORT` in `.env` and restart:
+
+```bash
+docker compose up -d
+```
+
+## 3. Frontend loads but gets CORS or network errors
+
+- Make sure `DBBRIDGE_CORS_ALLOWED_ORIGINS` includes your exact browser origin (e.g., `http://localhost:3000`).
+- Make sure `NEXT_PUBLIC_API_BASE_URL` matches the browser-facing backend origin.
+- Make sure `DBBRIDGE_API_BASE_URL` points to the backend reachable from the Next.js server (`http://backend:8080` in Docker Compose, `http://127.0.0.1:8080` locally).
+
+## 4. Source or target database blocked
+
+By default, `DBBRIDGE_DESTINATION_ALLOWLIST` is empty, allowing public destinations only. For local, Docker, or private VPC databases, add them in `.env` and restart the backend:
+
+```dotenv
+DBBRIDGE_DESTINATION_ALLOWLIST=127.0.0.1,localhost,test-postgres,test-mysql,test-mariadb,test-mongodb,test-redis
+```
+
+## 5. Saving a connection fails with credential key error
+
+Set `DBBRIDGE_CREDENTIAL_KEY` (at least 16 chars in local dev, 32+ chars in production) in `.env` and restart the backend.
+
+## 6. `429 Too Many Requests`
+
+You hit the API rate limit. Increase or tune these in `.env` if needed:
+
+```dotenv
+DBBRIDGE_RATE_LIMIT_ENABLED=true
+DBBRIDGE_RATE_LIMIT_MAX_REQUESTS=120
+DBBRIDGE_RATE_LIMIT_WINDOW_SECONDS=60
+```
+
+## 7. Docker diagnostics & clean rebuild
+
+```bash
+# Check container status & internal PostgreSQL readiness
+docker compose ps
+docker compose logs -f backend frontend postgres
+docker compose exec postgres pg_isready -U dbbridge -d dbbridge
+
+# Rebuild while keeping saved metadata
+docker compose down
+docker compose up --build -d
+
+# Full reset (DESTRUCTIVE: deletes saved connections & history)
+docker compose down -v
+docker compose up --build -d
+```
+
+## 8. Migration job fails
+
+1. Check pair compatibility in **Catalog** (`/catalog`) or `./cli/scripts/dbbridge pair-matrix`.
+2. Re-run **Discover** on both source and target connections to refresh schema snapshots.
+3. Inspect the job in **Reports** (`/reports`), **History** (`/history`), or via CLI:
+   ```bash
+   ./cli/scripts/dbbridge migration status --api http://localhost:8080 --job <job-uuid>
+   ./cli/scripts/dbbridge migration report --api http://localhost:8080 --job <job-uuid>
+   ```
+4. Check backend logs: `docker compose logs -f backend`.
+
+Secrets are automatically redacted from error responses and logs.

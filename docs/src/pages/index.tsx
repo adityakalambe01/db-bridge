@@ -10,31 +10,42 @@ export default function Home(): ReactNode {
         <div className="container">
           <Heading as="h1" className="hero__title">InnoDareDevil DB Bridge</Heading>
           <p className="hero__subtitle">Connect. Transform. Migrate. Validate.</p>
-          <Link className="button button--secondary button--lg" to="/docs/getting-started/prerequisites">
-            Get started
-          </Link>
+          <div style={{display: 'flex', gap: '0.75rem', flexWrap: 'wrap'}}>
+            <Link className="button button--secondary button--lg" to="/docs/quick-start">
+              Quick start
+            </Link>
+            <Link className="button button--outline button--lg" style={{color: '#fff', borderColor: '#fff'}} to="/docs/architecture/overview">
+              Architecture
+            </Link>
+          </div>
         </div>
       </header>
       <main className="container margin-vert--xl">
         <div className="row">
-          <div className="col col--6">
-            <h2>Open and self-hostable</h2>
-            <p>Apache License 2.0 and independent of mandatory external infrastructure.</p>
+          <div className="col col--4">
+            <h3>Web, CLI & Desktop</h3>
+            <p>Run migrations from the Next.js dashboard, the <code>dbbridge</code> CLI, or the hardened Electron desktop shell.</p>
+            <Link to="/docs/web-dashboard">Explore guides</Link>
           </div>
-          <div className="col col--6">
-            <h2>Current status</h2>
-            <p>The foundation includes a dashboard shell, Spring Boot API, PostgreSQL configuration, Docker Compose, and health checks.</p>
+          <div className="col col--4">
+            <h3>SQL & NoSQL Ready</h3>
+            <p>Move data across PostgreSQL, MySQL, MariaDB, SQLite, H2, MongoDB, Redis, and extended connector profiles.</p>
+            <Link to="/docs/databases">See supported databases</Link>
           </div>
-        </div>
-        <div className="row margin-top--lg">
-          <div className="col col--4"><h3>Architecture</h3><p>Spring Boot, Next.js, PostgreSQL, Maven, and Docker.</p></div>
-          <div className="col col--4"><h3>Database coverage</h3><p>No connector is implemented yet. PostgreSQL, MySQL, SQLite, and MongoDB are planned priorities.</p></div>
-          <div className="col col--4"><h3>Contribute</h3><p><a href="https://github.com/adityakalambe01/db-bridge">View the repository</a> or read the <Link to="/docs/development/contributing">contributor guide</Link>.</p></div>
+          <div className="col col--4">
+            <h3>Secure & Self-Hostable</h3>
+            <p>Apache License 2.0 with AES-256-GCM credential encryption, HTTPS enforcement, rate limiting, and hardened Docker Compose.</p>
+            <Link to="/docs/security">Security overview</Link>
+          </div>
         </div>
         <section className="margin-top--lg">
-          <h2>Quick start</h2>
-          <pre><code>{`cp .env.example .env\ndocker compose up --build`}</code></pre>
-          <p>Frontend: <code>http://localhost:3000</code>. API: <code>http://localhost:8080</code>.</p>
+          <h2>Run locally in 2 commands</h2>
+          <pre><code>{`cp .env.example .env\ndocker compose up --build -d`}</code></pre>
+          <p>
+            Web Dashboard: <code>http://localhost:3000</code> · API: <code>http://localhost:8080</code> ·{' '}
+            <Link to="/docs/configuration">Full `.env` guide</Link> ·{' '}
+            <Link to="/docs/troubleshooting">Troubleshooting</Link>
+          </p>
         </section>
       </main>
     </Layout>

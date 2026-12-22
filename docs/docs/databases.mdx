@@ -1,0 +1,38 @@
+---
+id: databases
+title: Supported databases
+---
+
+# Supported databases
+
+DB Bridge separates **core Docker-tested connectors** from **extended connectors and coverage profiles** so you always know what has been verified before running a migration.
+
+```mermaid
+flowchart TD
+    SDK["Connector SDK & Capability Contract"] --> SQL["SQL Family"]
+    SDK --> NoSQL["NoSQL Family"]
+    SQL --> CoreSQL["Core: PostgreSQL, MySQL, MariaDB, SQLite, H2"]
+    SQL --> ExtSQL["Extended: CockroachDB, DB2, DuckDB, Firebird, HSQLDB, Derby, Warehouses & Generic JDBC"]
+    NoSQL --> CoreNo["Core: MongoDB, Redis"]
+    NoSQL --> ExtNo["Extended: Cassandra, CouchDB, Couchbase, DynamoDB, Graph, Search, Time-Series & Vector profiles"]
+```
+
+## Core Docker-tested databases
+
+| Database | Family | Notes |
+|---|---|---|
+| **PostgreSQL** | Relational (SQL) | Also used for DB Bridge's internal metadata database |
+| **MySQL** | Relational (SQL) | Streaming reads, bounded writes, dialect quoting |
+| **MariaDB** | Relational (SQL) | Streaming reads, bounded writes, dialect quoting |
+| **SQLite** | Embedded (SQL) | Protected by `EmbeddedPathPolicy` |
+| **H2** | Embedded (SQL) | Protected by `EmbeddedPathPolicy` |
+| **MongoDB** | Document (NoSQL) | Discovery, profiling, bulk writes, document copy |
+| **Redis** | Key-Value (NoSQL) | Bounded scan policies and key-value semantics |
+
+## Checking pair compatibility
+
+A successful connection test does **not** guarantee every feature between two engines is lossless. Always inspect the live matrix before migrating:
+
+- **Web UI:** `/catalog` (including `/catalog/sql-coverage` and `/catalog/nosql-coverage`)
+- **REST API:** `GET /api/v1/compatibility/matrix` or `POST /api/v1/compatibility/check`
+- **CLI:** `./cli/scripts/dbbridge pair-matrix`

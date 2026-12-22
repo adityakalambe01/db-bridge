@@ -5,27 +5,38 @@ title: Migration engine
 
 # Migration engine
 
-The `engine/` module is a framework-independent Java library containing DB Bridge's migration and connector logic.
+The `engine/` module is a framework-independent Java library containing DB Bridge's canonical schema representation, compatibility planning, cross-model transformations, bounded streaming execution, checkpointing, and validation reporting.
 
 ```mermaid
 flowchart TD
-    A[Migration configuration] --> B[Source schema discovery]
-    B --> C[Canonical schema]
-    C --> D[Compatibility check & mapping]
-    D --> E[Preview / validation report]
-    E --> F[Bounded batch extraction]
-    F --> G[Transformation]
-    G --> H[Bounded batch loading]
-    H --> I[Checkpoint]
-    I --> J[Validation & report]
+    A["Migration configuration"] --> B["Source schema discovery"]
+    B --> C["Canonical schema snapshot"]
+    C --> D["Compatibility matrix & mapping"]
+    D --> E["Preview & validation report"]
+    E --> F["Bounded batch extraction"]
+    F --> G["Row / document transformation"]
+    G --> H["Bounded batch loading"]
+    H --> I["Checkpoint persistence"]
+    I --> J["Post-run validation & timing"]
+    J --> K["Report & history"]
 ```
 
-## Key packages in `engine/`
+## Key packages
 
-- `catalog/` — SQL and NoSQL connector catalog entries
-- `connector/` — `Connector`, `ConnectorRegistry`, `ConnectorCapabilities`, `DestinationPolicy`, `ConnectionSecretRedactor`, and provider implementations
-- `schema/` — Canonical relational schema model, validators, and JSON codec
-- `planning/` — `DatabasePairMatrix`, SQL/NoSQL compatibility planners, DDL planning, dialect quoting, dependency ordering
-- `sql2nosql/`, `nosql2sql/`, `nosql2nosql/` — Cross-model mapping, profiling, normalization, and copy executors
-- `execution/` — `StreamingTableExecutor`, checkpoints, conflict policies, and reliability budgets
-- `validation/` — `MigrationValidationReport`
+| Package | Responsibility |
+|---|---|
+| `catalog/` | SQL and NoSQL connector catalog entries |
+| `connector/` | `Connector`, `ConnectorRegistry`, `ConnectorCapabilities`, `DestinationPolicy`, `ConnectionSecretRedactor`, and providers |
+| `schema/` | Immutable canonical schema model (`RelationalSchema`, `TableDefinition`, `ColumnType`, `LogicalType`), `SchemaValidator`, `SchemaJsonCodec`, `SchemaCompatibility` |
+| `planning/` | `DatabasePairMatrix`, compatibility planners, `TargetSchemaPlanner`, `DdlPlan`, `DialectQuoter`, `TableDependencyOrder` |
+| `sql2nosql/` | Document mapping specs, relationship planner, deterministic IDs, bulk MongoDB writer, validation report |
+| `nosql2sql/` | Document shape profiler, type inference lattice, shape evolution guard, normalization planner, SQL loader |
+| `nosql2nosql/` | Non-relational envelope codec, copy preview, transform policy, copy validator |
+| `execution/` | `StreamingTableExecutor`, checkpoints, recovery verifier, conflict policies, reliability budgets |
+| `validation/` | `MigrationValidationReport` |
+
+## Safety guarantees
+
+- Zero Spring Web or UI dependencies (checked by `scripts/check_engine_dependencies.sh`).
+- Bounded batching prevents full-dataset memory spikes.
+- Parameterized data access and vendor-owned identifier quoting throughout.

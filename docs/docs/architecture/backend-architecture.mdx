@@ -5,12 +5,42 @@ title: Backend architecture
 
 # Backend architecture
 
-The backend is Spring Boot 4 on Java 21. It uses Spring Web MVC, Security, Validation, JDBC, Data JDBC, Actuator, and Flyway dependencies.
+The backend (`backend/`) is a **Spring Boot 4** application on **Java 21**. It delegates all migration and connector logic to `engine/`.
 
-The only controller currently provides `GET /api/v1/status`. Spring Security permits:
+```mermaid
+flowchart TD
+    Req["HTTP Request"] --> Sec["SecurityHeadersFilter & CORS"]
+    Sec --> Rate["ApiRateLimitFilter"]
+    Rate --> Auth["HTTP Basic + BCrypt(12) + PasswordRotationFilter"]
+    Auth --> Ctrl["REST Controllers (/api/v1/*)"]
+    Ctrl --> Store["ConnectionSecretStore (AES-256-GCM)"]
+    Ctrl --> Eng["Migration Engine"]
+    Store --> PG[("Internal PostgreSQL (Flyway V1-V6)")]
+    Ctrl --> PG
+```
 
-- `/actuator/health`
-- `/actuator/info`
-- `/api/v1/status`
+## REST route groups
 
-All other requests require authentication through HTTP Basic. No application users or user store are configured, and no credential key implementation exists.
+- **Public:** `GET /actuator/health`, `GET /actuator/info`, `GET /api/v1/status`, `/api/v1/auth/*`
+- **Protected:** `/api/v1/account`, `/api/v1/connections`, `/api/v1/catalog`, `/api/v1/compatibility`, `/api/v1/sql`, `/api/v1/nosql`, `/api/v1/sql-to-nosql`, `/api/v1/nosql-to-sql`, `/api/v1/nosql-to-nosql`, and `/api/v1/migrations`
+
+## Key `.env` controls
+
+- **Database:** `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`
+- **Bootstrap:** `DBBRIDGE_BOOTSTRAP_MODE`, `DBBRIDGE_BOOTSTRAP_PASSWORD`
+- **Encryption:** `DBBRIDGE_CREDENTIAL_KEY`, `DBBRIDGE_CREDENTIAL_PREVIOUS_KEY`
+- **HTTPS & proxy:** `DBBRIDGE_REQUIRE_HTTPS`, `SERVER_SSL_*`, `SERVER_FORWARD_HEADERS_STRATEGY`, `DBBRIDGE_TRUST_FORWARDED_PROTO`
+- **CORS & rate limit:** `DBBRIDGE_CORS_ALLOWED_ORIGINS`, `DBBRIDGE_RATE_LIMIT_ENABLED`, `DBBRIDGE_RATE_LIMIT_MAX_REQUESTS`, `DBBRIDGE_RATE_LIMIT_WINDOW_SECONDS`
+- **SSRF protection:** `DBBRIDGE_DESTINATION_ALLOWLIST`
+- **Test mode:** `TEST_MODE`
+
+## Flyway metadata schema
+
+- `V1__application_accounts.sql`
+- `V2__account_roles.sql`
+- `V3__account_bootstrap_state.sql`
+- `V4__connection_profiles.sql`
+- `V5__migration_metadata_and_history.sql`
+- `V6__connection_encrypted_secret.sql`
+
+Graceful shutdown is enabled with a `30s` timeout, and error responses suppress stack traces and raw exception messages.

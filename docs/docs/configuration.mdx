@@ -1,0 +1,82 @@
+---
+id: configuration
+title: Configuration & .env
+---
+
+# Configuration & `.env`
+
+All runtime settings come from `.env` (copied from `.env.example`) and standard environment variables.
+
+```mermaid
+flowchart TD
+    ENV[".env file"] --> PG["Internal PostgreSQL (POSTGRES_*)"]
+    ENV --> BE["Spring Boot API (DBBRIDGE_*, SERVER_*)"]
+    ENV --> FE["Next.js Frontend (NEXT_PUBLIC_*, PUBLIC_API_BASE_URL)"]
+    ENV --> TEST["Test DB Profile (TEST_MODE, COMPOSE_PROFILES)"]
+    BE --> SEC["Secrets, Auth, HTTPS, CORS, Rate Limit, Allowlist"]
+```
+
+:::info Where do customer source & target databases go?
+Never put customer source or target database credentials in `.env`. Add them in the **Connections** page inside the app, where passwords are encrypted with `DBBRIDGE_CREDENTIAL_KEY`.
+:::
+
+## Internal metadata database & ports
+
+| Variable | Default in `.env.example` | Used by | Description |
+|---|---|---|---|
+| `POSTGRES_DB` | `dbbridge` | Compose, Backend | Name of DB Bridge's internal PostgreSQL database. |
+| `POSTGRES_USER` | `dbbridge` | Compose, Backend | Username for the internal PostgreSQL database. |
+| `POSTGRES_PASSWORD` | `password` | Compose, Backend | Password for internal PostgreSQL. **Production:** 12+ chars; avoid `change-me`, `password`, `postgres`, `dbbridge`, `admin`, `secret`. |
+| `API_PORT` | `8080` | Compose | Host port mapped to the backend API container. |
+| `FRONTEND_PORT` | `3000` | Compose | Host port mapped to the Next.js frontend container. |
+| `SPRING_DATASOURCE_URL` | `jdbc:postgresql://localhost:5432/dbbridge` | Backend | Direct JDBC URL override (auto-wired by Compose). |
+| `SPRING_DATASOURCE_USERNAME` | `dbbridge` | Backend | Direct datasource username override. |
+| `SPRING_DATASOURCE_PASSWORD` | `change-me` | Backend | Direct datasource password override. |
+
+## Secrets, bootstrap & security
+
+| Variable | Default in `.env.example` | Description |
+|---|---|---|
+| `DBBRIDGE_CREDENTIAL_KEY` | `replace-with-a-strong-random-key` | AES-256-GCM key encrypting saved database passwords. Min 16 chars in local dev, **32+ random chars in production** (`openssl rand -base64 32`) with no placeholder words. |
+| `DBBRIDGE_CREDENTIAL_PREVIOUS_KEY` | *(empty)* | Optional previous key for zero-downtime credential key rotation. |
+| `DBBRIDGE_BOOTSTRAP_MODE` | `local` | `local` allows `admin`/`admin` bootstrap for dev only. **Production must use `production`.** |
+| `DBBRIDGE_BOOTSTRAP_PASSWORD` | *(empty)* | Required when `DBBRIDGE_BOOTSTRAP_MODE=production`. Must be 16+ chars and must not contain `admin`. |
+| `DBBRIDGE_REQUIRE_HTTPS` | `false` | Set to `true` in production. Blocks plain HTTP startup unless TLS is enabled or terminated by a trusted proxy. |
+| `SERVER_SSL_ENABLED` | `false` | Enable native Spring Boot TLS/SSL. |
+| `SERVER_SSL_KEY_STORE` | *(empty)* | Path to keystore file (e.g., `/etc/ssl/dbbridge.p12`). |
+| `SERVER_SSL_KEY_STORE_PASSWORD` | *(empty)* | Password for the keystore file. |
+| `SERVER_SSL_KEY_STORE_TYPE` | `PKCS12` | Keystore format (`PKCS12`, `JKS`, etc.). |
+| `DBBRIDGE_CORS_ALLOWED_ORIGINS` | `http://127.0.0.1:3000,http://localhost:3000` | Comma-separated frontend origins allowed by backend CORS. |
+| `SERVER_FORWARD_HEADERS_STRATEGY` | `none` | Proxy forwarding strategy (`none`, `native`, `framework`). Enable only behind a trusted reverse proxy. |
+| `DBBRIDGE_TRUST_FORWARDED_PROTO` | `false` | Set `true` only when a trusted TLS-terminating proxy sets `X-Forwarded-Proto`. |
+| `DBBRIDGE_RATE_LIMIT_ENABLED` | `true` | Enables built-in API rate limiting. |
+| `DBBRIDGE_RATE_LIMIT_MAX_REQUESTS` | `120` | Max requests per window per client. |
+| `DBBRIDGE_RATE_LIMIT_WINDOW_SECONDS` | `60` | Rate-limit window length in seconds. |
+| `DBBRIDGE_DESTINATION_ALLOWLIST` | *(empty)* | Optional comma-separated hostnames, IPs, or CIDRs permitted for outbound DB connections. Empty means public destinations only. |
+
+## Frontend API URLs
+
+| Variable | Default in `.env.example` | Description |
+|---|---|---|
+| `PUBLIC_API_BASE_URL` | `http://localhost:8080` | Used by `docker-compose.prod.yml` to set `NEXT_PUBLIC_API_BASE_URL` (must be `https://...` in production). |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8080` | Browser-facing backend origin (used by CSP `connect-src` and account client). |
+| `DBBRIDGE_API_BASE_URL` | `http://127.0.0.1:8080` | Server-side Next.js rewrite target for `/api/v1/*` (Compose sets `http://backend:8080`). |
+
+## Test mode & Docker test databases
+
+| Variable | Default in `.env.example` | Description |
+|---|---|---|
+| `TEST_MODE` | `false` (backend defaults to `true` if unset) | When `true`, DB Bridge runs in test mode using only Docker-managed databases (`COMPOSE_PROFILES=test`). |
+| `NEXT_PUBLIC_TEST_MODE` | `false` | Shows the test-mode banner in the web UI when `true`. |
+| `COMPOSE_PROFILES` | *(commented out)* | Set to `test` to start `test-postgres`, `test-mysql`, `test-mariadb`, `test-mongodb`, and `test-redis`. |
+| `TEST_DB_PASSWORD` | `test-only-change-me` | Password for disposable Docker test database containers. |
+
+## CLI & Desktop variables
+
+| Variable | Default | Description |
+|---|---|---|
+| `DBBRIDGE_USERNAME` | *(unset)* | Username for authenticated CLI API calls. |
+| `DBBRIDGE_PASSWORD` | *(unset)* | Password for authenticated CLI API calls. |
+| `DBBRIDGE_CLI_JAR` | `cli/target/dbbridge-cli-0.0.1-SNAPSHOT.jar` | Custom path to the packaged CLI JAR. |
+| `DB_BRIDGE_DESKTOP_URL` | `http://127.0.0.1:3000` | URL loaded inside the Electron desktop shell. |
+| `DB_BRIDGE_API_URL` | `http://127.0.0.1:8080` | Backend API origin allowed by the desktop preload bridge. |

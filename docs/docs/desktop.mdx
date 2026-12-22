@@ -1,0 +1,46 @@
+---
+id: desktop
+title: Electron desktop shell
+---
+
+# Electron desktop shell
+
+The desktop app wraps the DB Bridge web interface inside a hardened Electron shell with **no Node.js access in the renderer**, **context isolation**, **sandboxing**, and an **allowlisted preload bridge**.
+
+```mermaid
+flowchart LR
+    Renderer["Renderer Process (No Node APIs, No DB Secrets)"] -->|Allowlisted IPC| Preload["Sandboxed Preload Bridge"]
+    Preload --> Main["Electron Main Process"]
+    Main -->|HTTP/HTTPS| API["Spring Boot API (DB_BRIDGE_API_URL)"]
+    Main -->|Loads UI| Web["Web Dashboard (DB_BRIDGE_DESKTOP_URL)"]
+```
+
+## Run locally
+
+Start the backend and frontend first, then launch Electron:
+
+```bash
+cd desktop
+npm ci
+DB_BRIDGE_DESKTOP_URL=http://127.0.0.1:3000 DB_BRIDGE_API_URL=http://127.0.0.1:8080 npm run dev
+```
+
+## Run desktop tests
+
+```bash
+cd desktop
+npm test
+```
+
+## Environment variables
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `DB_BRIDGE_DESKTOP_URL` | `http://127.0.0.1:3000` | Web dashboard URL loaded by the Electron window |
+| `DB_BRIDGE_API_URL` | `http://127.0.0.1:8080` | Backend API origin permitted by the preload bridge |
+
+## Security boundaries
+
+- Context isolation and sandboxing are enabled; Node integration is disabled.
+- Navigation outside the configured app origin and webviews are blocked by default.
+- Source and target database credentials never enter Electron renderer memory or storage.

@@ -25,7 +25,7 @@ Key local settings in `.env`:
 - `DBBRIDGE_REQUIRE_HTTPS=false` and `SERVER_SSL_ENABLED=false` — allow plain HTTP locally
 - `TEST_MODE=true` + `COMPOSE_PROFILES=test` — when running against Docker-managed test databases
 
-See [`docs/docs/deployment/environment-variables.mdx`](docs/docs/deployment/environment-variables.mdx) for the full reference.
+See [`docs/docs/configuration.mdx`](docs/docs/configuration.mdx) for the full reference.
 
 ## Backend
 

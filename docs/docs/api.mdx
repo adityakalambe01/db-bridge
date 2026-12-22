@@ -1,0 +1,58 @@
+---
+id: api
+title: API reference
+---
+
+# API reference
+
+The Spring Boot backend serves REST endpoints under `/api/v1/*` and Actuator health probes under `/actuator/*`.
+
+```mermaid
+flowchart LR
+    Client["Web / CLI / curl"] -->|HTTP Basic| Filter["Rate Limit & Security Filters"]
+    Filter --> Pub["Public: /actuator/health, /api/v1/status, /api/v1/auth/*"]
+    Filter --> Prot["Protected: /api/v1/*"]
+    Prot --> SSE["Live SSE: /migrations/jobs/{id}/events"]
+```
+
+## Public endpoints
+
+- `GET /actuator/health` — liveness/readiness probe
+- `GET /actuator/info` — application info
+- `GET /api/v1/status` — system status
+- `GET /api/v1/auth/status`, `POST /api/v1/auth/login`, `POST /api/v1/auth/signup`
+
+## Protected endpoint groups
+
+| Base path | Key actions |
+|---|---|
+| `/api/v1/account` | Profile, password rotation, users (`GET/POST/DELETE /users`), session revoke |
+| `/api/v1/connections` | CRUD, `POST /{id}/test`, `POST /{id}/discover`, `GET /{id}/snapshots`, `POST /selection/test` |
+| `/api/v1/catalog` | `GET /`, `GET /{id}` |
+| `/api/v1/compatibility` | `GET /matrix`, `POST /check` |
+| `/api/v1/sql` | SQL provider profiles, compatibility checks, generic JDBC checks |
+| `/api/v1/nosql` | NoSQL provider profiles & compatibility checks |
+| `/api/v1/sql-to-nosql` | `POST /preview`, `POST /validation-report` |
+| `/api/v1/nosql-to-sql` | `POST /profile`, `POST /normalize-plan` |
+| `/api/v1/nosql-to-nosql` | `POST /copy-preview` |
+| `/api/v1/migrations` | `definitions` (GET/POST), `jobs` (GET/POST), `jobs/{id}`, `jobs/{id}/events` (SSE), `jobs/{id}/timing` |
+
+## Common status codes
+
+| Status | Meaning |
+|---|---|
+| `200` / `201` | Success |
+| `400` | Validation error or destination blocked by `DBBRIDGE_DESTINATION_ALLOWLIST` |
+| `401` | Missing or invalid HTTP Basic credentials |
+| `403` | Insufficient role or initial password rotation required |
+| `404` | Resource not found |
+| `429` | Rate limit exceeded (`DBBRIDGE_RATE_LIMIT_MAX_REQUESTS` / `DBBRIDGE_RATE_LIMIT_WINDOW_SECONDS`); includes `Retry-After` |
+| `500` | Unexpected error (stack traces and raw messages are hidden from clients) |
+
+## Quick `curl` check
+
+```bash
+curl -s http://localhost:8080/actuator/health
+curl -s http://localhost:8080/api/v1/status
+curl -u admin:admin http://localhost:8080/api/v1/connections
+```

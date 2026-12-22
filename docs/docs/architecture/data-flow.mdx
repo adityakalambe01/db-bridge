@@ -5,20 +5,44 @@ title: Data flow
 
 # Data flow
 
+DB Bridge separates **control-plane metadata** (stored encrypted in internal PostgreSQL) from **data-plane records** (streamed directly between source and target databases in bounded batches).
+
 ```mermaid
 sequenceDiagram
     participant UI as Web Dashboard / CLI
     participant API as Spring Boot API
+    participant Meta as Internal PostgreSQL
     participant Engine as Migration Engine
     participant Source as Source DB
     participant Target as Target DB
-    UI->>API: Create definition / start job (POST /api/v1/migrations/jobs)
+    UI->>API: 1. Save & test connections (/api/v1/connections)
+    API->>Meta: Store encrypted secrets (AES-256-GCM)
+    UI->>API: 2. Discover schema (/discover)
+    API->>Engine: Run connector discovery
+    Engine->>Source: Read metadata only
+    API->>Meta: Persist canonical snapshot
+    UI->>API: 3. Start migration job (POST /api/v1/migrations/jobs)
     API->>Engine: Plan & execute in bounded batches
-    Engine->>Source: Parameterized streaming read
-    Engine->>Engine: Transform & track checkpoints
-    Engine->>Target: Bounded batch write
-    Engine->>API: Progress & timing updates
-    API-->>UI: Live SSE stream (/api/v1/migrations/jobs/{id}/events)
+    loop Each bounded batch
+        Engine->>Source: Parameterized streaming read
+        Engine->>Engine: Transform & validate
+        Engine->>Target: Bounded batch write
+        Engine->>Meta: Save checkpoint & timing
+        API-->>UI: Live SSE event (/events)
+    end
+    Engine->>Meta: Save validation report & final status
 ```
 
-Credentials are decrypted strictly in backend/engine memory for connector execution and are never sent back to browser or Electron renderer processes.
+## Control plane vs. data plane
+
+| Plane | What moves here | Stored where |
+|---|---|---|
+| **Control plane** | Accounts, connection metadata, encrypted credentials, schema snapshots, definitions, job history, checkpoints, validation reports, timing | Internal PostgreSQL (`POSTGRES_DB`), managed by Flyway `V1`–`V6` |
+| **Data plane** | Customer rows, documents, and key-value records | Streamed in memory in bounded batches from source to target; **never** saved in internal PostgreSQL |
+
+## Secret handling across hops
+
+1. User submits credentials in `/connections` (or `env:` references in the CLI).
+2. Backend encrypts secrets with `DBBRIDGE_CREDENTIAL_KEY` before writing to PostgreSQL.
+3. API responses never echo raw passwords back to the browser or Electron renderer.
+4. During execution, credentials are decrypted only in backend/engine memory and redacted from errors and logs.

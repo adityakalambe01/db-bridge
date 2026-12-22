@@ -1,0 +1,52 @@
+---
+id: migrations
+title: Migration workflows
+---
+
+# Migration workflows
+
+DB Bridge supports four migration directions using one canonical schema model and bounded streaming executors.
+
+```mermaid
+flowchart TD
+    S["Source Database"] --> Disc["Schema / Shape Discovery"]
+    Disc --> Plan["Compatibility & Mapping Planner"]
+    Plan --> SQL2SQL["SQL → SQL"]
+    Plan --> SQL2No["SQL → NoSQL"]
+    Plan --> No2SQL["NoSQL → SQL"]
+    Plan --> No2No["NoSQL → NoSQL"]
+    SQL2SQL --> Exec["Bounded Batch Executor + Checkpoints"]
+    SQL2No --> Exec
+    No2SQL --> Exec
+    No2No --> Exec
+    Exec --> Val["Validation Report & History"]
+```
+
+## Supported directions
+
+### SQL → SQL
+- Canonical relational schema conversion with dependency ordering (`TableDependencyOrder`)
+- Dialect-aware identifier quoting (`DialectQuoter`) and parameterized reads/writes
+- DDL preview (`DdlPlan`) and target schema policies before loading
+
+### SQL → NoSQL
+- Relational-to-document mapping specs (`DocumentMappingSpec`)
+- Relationship embedding/referencing (`RelationshipPlanner`)
+- Deterministic document IDs (`DeterministicIdGenerator`), bulk writers, and `DocumentValidationReport`
+
+### NoSQL → SQL
+- Document shape profiling (`DocumentShapeProfiler`)
+- Type inference lattice (`TypeInferenceLattice`) and drift detection (`ShapeEvolutionGuard`)
+- Normalization planning (`NormalizationPlanner`) into relational target tables
+
+### NoSQL → NoSQL
+- Envelope transformation (`NonRelationalEnvelope`, `EnvelopeTransformPolicy`)
+- Copy previews and validation (`DocumentCopyPreview`, `DocumentCopyValidator`)
+
+## Before every production migration
+
+1. Run **Test** and **Discover** on both source and target connections.
+2. Check **Catalog** (`/catalog`) or `dbbridge pair-matrix` for exact compatibility.
+3. Review all lossy or unsupported conversion warnings explicitly.
+4. Test against Docker-managed clones (`TEST_MODE=true`, `COMPOSE_PROFILES=test`) first.
+5. Verify row/document counts in **Reports** (`/reports`) after completion.
