@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { Activity, ChevronLeft, ChevronRight, Clock, Download, Trash2 } from "lucide-react";
+import { Clock, Download } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
+import { useCredentials } from "@/components/credentials-context";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,19 +14,19 @@ import {
   type MigrationJobStatus, type MigrationSummary, type MigrationTiming,
 } from "../migrations/migration-client";
 import { HistoryFilters } from "./history-filters";
+import { HistoryJobsTable } from "./history-jobs-table";
 import { HistorySummary } from "./history-summary";
 import { RetentionControls } from "./retention-controls";
 
 const PAGE_SIZE = 20;
 const STALE_AFTER_MS = 60_000;
-
-function statusVariant(status: MigrationJobStatus) {
-  if (status === "COMPLETED") return "success" as const;
-  if (status === "COMPLETED_WITH_WARNINGS") return "warning" as const;
-  if (status === "FAILED") return "destructive" as const;
-  if (status === "CANCELLED") return "outline" as const;
-  return "default" as const;
-}
+const STATUS_TABS: Array<{ id: "ALL" | MigrationJobStatus; label: string }> = [
+  { id: "ALL", label: "All" },
+  { id: "RUNNING", label: "Running" },
+  { id: "COMPLETED", label: "Completed" },
+  { id: "FAILED", label: "Failed" },
+  { id: "CANCELLED", label: "Cancelled" },
+];
 
 function formatDuration(ms: number | null) {
   if (ms === null || !Number.isFinite(ms)) return "—";
@@ -34,8 +35,7 @@ function formatDuration(ms: number | null) {
 }
 
 export default function MigrationHistoryPage() {
-  const [username, setUsername] = useState("admin");
-  const [password, setPassword] = useState("");
+  const { username, password, setUsername, setPassword } = useCredentials();
   const [jobs, setJobs] = useState<MigrationJob[]>([]);
   const [summary, setSummary] = useState<MigrationSummary | null>(null);
   const [statusFilter, setStatusFilter] = useState<"ALL" | MigrationJobStatus>("ALL");
@@ -76,15 +76,24 @@ export default function MigrationHistoryPage() {
   async function inspect(jobId: string) {
     setError("");
     try {
-      const [timing, events] = await Promise.all([getMigrationTiming(username, password, jobId), listMigrationEvents(username, password, jobId)]);
-      setSelectedTiming(timing); setSelectedEvents(events);
-    } catch (err) { setError(err instanceof Error ? err.message : "Could not load job details."); }
+      const [timing, events] = await Promise.all([
+        getMigrationTiming(username, password, jobId),
+        listMigrationEvents(username, password, jobId),
+      ]);
+      setSelectedTiming(timing);
+      setSelectedEvents(events);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not load job details.");
+    }
   }
 
   async function downloadReport(jobId: string, format: "json" | "csv") {
     setError("");
-    try { await downloadMigrationReport(username, password, jobId, format); }
-    catch (err) { setError(err instanceof Error ? err.message : "Could not download report."); }
+    try {
+      await downloadMigrationReport(username, password, jobId, format);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not download report.");
+    }
   }
 
   async function remove(jobId: string) {
@@ -93,14 +102,23 @@ export default function MigrationHistoryPage() {
     try {
       await deleteMigrationJob(username, password, jobId);
       setJobs((current) => current.filter((job) => job.id !== jobId));
-      if (selectedTiming?.jobId === jobId) { setSelectedTiming(null); setSelectedEvents([]); }
+      if (selectedTiming?.jobId === jobId) {
+        setSelectedTiming(null);
+        setSelectedEvents([]);
+      }
       setMessage(`Deleted migration job ${jobId}.`);
-    } catch (err) { setError(err instanceof Error ? err.message : "Could not delete migration job."); }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not delete migration job.");
+    }
   }
 
   const needle = search.trim().toLowerCase();
   const filtered = jobs.filter((job) => {
-    if (statusFilter !== "ALL" && job.status !== statusFilter) return false;
+    if (statusFilter === "COMPLETED") {
+      if (!job.status.startsWith("COMPLETED")) return false;
+    } else if (statusFilter !== "ALL" && job.status !== statusFilter) {
+      return false;
+    }
     if (fromDate && job.createdAt < `${fromDate}T00:00:00Z`) return false;
     if (toDate && job.createdAt > `${toDate}T23:59:59Z`) return false;
     if (!needle) return true;
@@ -114,14 +132,28 @@ export default function MigrationHistoryPage() {
   return (
     <AppShell>
       <div className="space-y-6">
-        <header className="flex flex-wrap items-center justify-between gap-2">
+        <header className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-semibold tracking-tight">Migration History</h1>
             <p className="mt-1 text-sm text-muted-text">
-              Persisted runs, server-backed charts, elapsed durations, and redacted reports.
+              Persisted run metadata, stage timings, elapsed duration, and audit-safe event history
             </p>
           </div>
-          {stale && <Badge variant="warning">Stale — refresh recommended</Badge>}
+          <div className="flex flex-wrap items-center gap-2">
+            {stale && <Badge variant="warning">Stale — refresh</Badge>}
+            <div className="inline-flex flex-wrap gap-1 rounded-lg border border-subtle bg-input p-1">
+              {STATUS_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => { setStatusFilter(tab.id); setPage(1); }}
+                  className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${statusFilter === tab.id ? "bg-muted text-primary" : "text-muted-text hover:text-primary"}`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </header>
 
         <HistoryFilters
@@ -146,58 +178,15 @@ export default function MigrationHistoryPage() {
           onError={setError}
         />
 
-        <Card>
-          <CardHeader><CardTitle>Jobs ({filtered.length})</CardTitle></CardHeader>
-          <CardContent className="overflow-x-auto space-y-3">
-            {paged.items.length === 0 ? (
-              <p className="text-sm text-muted-text">No matching migration jobs.</p>
-            ) : (
-              <table className="w-full border-collapse text-left text-xs">
-                <thead>
-                  <tr className="border-b border-subtle text-[11px] uppercase tracking-wider text-faint">
-                    <th className="py-2 pr-3 font-medium">Job ID</th>
-                    <th className="py-2 pr-3 font-medium">Status</th>
-                    <th className="py-2 pr-3 font-medium">Processed / Total</th>
-                    <th className="py-2 pr-3 font-medium">Duration</th>
-                    <th className="py-2 pr-3 font-medium">Created</th>
-                    <th className="py-2 font-medium">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {paged.items.map((job) => (
-                    <tr key={job.id} className="border-b border-subtle/60 last:border-0">
-                      <td className="py-2.5 pr-3 font-mono text-primary">{job.id}</td>
-                      <td className="py-2.5 pr-3">
-                        <Badge variant={statusVariant(job.status)}>{job.status}</Badge>
-                        {job.dryRun && <Badge variant="outline" className="ml-1 text-[10px]">dry-run</Badge>}
-                      </td>
-                      <td className="py-2.5 pr-3 font-mono text-secondary">{job.processedRecords} / {job.totalRecords ?? "Unknown"}</td>
-                      <td className="py-2.5 pr-3 font-mono text-secondary">{formatDuration(job.durationMillis)}</td>
-                      <td className="py-2.5 pr-3 font-mono text-faint">{job.createdAt}</td>
-                      <td className="py-2.5">
-                        <div className="flex gap-1.5">
-                          <Button size="sm" variant="outline" onClick={() => inspect(job.id)}><Activity className="h-3.5 w-3.5" /> Details</Button>
-                          <Button size="sm" variant="destructive" onClick={() => remove(job.id)}><Trash2 className="h-3.5 w-3.5" /> Delete</Button>
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            )}
-            {paged.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-subtle pt-3 text-xs text-faint">
-                <Button size="sm" variant="outline" disabled={paged.page <= 1} onClick={() => setPage((p) => Math.max(1, p - 1))}>
-                  <ChevronLeft className="h-3.5 w-3.5" /> Previous
-                </Button>
-                <span>Page {paged.page} of {paged.totalPages}</span>
-                <Button size="sm" variant="outline" disabled={paged.page >= paged.totalPages} onClick={() => setPage((p) => Math.min(paged.totalPages, p + 1))}>
-                  Next <ChevronRight className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <HistoryJobsTable
+          totalCount={filtered.length}
+          items={paged.items}
+          page={paged.page}
+          totalPages={paged.totalPages}
+          onPageChange={setPage}
+          onInspect={inspect}
+          onDelete={remove}
+        />
 
         {selectedTiming && (
           <Card>
@@ -207,18 +196,14 @@ export default function MigrationHistoryPage() {
                 Timing ({selectedTiming.jobId})
               </CardTitle>
               <div className="flex gap-1.5">
-                <Button size="sm" variant="outline" onClick={() => downloadReport(selectedTiming.jobId, "json")}>
-                  <Download className="h-3.5 w-3.5" /> JSON
-                </Button>
-                <Button size="sm" variant="outline" onClick={() => downloadReport(selectedTiming.jobId, "csv")}>
-                  <Download className="h-3.5 w-3.5" /> CSV
-                </Button>
+                <Button size="sm" variant="outline" onClick={() => downloadReport(selectedTiming.jobId, "json")}><Download className="h-3.5 w-3.5" /> JSON</Button>
+                <Button size="sm" variant="outline" onClick={() => downloadReport(selectedTiming.jobId, "csv")}><Download className="h-3.5 w-3.5" /> CSV</Button>
               </div>
             </CardHeader>
             <CardContent className="space-y-3 text-xs text-secondary">
               <p>
-                Elapsed: <strong>{formatDuration(selectedTiming.elapsedMillis)}</strong> | Rate:{" "}
-                <strong>{selectedTiming.recordsPerSecond ?? "N/A"} rec/s</strong> | ETA:{" "}
+                Elapsed: <strong>{formatDuration(selectedTiming.elapsedMillis)}</strong> · Rate:{" "}
+                <strong>{selectedTiming.recordsPerSecond ?? "N/A"} rec/s</strong> · ETA:{" "}
                 <strong>
                   {selectedTiming.etaAvailable
                     ? `${formatDuration(selectedTiming.estimatedRemainingMillis)} (${selectedTiming.confidence})`

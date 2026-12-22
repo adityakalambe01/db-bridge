@@ -23,6 +23,7 @@ export async function createConnection(
     uri?: string;
     options?: Record<string, string>;
     secretReference?: string;
+    password?: string;
     timeoutSeconds: number;
   }
 ) {
@@ -49,6 +50,7 @@ export async function updateConnection(
     uri?: string;
     options?: Record<string, string>;
     secretReference?: string;
+    password?: string;
     timeoutSeconds: number;
   }
 ) {

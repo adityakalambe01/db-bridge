@@ -26,9 +26,14 @@ import org.springframework.web.server.ResponseStatusException;
 @RequestMapping("/api/v1/migrations")
 public class MigrationController {
     private final MigrationLifecycleService service;
+    private final MongoToPostgresRunner runner;
 
-    public MigrationController(MigrationLifecycleService service) {
+    public MigrationController(
+        MigrationLifecycleService service,
+        MongoToPostgresRunner runner
+    ) {
         this.service = service;
+        this.runner = runner;
     }
 
     @PostMapping("/definitions")
@@ -90,7 +95,10 @@ public class MigrationController {
         if (current.status() == MigrationJobStatus.CREATED) {
             service.transition(principal, id, MigrationJobStatus.QUEUED, null, "Queued for execution");
         }
-        return service.transition(principal, id, MigrationJobStatus.RUNNING, null, "Execution started");
+        JobResponse running = service.transition(
+            principal, id, MigrationJobStatus.RUNNING, null, "Execution started");
+        runner.launch(principal, id);
+        return running;
     }
 
     @PostMapping("/jobs/{id}/cancel")

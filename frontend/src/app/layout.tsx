@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
+import { CredentialsProvider } from "@/components/credentials-context";
+import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
 export const instant = false;
@@ -13,7 +15,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
   return (
     <html lang="en" className="h-full antialiased">
-      <body className="min-h-full flex flex-col">{children}</body>
+      <body className="min-h-full flex flex-col">
+        <CredentialsProvider>
+          {children}
+          <Toaster />
+        </CredentialsProvider>
+      </body>
     </html>
   );
 }

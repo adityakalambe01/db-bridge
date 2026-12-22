@@ -2,7 +2,9 @@ package com.innodaredevil.dbbridge.account;
 
 import java.sql.Timestamp;
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -31,6 +33,77 @@ public class AccountService {
             ),
             username
         );
+    }
+
+    public List<AccountDtos.AccountSummary> listAccounts() {
+        return jdbcTemplate.query(
+            "SELECT id, username, role, enabled, password_change_required, created_at "
+                + "FROM application_accounts ORDER BY created_at ASC",
+            (row, index) -> new AccountDtos.AccountSummary(
+                row.getObject("id", UUID.class).toString(),
+                row.getString("username"),
+                row.getString("role"),
+                row.getBoolean("enabled"),
+                row.getBoolean("password_change_required"),
+                row.getTimestamp("created_at").toInstant().toString()
+            )
+        );
+    }
+
+    @Transactional
+    public AccountDtos.AccountSummary create(String actor, AccountDtos.CreateRequest request) {
+        if (request == null || request.username() == null || request.password() == null) {
+            throw badRequest("Username and password are required");
+        }
+        String username = request.username().strip();
+        validateUsername(username);
+        if (!request.password().equals(request.confirmation())) {
+            throw badRequest("Password confirmation does not match");
+        }
+        validatePassword(request.password());
+        String role = normalizeRole(request.role());
+        UUID id = UUID.randomUUID();
+        Instant now = Instant.now();
+        try {
+            jdbcTemplate.update(
+                "INSERT INTO application_accounts "
+                    + "(id, username, password_hash, password_change_required, enabled, "
+                    + "created_at, updated_at, role) "
+                    + "VALUES (?, ?, ?, FALSE, TRUE, ?, ?, ?)",
+                id, username, passwordEncoder.encode(request.password()),
+                Timestamp.from(now), Timestamp.from(now), role
+            );
+        } catch (DuplicateKeyException duplicate) {
+            throw new ResponseStatusException(
+                HttpStatus.CONFLICT, "An account with that username already exists");
+        }
+        audit(actor, "ACCOUNT_CREATED");
+        return new AccountDtos.AccountSummary(
+            id.toString(), username, role, true, false, now.toString());
+    }
+
+    @Transactional
+    public void delete(String actor, String targetUsername) {
+        String target = targetUsername == null ? "" : targetUsername.strip();
+        if (target.isEmpty()) {
+            throw badRequest("Username is required");
+        }
+        if (target.equals(actor)) {
+            throw badRequest("You cannot delete the currently signed-in account");
+        }
+        Integer remainingAdmins = jdbcTemplate.queryForObject(
+            "SELECT COUNT(*) FROM application_accounts "
+                + "WHERE role = 'ADMIN' AND enabled = TRUE AND username <> ?",
+            Integer.class, target);
+        if (remainingAdmins == null || remainingAdmins < 1) {
+            throw badRequest("At least one enabled ADMIN account must remain");
+        }
+        int deleted = jdbcTemplate.update(
+            "DELETE FROM application_accounts WHERE username = ?", target);
+        if (deleted == 0) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Account not found");
+        }
+        audit(actor, "ACCOUNT_DELETED");
     }
 
     @Transactional
@@ -85,6 +158,17 @@ public class AccountService {
                 + "SELECT ?, id, ?, ? FROM application_accounts WHERE username = ?",
             UUID.randomUUID(), eventType, Timestamp.from(Instant.now()), username
         );
+    }
+
+    private String normalizeRole(String role) {
+        if (role == null || role.isBlank()) {
+            return "ADMIN";
+        }
+        String normalized = role.strip().toUpperCase();
+        if (!"ADMIN".equals(normalized) && !"USER".equals(normalized)) {
+            throw badRequest("Role must be ADMIN or USER");
+        }
+        return normalized;
     }
 
     private void validateUsername(String username) {

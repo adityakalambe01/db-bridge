@@ -31,7 +31,14 @@ public class SecurityConfig {
             .addFilterAfter(passwordRotationFilter,
                 org.springframework.security.web.authentication.www.BasicAuthenticationFilter.class)
             .authorizeHttpRequests(authorize -> authorize
-                .requestMatchers("/actuator/health", "/actuator/info", "/api/v1/status").permitAll()
+                .requestMatchers(
+                    "/actuator/health",
+                    "/actuator/info",
+                    "/api/v1/status",
+                    "/api/v1/auth/status",
+                    "/api/v1/auth/login",
+                    "/api/v1/auth/signup"
+                ).permitAll()
                 .anyRequest().authenticated()
             )
             .httpBasic(basic -> basic.withObjectPostProcessor(

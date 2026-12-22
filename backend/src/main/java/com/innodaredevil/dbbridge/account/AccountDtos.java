@@ -18,4 +18,22 @@ public final class AccountDtos {
         String confirmation
     ) {
     }
+
+    public record AccountSummary(
+        String id,
+        String username,
+        String role,
+        boolean enabled,
+        boolean passwordChangeRequired,
+        String createdAt
+    ) {
+    }
+
+    public record CreateRequest(
+        String username,
+        String password,
+        String confirmation,
+        String role
+    ) {
+    }
 }

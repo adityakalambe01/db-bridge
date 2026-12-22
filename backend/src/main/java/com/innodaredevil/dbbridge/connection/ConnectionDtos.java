@@ -13,6 +13,7 @@ public final class ConnectionDtos {
         String uri,
         Map<String, String> options,
         String secretReference,
+        String password,
         Integer timeoutSeconds
     ) {
     }

@@ -6,6 +6,15 @@ export interface AccountStatus {
   enabled: boolean;
 }
 
+export interface AccountSummary {
+  id: string;
+  username: string;
+  role: string;
+  enabled: boolean;
+  passwordChangeRequired: boolean;
+  createdAt: string;
+}
+
 interface DesktopBridge {
   getAccountStatus(username: string, password: string): Promise<unknown>;
   changeAccount(
@@ -21,9 +30,6 @@ declare global {
     dbBridge?: DesktopBridge;
   }
 }
-
-const apiBaseUrl =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8080";
 
 export async function getAccountStatus(
   username: string,
@@ -42,8 +48,42 @@ export async function changeAccount(
 ): Promise<AccountStatus> {
   const result = window.dbBridge
     ? await window.dbBridge.changeAccount(username, password, request)
-    : await sendRequest("/api/v1/account", username, password, request);
+    : await sendRequest("/api/v1/account", username, password, {
+      ...request,
+      currentPassword: password,
+    }, "PUT");
   return readStatus(result);
+}
+
+export async function listAccounts(
+  username: string,
+  password: string
+): Promise<AccountSummary[]> {
+  const result = await sendRequest("/api/v1/account/users", username, password, undefined, "GET");
+  return Array.isArray(result) ? (result as AccountSummary[]) : [];
+}
+
+export async function createAccount(
+  username: string,
+  password: string,
+  request: { username: string; password: string; confirmation: string; role: string }
+): Promise<AccountSummary> {
+  const result = await sendRequest("/api/v1/account/users", username, password, request, "POST");
+  return result as AccountSummary;
+}
+
+export async function deleteAccount(
+  username: string,
+  password: string,
+  targetUsername: string
+): Promise<void> {
+  await sendRequest(
+    `/api/v1/account/users/${encodeURIComponent(targetUsername)}`,
+    username,
+    password,
+    undefined,
+    "DELETE"
+  );
 }
 
 export async function clearLocalCredentials(
@@ -66,9 +106,9 @@ export function passwordValidationError(
     /[a-z]/.test(password),
     /[A-Z]/.test(password),
     /[0-9]/.test(password),
-    /[^A-Za-z0-9]/.test(password)
+    /[^A-Za-z0-9]/.test(password),
   ].filter(Boolean).length;
-  if (classes < 3) return "Use at least three character classes.";
+  if (classes < 3) return "Use at least 3 of: lowercase, uppercase, number, symbol.";
   if (password !== confirmation) return "Password confirmation does not match.";
   return null;
 }
@@ -80,18 +120,24 @@ async function sendRequest(
   body?: Record<string, string | undefined>,
   method = body ? "PUT" : "GET"
 ): Promise<unknown> {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+  const response = await fetch(path, {
     method,
     headers: {
       Authorization: createBasicAuthorization(username, password),
-      ...(body ? { "Content-Type": "application/json" } : {})
+      ...(body ? { "Content-Type": "application/json" } : {}),
     },
-    body: body ? JSON.stringify({ ...body, currentPassword: password }) : undefined
+    body: body ? JSON.stringify(body) : undefined,
   });
   if (!response.ok) {
-    throw new Error(`Account request failed (${response.status})`);
+    const payload = (await response.json().catch(() => null)) as { message?: string } | null;
+    if (payload?.message) {
+      throw new Error(payload.message);
+    }
+    if (response.status === 401) throw new Error("Invalid username or password.");
+    if (response.status === 403) throw new Error("Permission denied or password rotation required.");
+    throw new Error(`Account request failed (${response.status}).`);
   }
-  return method === "DELETE" ? undefined : response.json();
+  return method === "DELETE" || response.status === 204 ? undefined : response.json();
 }
 
 function readStatus(value: unknown): AccountStatus {
@@ -105,6 +151,6 @@ function readStatus(value: unknown): AccountStatus {
   return {
     username: value.username,
     passwordChangeRequired: value.passwordChangeRequired,
-    enabled: value.enabled
+    enabled: value.enabled,
   };
 }

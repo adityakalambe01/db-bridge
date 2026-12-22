@@ -12,7 +12,6 @@ import java.sql.Timestamp;
 import java.time.Instant;
 import java.time.Duration;
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -22,15 +21,18 @@ import org.springframework.beans.factory.annotation.Value;
 @Service
 public class ConnectionService {
     private final ConnectionProfileRepository profiles;
+    private final ConnectionSecretStore secretStore;
     private final JdbcTemplate jdbc;
     private final ConnectorDiscoveryService discovery;
 
     public ConnectionService(
         ConnectionProfileRepository profiles,
+        ConnectionSecretStore secretStore,
         JdbcTemplate jdbc,
         @Value("${dbbridge.destination.allowlist:}") String destinationAllowlist
     ) {
         this.profiles = profiles;
+        this.secretStore = secretStore;
         this.jdbc = jdbc;
         ConnectionConfigNormalizer.setDestinationAllowlist(destinationAllowlist);
         this.discovery = new ConnectorDiscoveryService(ConnectorRegistry.load());
@@ -47,13 +49,19 @@ public class ConnectionService {
     ) {
         validateRequest(request);
         ConnectorConfig config = ConnectionRequestNormalizer.normalize(request);
-        String secretReference = config.secret() == null
-            ? null : config.secret().secretId();
-        Map<String, String> options = config.options();
-        int timeout = (int) config.timeout().toSeconds();
-        return redact(profiles.create(owner(principal),
-            request.name().trim(), config.connectorId(), options,
-            secretReference, timeout));
+        String secretReference = config.secret() == null ? null : config.secret().secretId();
+        boolean hasPassword = request.password() != null && !request.password().isBlank();
+        if (hasPassword && (secretReference == null || secretReference.isBlank())) {
+            secretReference = "profile-" + UUID.randomUUID();
+        }
+        ConnectionDtos.Response saved = profiles.create(owner(principal),
+            request.name().trim(), config.connectorId(), config.options(),
+            secretReference, (int) config.timeout().toSeconds());
+        if (hasPassword) {
+            secretStore.saveEncryptedPassword(
+                owner(principal), UUID.fromString(saved.id()), request.password());
+        }
+        return redact(saved);
     }
 
     public ConnectionDtos.Response get(Principal principal, UUID id) {
@@ -73,8 +81,11 @@ public class ConnectionService {
     ) {
         validateRequest(request);
         ConnectorConfig config = ConnectionRequestNormalizer.normalize(request);
-        String secretReference = config.secret() == null
-            ? null : config.secret().secretId();
+        String secretReference = config.secret() == null ? null : config.secret().secretId();
+        boolean hasPassword = request.password() != null && !request.password().isBlank();
+        if (hasPassword && (secretReference == null || secretReference.isBlank())) {
+            secretReference = "profile-" + id;
+        }
         ConnectionDtos.Response response = profiles.update(
             owner(principal), id, request.name().trim(), config.connectorId(),
             config.options(), secretReference, (int) config.timeout().toSeconds());
@@ -82,6 +93,9 @@ public class ConnectionService {
             throw new ResponseStatusException(
                 org.springframework.http.HttpStatus.NOT_FOUND,
                 "Connection profile not found");
+        }
+        if (hasPassword) {
+            secretStore.saveEncryptedPassword(owner(principal), id, request.password());
         }
         return redact(response);
     }
@@ -100,13 +114,10 @@ public class ConnectionService {
                 "Connection profile not found");
         }
         return jdbc.query("""
-            SELECT id, profile_id, discovered_at
-            FROM schema_snapshots
-            WHERE owner_name = ? AND profile_id = ?
-            ORDER BY discovered_at DESC""",
+            SELECT id, profile_id, discovered_at FROM schema_snapshots
+            WHERE owner_name = ? AND profile_id = ? ORDER BY discovered_at DESC""",
             (row, index) -> new ConnectionDtos.SnapshotResponse(
-                row.getObject("id").toString(),
-                row.getObject("profile_id").toString(),
+                row.getObject("id").toString(), row.getObject("profile_id").toString(),
                 row.getTimestamp("discovered_at").toInstant()),
             owner(principal), profileId);
     }
@@ -116,9 +127,11 @@ public class ConnectionService {
         UUID id
     ) {
         ConnectionDtos.Response profile = get(principal, id);
-        discovery.testConnection(config(profile));
-        return new ConnectionDtos.TestResponse(
-            profile.id(), profile.connectorId(), true, null);
+        return secretStore.withDecryptedSecret(owner(principal), id, profile.secretReference(), () -> {
+            discovery.testConnection(config(profile));
+            return new ConnectionDtos.TestResponse(
+                profile.id(), profile.connectorId(), true, null);
+        });
     }
 
     public ConnectionDtos.SourceTargetTestResponse testSelection(
@@ -130,11 +143,9 @@ public class ConnectionService {
             throw new IllegalArgumentException(
                 "Both source and target connection profile ids are required");
         }
-        UUID sourceId = parseProfileId(request.sourceProfileId());
-        UUID targetId = parseProfileId(request.targetProfileId());
         return new ConnectionDtos.SourceTargetTestResponse(
-            testSide(principal, sourceId),
-            testSide(principal, targetId));
+            testSide(principal, parseProfileId(request.sourceProfileId())),
+            testSide(principal, parseProfileId(request.targetProfileId())));
     }
 
     private ConnectionDtos.TestResponse testSide(
@@ -152,10 +163,7 @@ public class ConnectionService {
                 detail = "The connection test failed";
             }
             return new ConnectionDtos.TestResponse(
-                profileId,
-                connectorId,
-                false,
-                ConnectionSecretRedactor.redact(detail));
+                profileId, connectorId, false, ConnectionSecretRedactor.redact(detail));
         }
     }
 
@@ -165,20 +173,17 @@ public class ConnectionService {
         int limit
     ) {
         ConnectionDtos.Response profile = get(principal, id);
-        Object discovered = discovery.discover(config(profile));
+        Object discovered = secretStore.withDecryptedSecret(
+            owner(principal), id, profile.secretReference(), () -> discovery.discover(config(profile)));
         DiscoveryDtos.Response stable = StableDiscoveryMapper.map(
             profile.connectorId(), discovered);
         UUID snapshotId = UUID.randomUUID();
         Instant now = Instant.now();
         jdbc.update("""
-            INSERT INTO schema_snapshots
-              (id, profile_id, owner_name, discovery_json, discovered_at)
+            INSERT INTO schema_snapshots (id, profile_id, owner_name, discovery_json, discovered_at)
             VALUES (?, ?, ?, ?, ?)""",
-            snapshotId, UUID.fromString(profile.id()),
-            owner(principal), json(stable), Timestamp.from(now));
-        return new ConnectionDtos.DiscoveryResponse(
-            profile.id(), snapshotId.toString(), now,
-            bounded(stable, limit));
+            snapshotId, UUID.fromString(profile.id()), owner(principal), json(stable), Timestamp.from(now));
+        return new ConnectionDtos.DiscoveryResponse(profile.id(), snapshotId.toString(), now, bounded(stable, limit));
     }
 
     private ConnectorConfig config(ConnectionDtos.Response profile) {
@@ -226,8 +231,7 @@ public class ConnectionService {
     }
 
     private String owner(Principal principal) {
-        if (principal == null || principal.getName() == null
-            || principal.getName().isBlank()) {
+        if (principal == null || principal.getName() == null || principal.getName().isBlank()) {
             throw new IllegalArgumentException("Authenticated owner is required");
         }
         return principal.getName();
