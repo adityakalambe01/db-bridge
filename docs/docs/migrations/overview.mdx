@@ -1,15 +1,23 @@
 ---
 id: overview
-title: Migration overview
+title: Migrations overview
 ---
 
-# Migration overview
+# Migrations overview
 
-Migration workflows are not implemented. The frontend can display only a foundation dashboard and the backend has no migration routes.
+DB Bridge supports planning, previewing, executing, and validating migrations across SQL and NoSQL databases from the **Web Dashboard** (`/migrations`), **REST API** (`/api/v1/migrations`), and **CLI** (`dbbridge migration`).
 
-Planned migration directions:
+## Supported directions
 
-- SQL to SQL
-- SQL to NoSQL
-- NoSQL to SQL
-- NoSQL to NoSQL
+- **[SQL to SQL](./sql-to-sql.mdx)** — canonical schema conversion, dialect-aware quoting, dependency ordering, and bounded streaming batch execution.
+- **[SQL to NoSQL](./sql-to-nosql.mdx)** — document mapping specs, relationship embedding/referencing, deterministic IDs, bulk writes, and validation reports.
+- **[NoSQL to SQL](./nosql-to-sql.mdx)** — document shape profiling, type inference lattice, normalization plans, and relational loading.
+- **[NoSQL to NoSQL](./nosql-to-nosql.mdx)** — non-relational envelope conversion and copy previews.
+
+## Typical workflow
+
+1. Add and test source and target profiles on `/connections`.
+2. Discover schemas to capture snapshots.
+3. Check pair compatibility on `/catalog` or via `./cli/scripts/dbbridge pair-matrix`.
+4. Configure mappings in `/migrations` and review conversion warnings.
+5. Run the job, follow live SSE events and timing, and inspect `/reports` and `/history`.

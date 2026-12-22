@@ -5,22 +5,27 @@ title: Prerequisites
 
 # Prerequisites
 
-## Docker deployment
+## Docker deployment (recommended)
 
 - Docker Engine or Docker Desktop
 - Docker Compose v2
-- Ports 3000, 8080, and optionally 5432 available
+- Ports `3000`, `8080`, and `5432` available (customizable with `FRONTEND_PORT` and `API_PORT` in `.env`)
 
-## Backend development
+## Backend & CLI development
 
-- Java 21
-- Maven 3.9 or later
+- **Java 21+**
+- **Maven 3.9+** (or the included `./backend/mvnw` wrapper)
 
-The repository also includes `backend/mvnw`, but Maven wrapper verification is not yet a substitute for installing Maven on all development systems.
+## Frontend & docs development
 
-## Frontend development
+- **Node.js 22.12+** (Docker frontend image builds with Node.js 24)
+- **npm**
 
-- Node.js 20 or later
-- npm
+## Electron desktop shell (optional)
 
-The Docker frontend image uses Node.js 24. The frontend has been built successfully with Node.js 24.
+- **Node.js 22.12+** and Electron dependencies installed in `desktop/` (`npm ci`)
+- Running backend (`DB_BRIDGE_API_URL`) and frontend (`DB_BRIDGE_DESKTOP_URL`)
+
+## Test-mode databases
+
+When `TEST_MODE=true`, all integration and test-mode databases must run in Docker via `COMPOSE_PROFILES=test` (`test-postgres`, `test-mysql`, `test-mariadb`, `test-mongodb`, `test-redis`). You do not need to install any databases directly on your host machine.

@@ -2,8 +2,14 @@
 id: reports
 title: Reports API
 ---
+
 # Reports API
 
-**Status:** Not implemented.
+Validation reports and migration history are available through:
 
-No report controller or export endpoint exists.
+- `POST /api/v1/sql-to-nosql/validation-report` — generate a SQL-to-NoSQL validation report
+- `GET /api/v1/migrations/jobs/{id}` — inspect job results and status
+- `GET /api/v1/migrations/jobs/{id}/timing` — inspect execution timing breakdown
+- `GET /api/v1/migrations/jobs` — browse historical runs
+
+You can also view reports in the web dashboard at `/reports` and `/history`, or via the CLI with `./cli/scripts/dbbridge validation-report`.

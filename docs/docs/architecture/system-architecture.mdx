@@ -8,12 +8,18 @@ title: System architecture
 ```mermaid
 flowchart TD
     Browser[Browser] --> Next[Next.js frontend]
-    Next -->|HTTP planned| API[Spring Boot API]
-    API --> Security[Spring Security filter chain]
-    API --> JDBC[Spring JDBC / metadata database]
-    API --> Engine[Migration engine planned]
-    Engine --> Registry[Connector registry planned]
-    Registry --> Connector[Database connector planned]
+    Desktop[Electron desktop] --> Next
+    Next -->|REST / SSE via /api/v1/*| API[Spring Boot API]
+    API --> Security[Spring Security, rate limit, CORS, headers]
+    API --> Flyway[Flyway + PostgreSQL metadata]
+    API --> Secrets[AES-256-GCM CredentialCipher]
+    API --> Engine[Migration engine]
+    Engine --> Registry[ConnectorRegistry]
+    Registry --> Connectors[SQL & NoSQL connectors]
 ```
 
-Implemented components are Next.js, Spring Boot, Spring Security, Spring JDBC, PostgreSQL configuration, and Actuator. The engine and connector registry do not yet exist.
+## Runtime configuration boundaries
+
+- **Internal metadata DB:** Configured with `POSTGRES_DB`, `POSTGRES_USER`, and `POSTGRES_PASSWORD` (or `SPRING_DATASOURCE_*`).
+- **Frontend routing:** `NEXT_PUBLIC_API_BASE_URL` sets the browser-facing API origin/CSP; `DBBRIDGE_API_BASE_URL` sets the Next.js server-side rewrite target.
+- **Test isolation:** `TEST_MODE=true` restricts test-mode database usage to Docker-managed containers (`COMPOSE_PROFILES=test`).

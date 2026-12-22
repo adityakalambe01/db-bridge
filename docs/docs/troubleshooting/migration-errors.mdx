@@ -2,6 +2,22 @@
 id: migration-errors
 title: Migration errors
 ---
+
 # Migration errors
 
-No migration execution exists. Migration errors cannot occur in the current build because no migration workflow is available.
+## Incompatible source/target pair
+
+Always check pair compatibility in **Catalog** (`/catalog`), `POST /api/v1/compatibility/check`, or `./cli/scripts/dbbridge pair-matrix` before starting a job. Unsupported or lossy conversions are flagged explicitly.
+
+## Schema discovery out of date
+
+Re-run **Discover** on your source and target connection profiles (`POST /api/v1/connections/{id}/discover`) to capture a fresh schema snapshot before previewing or launching a migration.
+
+## Inspecting a failed job
+
+1. Open **History** (`/history`) or **Reports** (`/reports`) in the web dashboard.
+2. Call `GET /api/v1/migrations/jobs/{id}` and `GET /api/v1/migrations/jobs/{id}/timing` (or subscribe to `/events`).
+3. From the CLI, run `./cli/scripts/dbbridge migration status --api <url> --job <job-uuid>` or `migration report`.
+4. Check backend logs with `docker compose logs -f backend`.
+
+Secrets are redacted from error messages automatically.

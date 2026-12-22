@@ -1,16 +1,16 @@
 # Roadmap
 
-The phase folder README files are the detailed execution plans. The master checklist is in [`todos/README.md`](todos/README.md).
+InnoDareDevil DB Bridge is developed across ten progressive areas, documented in detail under [`docs/`](docs/docs/intro/introduction.mdx).
 
-1. [Platform foundation and secure architecture](todos/phase-01-foundation/README.md)
-2. [Connector SDK and core database connectivity](todos/phase-02-connector-platform/README.md)
-3. [Canonical engine and SQL-to-SQL](todos/phase-03-sql-to-sql/README.md)
-4. [SQL-to-NoSQL](todos/phase-04-sql-to-nosql/README.md)
-5. [NoSQL-to-SQL](todos/phase-05-nosql-to-sql/README.md)
-6. [NoSQL-to-NoSQL](todos/phase-06-nosql-to-nosql/README.md)
-7. [SQL connector coverage expansion](todos/phase-07-sql-coverage/README.md)
-8. [NoSQL connector coverage expansion](todos/phase-08-nosql-coverage/README.md)
-9. [Web, CLI, and Electron product clients](todos/phase-09-product-clients/README.md)
-10. [Production hardening and releases](todos/phase-10-production/README.md)
+1. **Platform foundation and secure architecture** — Modular monorepo (`engine/`, `backend/`, `frontend/`, `cli/`, `desktop/`), Flyway metadata schema, account bootstrap, and Electron preload security.
+2. **Connector SDK and core database connectivity** — Unified connector contract, capability declarations, secret redaction, connection discovery, and core SQL/NoSQL connectors.
+3. **Canonical engine and SQL-to-SQL** — Canonical schema representation, type conversion, dependency ordering, streaming batch execution, metadata history, and timing estimates.
+4. **SQL-to-NoSQL** — Document mapping specs, relationship embedding/referencing, deterministic IDs, bulk writers, and validation reports.
+5. **NoSQL-to-SQL** — Document shape profiling, type inference lattice, normalization planner, and relational loading.
+6. **NoSQL-to-NoSQL** — Document copy previews, cross-family envelopes, and pair compatibility planning.
+7. **SQL connector coverage expansion** — Open relational, enterprise relational, analytics/warehouse profiles, and generic JDBC boundaries.
+8. **NoSQL connector coverage expansion** — Document, key-value, wide-column, search, graph, time-series, multi-model, and vector profiles.
+9. **Web, CLI, and Electron product clients** — Full Next.js dashboard workflows, Picocli CLI commands, and hardened Electron desktop shell.
+10. **Production hardening and releases** — Hardened `docker-compose.prod.yml`, TLS/HTTPS enforcement, credential key rotation, rate limiting, destination allowlists, backups, and operations runbook.
 
-The connector catalog is intentionally extensible. It records major products and families but cannot promise every proprietary, hosted, niche, or future database; new connectors require the same capability and integration-test evidence.
+The connector catalog is intentionally extensible. New databases enter through the connector SDK, capability profile, and container-backed integration tests. See [`docs/docs/databases/connector-roadmap.mdx`](docs/docs/databases/connector-roadmap.mdx) for details.

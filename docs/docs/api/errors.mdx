@@ -2,8 +2,22 @@
 id: errors
 title: Error responses
 ---
+
 # Error responses
 
-The repository does not yet define custom API error types or a global exception response format.
+DB Bridge disables internal stack traces and raw exception messages in HTTP responses (`server.error.include-stacktrace=never` and `server.error.include-message=never`).
 
-Spring provides framework-generated responses for unhandled HTTP errors. Clients should not depend on a project-specific error schema until it is implemented and documented.
+## Common HTTP status codes
+
+| Status | Meaning | Typical cause |
+|---|---|---|
+| `400` | Bad Request | Invalid payload, unsupported connector option, or failed destination validation (`DBBRIDGE_DESTINATION_ALLOWLIST`). |
+| `401` | Unauthorized | Missing or invalid HTTP Basic credentials. |
+| `403` | Forbidden | Account lacks the required role, or initial password rotation is required. |
+| `404` | Not Found | Connection profile, snapshot, definition, or job ID does not exist. |
+| `429` | Too Many Requests | Exceeded API rate limit (`DBBRIDGE_RATE_LIMIT_MAX_REQUESTS` per `DBBRIDGE_RATE_LIMIT_WINDOW_SECONDS`). Includes a `Retry-After` header. |
+| `500` | Internal Server Error | Unexpected backend failure (check `docker compose logs backend` for details). |
+
+## Secret redaction
+
+Credentials, URI passwords, and bearer tokens are stripped from error messages and logs automatically.

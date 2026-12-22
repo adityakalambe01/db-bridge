@@ -2,9 +2,13 @@
 id: glossary
 title: Glossary
 ---
+
 # Glossary
 
-- **Connector:** A database-specific implementation planned for discovery and data operations.
-- **Canonical schema:** Planned database-independent schema representation.
-- **Migration:** A source-to-target data movement workflow planned in the engine.
-- **Checkpoint:** Planned persisted migration position used for safe retry.
+- **Connector:** A database-specific implementation in `engine/` that declares capabilities and performs connection testing, discovery, and bounded reads/writes.
+- **Canonical schema:** Database-independent representation of tables/collections, fields, types, keys, indexes, constraints, and relationships.
+- **Compatibility matrix:** Source-to-target pair assessment reporting supported features, warnings, and lossy or unsupported conversions.
+- **Migration:** A planned, bounded streaming transfer of schema and/or data from a source database to a target database.
+- **Checkpoint:** Persisted migration position used to track progress and support safe retries.
+- **Test mode (`TEST_MODE`):** Mode isolating tests and verification to Docker-managed databases (`COMPOSE_PROFILES=test`).
+- **Destination allowlist (`DBBRIDGE_DESTINATION_ALLOWLIST`):** Optional comma-separated list of hostnames, IPs, or CIDRs permitted for outbound database connections.

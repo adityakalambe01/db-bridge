@@ -5,17 +5,34 @@ title: Installation
 
 # Installation
 
-## Source checkout
+## Quick install with Docker Compose
 
 ```bash
 git clone https://github.com/adityakalambe01/db-bridge.git
 cd db-bridge
 cp .env.example .env
-docker compose up --build
 ```
 
-The Compose stack starts PostgreSQL, the backend, and the frontend.
+Review `.env` before starting:
+
+- **Local development:** keep `DBBRIDGE_BOOTSTRAP_MODE=local`, `DBBRIDGE_REQUIRE_HTTPS=false`, `SERVER_SSL_ENABLED=false`, and `TEST_MODE=false`.
+- **Docker test databases:** set `TEST_MODE=true`, `NEXT_PUBLIC_TEST_MODE=true`, and `COMPOSE_PROFILES=test`.
+- **Production:** set strong values for `POSTGRES_PASSWORD`, `DBBRIDGE_CREDENTIAL_KEY`, `DBBRIDGE_BOOTSTRAP_PASSWORD`, `PUBLIC_API_BASE_URL`, and run with `docker-compose.prod.yml`.
+
+Start the stack:
+
+```bash
+docker compose up --build -d
+```
+
+Open:
+
+- **Web Dashboard:** `http://localhost:3000` (or `FRONTEND_PORT`)
+- **Backend API:** `http://localhost:8080` (or `API_PORT`)
+- **Health Check:** `http://localhost:8080/actuator/health`
 
 :::caution
-Replace `change-me` and `replace-with-a-strong-random-key` before exposing the deployment beyond a trusted local network.
+Never commit your `.env` file or use default placeholder passwords outside a trusted local machine.
 :::
+
+See [Docker installation](./docker-installation.mdx) for step-by-step details, [Local development](./local-development.mdx) to run modules directly, or [Environment variables](../deployment/environment-variables.mdx) for every `.env` option.

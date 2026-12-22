@@ -1,12 +1,19 @@
 ---
 id: what-is-db-bridge
-title: What is DB Bridge
+title: What is DB Bridge?
 ---
 
-# What is DB Bridge
+# What is DB Bridge?
 
-DB Bridge is a monorepo consisting of a Next.js frontend, Spring Boot API, and planned framework-independent migration engine and CLI.
+DB Bridge is a monorepo combining a framework-independent **Java migration engine**, a **Spring Boot REST API**, a **Next.js web dashboard**, a **Picocli CLI (`dbbridge`)**, and an **Electron desktop shell**.
 
-Database migration is difficult because source and target models differ. SQL systems have tables, columns, primary and foreign keys, constraints, and indexes. MongoDB-style databases use collections and documents with heterogeneous fields and nested structures. Redis-style stores use keys and serialized values. A migration platform must preserve this information and make conversion decisions explicit.
+It helps teams:
 
-DB Bridge is designed around a canonical schema and separate database connectors so SQL and NoSQL databases do not have to fit one relational abstraction.
+- connect to SQL and NoSQL databases from a single interface
+- discover tables, collections, keys, indexes, and relationships
+- check pair compatibility and preview lossy or unsupported conversions before moving data
+- stream records in bounded batches with checkpoints and validation reports
+- keep database credentials encrypted at rest using `DBBRIDGE_CREDENTIAL_KEY`
+- run locally with Docker Compose or deploy hardened with `docker-compose.prod.yml`
+
+Everything is Apache License 2.0, open-source, and self-hostable.
