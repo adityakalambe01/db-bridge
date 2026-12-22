@@ -36,8 +36,8 @@ The root `.env.example` is exclusively for the Docker Compose deployment (intern
 | [x] | [Phase 06 — NoSQL-to-NoSQL](phase-06-nosql-to-nosql/README.md) | Document/key-value migration and NoSQL model preservation |
 | [~] | [Phase 07 — SQL connector coverage expansion](phase-07-sql-coverage/README.md) | H2 embedded verified; Phase 2–5 profiles, scaffolds, generic JDBC boundary, pair planner done; live Docker/vendor tests pending |
 | [x] | [Phase 08 — NoSQL connector coverage expansion](phase-08-nosql-coverage/README.md) | Phase 2–7 & vector backlog profiles, native semantics, validators, pair planner, API/CLI/web/desktop, and docs done; live Docker/vendor runs external |
-| [~] | [Phase 09 — Web, CLI, and Electron product clients](phase-09-product-clients/README.md) | Functional web workflow, CLI commands, secure Electron desktop client |
-| [~] | [Phase 10 — Production hardening and releases](phase-10-production/README.md) | Security, performance, deployability, backup/restore, compatibility and release gates |
+| [~] | [Phase 09 — Web, CLI, and Electron product clients](phase-09-product-clients/README.md) | Web 9/9, CLI 17/17, Electron 9/9 pass; live 3-client E2E pair parity & OS signing pending |
+| [~] | [Phase 10 — Production hardening and releases](phase-10-production/README.md) | Clean prod Compose stack, PostgreSQL 17 backup/restore & Flyway drills pass; external CVE/pen-test/signing (`SEC-006`) pending |
 
 ## Project-wide completion rules
 

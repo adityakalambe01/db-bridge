@@ -1,0 +1,75 @@
+name: Release Gate
+
+on:
+  push:
+    tags:
+      - "v*.*.*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  release-verify:
+    name: Verify release artifacts and hardening
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            frontend/package-lock.json
+            desktop/package-lock.json
+            docs/package-lock.json
+
+      - name: Verify production Compose and Dockerfile hardening
+        run: sh scripts/verify_prod_compose.sh
+
+      - name: Check source size and shell syntax
+        run: |
+          sh -n scripts/backup_restore_postgres.sh
+          sh -n scripts/verify_prod_compose.sh
+          sh -n scripts/generate_release_bundle.sh
+          PYTHONPATH=scripts python3 scripts/test_check_source_size.py
+
+      - name: Build and verify Maven reactor
+        run: mvn --batch-mode verify
+
+      - name: Build and test frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run lint
+          npm run build
+          node --test test/security-headers.test.mjs test/basic-auth.test.mjs test/api-client.test.mjs
+
+      - name: Build and test desktop security boundary
+        working-directory: desktop
+        run: |
+          npm ci
+          npm test
+
+      - name: Build documentation
+        working-directory: docs
+        run: |
+          npm ci
+          npm run build
+
+      - name: Generate release checksums and desktop manifest
+        run: sh scripts/generate_release_bundle.sh release-artifacts
+
+      - name: Upload release checksums and manifests
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbbridge-release-metadata
+          path: release-artifacts/
+          retention-days: 30

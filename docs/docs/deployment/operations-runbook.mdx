@@ -1,0 +1,47 @@
+---
+id: operations-runbook
+title: Self-host operations runbook
+---
+# Self-host operations runbook
+
+DB Bridge is designed for self-hosted operation with **no mandatory InnoDareDevil cloud dependencies**.
+
+## Network ports and sizing
+
+| Service | Default port | Prod exposure | Recommended limits |
+|---|---|---|---|
+| `frontend` | `3000` | Reverse proxy only (HTTPS) | `512m` RAM, `1.0` CPU |
+| `backend` | `8080` | Reverse proxy only (HTTPS) | `2g` RAM, `2.0` CPU |
+| `postgres` (metadata) | `5432` | Internal `metadata` network only | `1g` RAM, `1.0` CPU |
+
+Optional services in `docker-compose.yml` under the `test` profile (`test-postgres`, `test-mysql`, `test-mariadb`, `test-mongodb`, `test-redis`) are only for `TEST_MODE=true` verification and are excluded from production deployments.
+
+## Health probes and monitoring
+
+- Backend liveness/readiness: `GET /actuator/health` (unauthenticated, excluded from rate limiting).
+- System status: `GET /api/v1/status` (reports `operational` and `testMode`).
+- Security audit events: emitted to logger `dbbridge.security.audit` with secrets redacted and newlines stripped.
+
+## Backup, verify, and restore commands
+
+```bash
+./scripts/backup_restore_postgres.sh backup dbbridge-metadata.dump
+./scripts/backup_restore_postgres.sh verify dbbridge-metadata.dump
+./scripts/backup_restore_postgres.sh restore dbbridge-metadata.dump
+```
+
+Back up `DBBRIDGE_CREDENTIAL_KEY` separately from the database dump in your secret manager.
+
+## Pre-flight verification
+
+```bash
+sh scripts/verify_prod_compose.sh
+docker compose -f docker-compose.yml -f docker-compose.prod.yml config
+```
+
+## Incident response
+
+1. Capture redacted backend logs (`dbbridge.security.audit`) and job status metadata without exporting customer row data.
+2. Pause or cancel affected migration jobs through the API/CLI.
+3. If metadata schema corruption is suspected, stop `backend`, restore the latest verified `pg_dump` backup, and redeploy the previous known-good image tag.
+4. Rotate `DBBRIDGE_CREDENTIAL_KEY` using `DBBRIDGE_CREDENTIAL_PREVIOUS_KEY` so existing encrypted envelopes remain decryptable during migration.

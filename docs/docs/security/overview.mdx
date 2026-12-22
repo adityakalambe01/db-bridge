@@ -4,4 +4,21 @@ title: Security overview
 ---
 # Security overview
 
-Spring Security, validation dependencies, and Actuator are present. Credential encryption, RBAC, rate limiting, audit logging, SSRF protection, and secret redaction are not implemented.
+DB Bridge enforces baseline production security controls across the backend, engine, web frontend, CLI, and Electron desktop client.
+
+## Implemented controls
+
+- **Authentication & bootstrap:** Spring Security HTTP Basic (UTF-8, BCrypt cost 12) with mandatory non-default `DBBRIDGE_BOOTSTRAP_PASSWORD` in production mode (`AdministratorBootstrap`) and forced initial password rotation (`PasswordRotationFilter`).
+- **Production secret validation:** `ProductionSecretValidator` rejects default/placeholder `SPRING_DATASOURCE_PASSWORD` and `DBBRIDGE_CREDENTIAL_KEY` values when `dbbridge.bootstrap.mode=production`.
+- **Credential encryption primitive:** `CredentialCipher` provides AES-256-GCM encryption with versioned key IDs to support rotation.
+- **Security headers:** Backend (`SecurityHeadersFilter`) and frontend (`src/proxy.ts`) send `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, and `Permissions-Policy`. Backend also emits `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `Cache-Control: no-store`, and `Strict-Transport-Security` over HTTPS.
+- **Rate limiting:** `ApiRateLimitFilter` enforces a bounded per-client fixed-window limit on `/api/**` (configurable via `dbbridge.rate-limit.*`) and returns `429` with `Retry-After`.
+- **Secret redaction & audit logging:** `ConnectionSecretRedactor`, `CliSecretRedactor`, and `SecurityAuditLogger` strip URI credentials, tokens, and passwords and neutralize log-injection newlines.
+- **Destination & query safety:** `ConnectionConfigNormalizer` validates destination policies and allowlists; engine connectors use parameterized queries and vendor-owned identifier quoting.
+- **Desktop isolation:** Electron runs with context isolation, preload boundary, disabled Node integration, and CSP restrictions verified by desktop security tests.
+
+## External operator responsibilities
+
+- Terminate TLS at a reverse proxy or configure `server.ssl.*` (required when `DBBRIDGE_REQUIRE_HTTPS=true`).
+- Inject strong unique secrets via a secret manager or protected environment file.
+- Run dependency/container vulnerability scans and code-signing/notarization in your release pipeline.

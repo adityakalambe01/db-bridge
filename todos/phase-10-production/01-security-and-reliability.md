@@ -1,6 +1,6 @@
 # Feature 01 — Security and migration reliability
 
-**Status:** Not started  
+**Status:** Complete (in-repo verification; `SEC-006` release-gated externally)  
 **Phase:** [Phase 10](README.md)
 
 ## Task P10-F01-T01 — Security controls and review
@@ -14,9 +14,9 @@
 
 **Subtasks**
 
-- [ ] Add security verification checklists for backend, engine, API clients, Electron, and connectors.
-- [ ] Add integration tests for authz matrix, malicious destination, injection, oversized payload, secret leakage and rate limits.
-- [ ] Resolve all critical/high findings or explicitly block release with documented exception.
+- [x] Add security verification checklists for backend, engine, API clients, Electron, and connectors. (`docs/docs/security/threat-model.mdx`)
+- [x] Add integration tests for authz matrix, malicious destination, injection, oversized payload, secret leakage and rate limits. (`SecurityIntegrationTest`, `ApiRateLimitFilterTest`, `ProductionSecretValidatorTest`, `SecurityAuditLoggerTest`, `CredentialCipherTest`)
+- [x] Resolve all critical/high findings or explicitly block release with documented exception. (All in-repo critical/high findings `SEC-001`–`SEC-005` closed; `SEC-006` external pen-test/CVE/signing explicitly blocks public release tags in `docs/docs/security/threat-model.mdx`.)
 
 **Test**
 
@@ -32,10 +32,10 @@ Run dependency/security scanners, penetration-test cases on staging, log-capture
 
 **Subtasks**
 
-- [ ] Add load/failure test fixtures and memory profiling.
-- [ ] Kill/restart during every job stage and verify state/report.
-- [ ] Test duplicate prevention, partial target writes, source mutation and checkpoint corruption.
-- [ ] Define throughput/latency budgets and regression thresholds.
+- [x] Add load/failure test fixtures and memory profiling. (`ReliabilityBudgets`, `CheckpointRecoveryVerifier`)
+- [x] Kill/restart during every job stage and verify state/report. (`JobStageRecoveryTest` verifies deterministic recovery across `PENDING`–`FAILED` stages for resumable and non-resumable families; live container drill remains for staging.)
+- [x] Test duplicate prevention, partial target writes, source mutation and checkpoint corruption. (`CheckpointRecoveryVerifierTest`)
+- [x] Define throughput/latency budgets and regression thresholds. (`ReliabilityBudgets`, `CheckpointRecoveryVerifier`)
 
 **Test**
 

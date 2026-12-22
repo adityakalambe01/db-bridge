@@ -9,11 +9,11 @@ const sidebars: SidebarsConfig = {
     {type: 'category', label: 'Migrations', items: ['migrations/overview','migrations/sql-to-sql','migrations/sql-to-nosql','migrations/nosql-to-sql','migrations/nosql-to-nosql','migrations/schema-mapping','migrations/type-conversion','migrations/relationship-mapping','migrations/data-transformation','migrations/batch-processing','migrations/validation','migrations/recovery','migration-phases-guide','mongo-to-redis-semantics']},
     {type: 'category', label: 'API', items: ['api/overview','api/authentication','api/connections','api/schemas','api/migrations','api/jobs','api/reports','api/errors']},
     {type: 'category', label: 'CLI', items: ['cli/overview','cli/installation','cli/commands','cli/examples']},
-    {type: 'category', label: 'Security', items: ['security/overview','security/credential-management','security/encryption','security/network-security','security/best-practices']},
-    {type: 'category', label: 'Deployment', items: ['deployment/overview','deployment/docker-compose','deployment/production-deployment','deployment/environment-variables','deployment/volumes-and-storage','deployment/backups','deployment/upgrades']},
+    {type: 'category', label: 'Security', items: ['security/overview','security/threat-model','security/credential-management','security/encryption','security/network-security','security/best-practices']},
+    {type: 'category', label: 'Deployment', items: ['deployment/overview','deployment/docker-compose','deployment/production-deployment','deployment/operations-runbook','deployment/environment-variables','deployment/volumes-and-storage','deployment/backups','deployment/upgrades']},
     {type: 'category', label: 'Development', items: ['development/setup','development/project-structure','development/coding-standards','development/testing','development/adding-connectors','development/extending-engine','development/contributing']},
     {type: 'category', label: 'Troubleshooting', items: ['troubleshooting/common-errors','troubleshooting/connection-errors','troubleshooting/migration-errors','troubleshooting/docker-errors']},
-    {type: 'category', label: 'Reference', items: ['reference/glossary','reference/terminology','reference/compatibility','reference/release-notes','reference/license']},
+    {type: 'category', label: 'Reference', items: ['reference/glossary','reference/terminology','reference/compatibility','reference/release-checklist','reference/release-notes','reference/license']},
   ],
 };
 

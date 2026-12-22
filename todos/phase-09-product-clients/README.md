@@ -1,6 +1,6 @@
 # Phase 09 — Web, CLI, and Electron clients
 
-**Status:** In progress. Backend history summary/report APIs, CLI exit codes/JSON/redaction, Electron migration IPC handlers, and accessible web history charts are implemented and unit-tested; live Playwright/Testcontainers parity runs and OS code-signing/packaging remain pending.
+**Status:** In progress (web 9/9, CLI 17/17, and Electron desktop 9/9 verified; live 3-client E2E pair parity run and external OS code-signing/notarization remain pending per `AGENTS.md`).
 
 ## 01. What we will do
 

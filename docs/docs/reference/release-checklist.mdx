@@ -1,0 +1,37 @@
+---
+id: release-checklist
+title: Release checklist and support policy
+---
+# Release checklist and support policy
+
+## Semantic versioning and compatibility
+
+- Releases follow `vMAJOR.MINOR.PATCH` semantic versioning.
+- Flyway metadata migrations (`V*.sql`) are forward-only; minor/patch releases preserve backward readability of stored `mapping_revision` and redacted job snapshots.
+- Breaking configuration or API changes increment the `MAJOR` version and ship with upgrade/rollback notes.
+
+## Supported runtime matrix
+
+| Component | Supported baseline |
+|---|---|
+| Java (engine, backend, CLI) | Eclipse Temurin 21 |
+| Node.js (frontend, desktop, docs) | Node.js 24 LTS |
+| Metadata database | PostgreSQL 17 (`postgres:17-alpine`) |
+| Container runtime | Docker Engine with Compose v2 |
+
+End-of-support follows the upstream EOL of the pinned runtime/database series.
+
+## Release gate checklist
+
+1. `sh scripts/verify_prod_compose.sh` passes.
+2. `mvn --batch-mode verify` passes across `engine`, `backend`, and `cli`.
+3. Frontend lint, build, and `frontend/test/security-headers.test.mjs` pass.
+4. Desktop build, `desktop/test/security.test.js`, and `desktop/test/release-manifest.test.js` pass.
+5. Documentation builds cleanly (`npm run build` in `docs/`).
+6. Release checksums and desktop manifest are generated (`sh scripts/generate_release_bundle.sh release-artifacts`) and attached to the release.
+7. External release step: sign CLI/desktop binaries, notarize macOS bundles if applicable, and run container vulnerability scans against the final published images.
+8. Security claims and database pair support match passing CI evidence.
+
+## Security reporting
+
+Report suspected vulnerabilities privately to the repository maintainers with reproduction steps, affected version tag, and impact summary. Do not include customer credentials or production data in issue reports.

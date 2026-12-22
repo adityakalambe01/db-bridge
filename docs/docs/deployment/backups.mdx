@@ -30,7 +30,15 @@ Verify archive readability and periodically test a full restore into an isolated
 pg_restore --list dbbridge-metadata.dump
 ```
 
-Store backups encrypted at rest with restricted access, and back up your configured encryption key (`DBBRIDGE_ENCRYPTION_KEY`) separately. Restoring the metadata database without the matching key prevents decrypting saved secret references.
+Store backups encrypted at rest with restricted access, and back up your configured encryption key (`DBBRIDGE_CREDENTIAL_KEY`) separately. Restoring the metadata database without the matching key prevents decrypting saved secret references.
+
+You can also use the helper script for repeatable operations:
+
+```bash
+./scripts/backup_restore_postgres.sh backup dbbridge-metadata.dump
+./scripts/backup_restore_postgres.sh verify dbbridge-metadata.dump
+./scripts/backup_restore_postgres.sh restore dbbridge-metadata.dump
+```
 
 ## Retention and deletion policy
 

@@ -1,0 +1,77 @@
+# Production hardening overlay.
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+#
+# All secrets are required with no default values. Terminate TLS at a reverse
+# proxy (or mount server SSL certs) before exposing ports publicly.
+services:
+  postgres:
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?Set POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER:?Set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set a strong POSTGRES_PASSWORD}
+    ports: !reset []
+    networks:
+      - metadata
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: "1.0"
+
+  backend:
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:?Set POSTGRES_DB}
+      SPRING_DATASOURCE_USERNAME: ${POSTGRES_USER:?Set POSTGRES_USER}
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:?Set a strong POSTGRES_PASSWORD}
+      DBBRIDGE_CREDENTIAL_KEY: ${DBBRIDGE_CREDENTIAL_KEY:?Set a strong DBBRIDGE_CREDENTIAL_KEY}
+      DBBRIDGE_CREDENTIAL_PREVIOUS_KEY: ${DBBRIDGE_CREDENTIAL_PREVIOUS_KEY:-}
+      DBBRIDGE_BOOTSTRAP_MODE: production
+      DBBRIDGE_BOOTSTRAP_PASSWORD: ${DBBRIDGE_BOOTSTRAP_PASSWORD:?Set a strong DBBRIDGE_BOOTSTRAP_PASSWORD}
+      DBBRIDGE_REQUIRE_HTTPS: "true"
+      TEST_MODE: "false"
+    networks:
+      - metadata
+      - app
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+          cpus: "2.0"
+
+  frontend:
+    environment:
+      NEXT_PUBLIC_API_BASE_URL: ${PUBLIC_API_BASE_URL:?Set PUBLIC_API_BASE_URL (https://...)}
+      NEXT_PUBLIC_TEST_MODE: "false"
+    networks:
+      - app
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+      - /app/.next/cache:mode=1777
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+          cpus: "1.0"
+
+networks:
+  metadata:
+    internal: true
+  app:
